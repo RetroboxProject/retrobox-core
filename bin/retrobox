@@ -68,6 +68,11 @@ Actions (one per call; each runs and exits):
   --remove-bezels NAME...       remove bezel packs
   --download [WHAT...]          download the default theme, bezels or shaders
                                 again, in this terminal (no name: list)
+  --components                  list the components (EmulationStation, the
+                                overlay...) and what each one lacks
+  --install-component SRC...    install or update components from their
+                                tarballs (files or URLs) into components/
+  --remove-component NAME...    remove components installed from a tarball
   --settings                    open the settings window (retrobox.ini)
   --doctor [--json]             check what Retrobox needs on this computer
                                 and say how to fix what is missing
@@ -137,6 +142,21 @@ case "${action}" in
             [[ "${name}" != -* ]] || usage_error "--download takes names, not '${name}' (one action per call)."
         done
         exec "${RETROBOX_PYTHON}" -m retrobox.startup.downloads "$@"
+        ;;
+    --components)
+        [[ $# -eq 0 ]] || usage_error "--components takes no arguments."
+        exec "${RETROBOX_PYTHON}" -m retrobox.components list
+        ;;
+    --install-component)
+        [[ $# -gt 0 ]] || usage_error "--install-component needs a tarball (file or URL)."
+        exec "${RETROBOX_PYTHON}" -m retrobox.components install "$@"
+        ;;
+    --remove-component)
+        [[ $# -gt 0 ]] || usage_error "--remove-component needs a component name."
+        for name in "$@"; do
+            [[ "${name}" != -* ]] || usage_error "--remove-component takes names, not '${name}'."
+        done
+        exec "${RETROBOX_PYTHON}" -m retrobox.components remove "$@"
         ;;
     --settings)
         [[ $# -eq 0 ]] || usage_error "--settings takes no arguments."

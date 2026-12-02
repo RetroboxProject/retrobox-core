@@ -30,7 +30,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from retrobox import paths
+from retrobox import components, paths
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -133,9 +133,15 @@ def startup_warnings() -> list[str]:
     if not os.access(paths.ES_EXECUTABLE, os.X_OK):
         warnings.append(f"EmulationStation not found at {paths.ES_EXECUTABLE}: "
                         "install the retrobox-emulationstation package.")
-    if shutil.which("retrobox-inputd") is None:
-        warnings.append("retrobox-inputd not found: no overlay and no gamepad hotkeys. Install "
-                        "retrobox-overlay (https://github.com/RetroboxProject/retrobox-overlay).")
+    if not components.providers("input-daemon"):
+        warnings.append("No component provides an input daemon: no overlay and no gamepad "
+                        "hotkeys. Install retrobox-overlay "
+                        "(https://github.com/RetroboxProject/retrobox-overlay).")
+    warnings.extend(
+        f"The {problem.component} component may not work: {problem.message}."
+        for problem in components.problems()
+        if problem.fatal
+    )
     return warnings
 
 
@@ -176,7 +182,7 @@ def check_retrobox() -> Iterator[Check]:
 
 
 def _overlay_check(section: str) -> Check:
-    binary = shutil.which("retrobox-overlay")
+    binary = components.find_command("retrobox-overlay")
     if binary is None:
         return Check(section, "Overlay", Status.WARN,
                      "not installed: no overlay, no gamepad hotkeys, no setup screen",
@@ -231,6 +237,30 @@ def check_components() -> Iterator[Check]:
     else:
         yield Check(section, "Themes", Status.WARN, "none yet",
                     "retrobox --download theme (or it comes on the next start)")
+
+    yield from _manifest_checks(section)
+
+
+def _manifest_checks(section: str) -> Iterator[Check]:
+    """One line per component that describes itself (component.ini)."""
+    found = components.installed()
+    issues: dict[str, list[str]] = {}
+    for problem in components.problems(found.values()):
+        issues.setdefault(problem.component, []).append(problem.message)
+    for name, component in sorted(found.items()):
+        if component.compat:
+            where = "package without a manifest"
+        elif component.from_tarball:
+            where = f"tarball, {component.root}"
+        else:
+            where = f"package, {component.root}"
+        detail = f"{component.version or 'version unknown'} ({where})"
+        if name in issues:
+            yield Check(section, f"Component {name}", Status.WARN,
+                        f"{detail}: " + "; ".join(issues[name]),
+                        "install or update what it needs (retrobox --components)")
+        else:
+            yield Check(section, f"Component {name}", Status.OK, detail)
 
 
 def _resolution_tool(session: str, desktop: str) -> str:

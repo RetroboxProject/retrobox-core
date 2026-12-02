@@ -15,11 +15,10 @@ shaders the first time they are on offer (see retrobox.startup.downloads),
 showing the progress on the overlay's task screen (without the overlay installed,
 nothing is downloaded).
 
-While EmulationStation runs, so does the overlay's input daemon
-(``retrobox-inputd``, when the overlay is installed; a systemd user unit
-where there is one, see retrobox.startup.input_daemon): it opens Retrobox's
-overlay when a controller's hotkey is held, in a game or not, and maps the
-game's controllers to keys while a game runs.
+While EmulationStation runs, so do the daemons the installed components
+declare in their manifest (see retrobox.components.services), such as the
+overlay's input daemon (``retrobox-inputd``), which opens the overlay and maps
+the game's controllers to keys while a game runs.
 
 Every argument is forwarded to EmulationStation untouched (``retrobox --
 ARGS...``). Before anything else, what Retrobox needs is checked and what is
@@ -51,6 +50,7 @@ from retrobox.paths import (
     ES_SYSTEMS_TMP,
     ES_WM_CLASS,
     FRONTEND_DIR,
+    FRONTEND_SEED_DIR,
     FRONTEND_HOME,
     LOGS,
     RETROBOX_ROOTDIR,
@@ -74,7 +74,7 @@ from retrobox.startup.frontend_conf.system_list_generator import generate_es_sys
 from retrobox.startup.frontend_conf.pcgames_utils import sync_pcgames
 from retrobox.startup.frontend_conf.roms_dirs import create_roms_dirs
 from retrobox.startup.downloads import install_all, labels, pending
-from retrobox.startup.input_daemon import start_input_daemon, stop_input_daemon
+from retrobox.components.services import start_services, stop_services
 from retrobox.utils.overlay_task import EXIT_UNAVAILABLE, overlay_available, run_task
 
 _logger = logging.getLogger(__name__)
@@ -135,7 +135,7 @@ def seed_user_es_dir() -> None:
     directory. If both ever coincide (RETROBOX_DATADIR pointing at the
     frontend dir) there is nothing to copy.
     """
-    seed_dir = FRONTEND_DIR / ".emulationstation"
+    seed_dir = FRONTEND_SEED_DIR
     if not seed_dir.is_dir() or seed_dir.resolve() == _USER_ES_DIR.resolve():
         return
 
@@ -247,7 +247,7 @@ def run_emulationstation(args: list[str], console_mode: bool) -> int:
 
     _logger.info("Starting EmulationStation")
 
-    input_daemon = start_input_daemon(es_env)
+    services = start_services(es_env)
     try:
         result = subprocess.run(
             [str(ES_EXECUTABLE), "--fullscreen-borderless", "--home", str(FRONTEND_HOME),
@@ -257,7 +257,7 @@ def run_emulationstation(args: list[str], console_mode: bool) -> int:
             check=False,
         )
     finally:
-        stop_input_daemon(input_daemon)
+        stop_services(services)
 
     call_retrohook(
         "_frontend",

@@ -1,10 +1,11 @@
 """The settings window: navigation on the left, one page per entry, buttons.
 
-Layout, top-down: the pages of schema.PAGES (title, short description, then
+Layout, top-down: the pages of schema.PAGES and of the components
+(component_pages; title, short description, then
 one framed group per schema.Group with its settings aligned in a grid) next
 to the navigation list; under them, a status line and the buttons. A page
-whose program is not installed is left out (the overlay's, see
-``shown_pages``); each page edits its own file (``Page.ini``), all of them
+whose program is not installed is left out (see ``shown_pages``); each page
+edits its own file (``Page.ini``), all of them
 saved together:
 
 * Apply: save, stay open;
@@ -22,7 +23,7 @@ from __future__ import annotations
 import shutil
 from typing import TYPE_CHECKING, Callable
 
-from retrobox.settings.schema import PAGES
+from retrobox.settings.component_pages import all_pages
 
 from .editors import EnvironEditor, SettingRow, bold
 from .launch import launch_retrobox
@@ -66,8 +67,9 @@ _DEFAULT_SIZE = QSize(980, 700)
 
 
 def shown_pages() -> tuple[Page, ...]:
-    """The pages whose program is installed (all of retrobox.ini's)."""
-    return tuple(page for page in PAGES if not page.requires or shutil.which(page.requires))
+    """The pages whose program is installed (all of retrobox.ini's, and those
+    of the installed components)."""
+    return tuple(page for page in all_pages() if not page.requires or shutil.which(page.requires))
 
 
 # pylint: disable-next=too-few-public-methods,too-many-instance-attributes
@@ -79,10 +81,13 @@ class SettingsWindow(QMainWindow):
         models: Mapping[str, SettingsModel],
         translate: Translator,
         systems: list[SystemInfo],
+        pages: tuple[Page, ...] | None = None,
     ) -> None:
-        """``models``: the model of each page's file (``Page.ini``)."""
+        """``models``: the model of each page's file (``Page.ini``); ``pages``:
+        the pages to show (else ``shown_pages()``)."""
         super().__init__()
         self._models = dict(models)
+        self._pages = shown_pages() if pages is None else pages
         self._tr = translate
         self._systems = systems
         self._rows: list[SettingRow] = []
@@ -112,7 +117,7 @@ class SettingsWindow(QMainWindow):
         self._nav.setFixedWidth(_NAV_WIDTH)
         self._nav.setIconSize(QSize(_NAV_ICON, _NAV_ICON))
         self._nav.setSpacing(2)
-        for page in (page for page in PAGES if page.ini in self._models):
+        for page in (page for page in self._pages if page.ini in self._models):
             item = QListWidgetItem(QIcon.fromTheme(page.icon), self._tr(f"page.{page.id}"))
             self._nav.addItem(item)
             self._stack.addWidget(self._page(page))

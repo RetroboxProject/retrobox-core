@@ -32,4 +32,21 @@ if [[ -z "${RETROBOX_DATADIR:-}" || -z "${RETROBOX_BIOS_DIR:-}" || -z "${RETROBO
     eval "${_retrobox_paths_env}"
     unset _retrobox_paths_env
 fi
+
+# The commands of the components installed from their tarball
+# (<components dir>/<name>/bin) go before the system's, as in retrobox.paths.
+if [[ -n "${RETROBOX_COMPONENTS_DIR:-}" ]]; then
+    IFS=: read -r -a _retrobox_paths_dirs <<< "${RETROBOX_COMPONENTS_DIR}"
+    for _retrobox_paths_dir in "${_retrobox_paths_dirs[@]}"; do
+        for _retrobox_paths_bin in "${_retrobox_paths_dir}"/*/bin; do
+            [[ -f "${_retrobox_paths_bin%/bin}/component.ini" && -d "${_retrobox_paths_bin}" ]] || continue
+            case ":${PATH}:" in
+                *":${_retrobox_paths_bin}:"*) ;;
+                *) PATH="${_retrobox_paths_bin}:${PATH}" ;;
+            esac
+        done
+    done
+    export PATH
+    unset _retrobox_paths_bin _retrobox_paths_dir _retrobox_paths_dirs
+fi
 unset _retrobox_paths_root

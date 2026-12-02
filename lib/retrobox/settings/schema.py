@@ -1,8 +1,10 @@
-"""Every setting a user can change, described as data: retrobox.ini's,
-and retrobox-overlay's overlay.ini (its page shows only where the overlay
-is installed, see Page.requires).
+"""Every setting of retrobox.ini a user can change, described as data.
 
-The UI builds itself from PAGES (one page per entry, groups of settings
+The components add pages of their own for their own files (the overlay's
+overlay.ini, say), described in YAML next to their manifest: see
+``component_pages``.
+
+The UI builds itself from the pages (one page per entry, groups of settings
 inside, each page's settings in one file), and the model reads and writes
 the values this describes; nothing here knows about Qt or files. Labels and
 help texts are not here either: the UI looks them up by the ids below
@@ -97,13 +99,13 @@ class Page:
     groups: tuple[Group, ...]
     ini: str = "retrobox.ini"  # the file of its settings, in the configuration directories
     requires: str = ""  # a program without which the page is not shown
+    dropins: bool = True  # whether <ini>.d/*.ini are read too (retrobox.ini's are)
+    component: str = ""  # the component that brought it ("": retrobox-core)
 
 
 SYNC_MODES: Final = ("none", "on-base-dir", "follow-roms-dir")
-SIDES: Final = ("right", "left")
 TRUE: Final = "true"
 FALSE: Final = "false"
-OVERLAY_INI: Final = "overlay.ini"
 
 
 def _sync(key: str) -> Setting:
@@ -187,81 +189,6 @@ PAGES: Final[tuple[Page, ...]] = (
                 (Setting("environ", "STEAM_LIBRARY_DIR", Kind.DIRECTORY_LIST),),
             ),
         ),
-    ),
-    Page(
-        "overlay",
-        "input-gaming",
-        (
-            Group(
-                "overlay_menu",
-                (
-                    Setting("overlay", "side", Kind.CHOICE, default="right", choices=SIDES),
-                    _decimal("overlay", "dim", "0.75", Limits(0, 1, 0.05)),
-                    _integer("overlay", "animation_ms", "150", Limits(0, 1000, 10, "ms")),
-                    Setting("overlay", "icons", Kind.BOOL, default=TRUE),
-                    Setting(
-                        "overlay", "take_keyboard", Kind.CHOICE, default="auto",
-                        choices=("auto", "yes", "no"),
-                    ),
-                    _decimal("touch", "row_scale", "1", Limits(1, 2, 0.05)),
-                ),
-            ),
-            Group(
-                "overlay_clock",
-                (
-                    Setting("clock", "enabled", Kind.BOOL, default=TRUE),
-                    Setting("clock", "size", Kind.CHOICE, default="big", choices=("big", "small")),
-                    Setting(
-                        "clock", "position", Kind.CHOICE, default="top",
-                        choices=("top", "center", "bottom"),
-                    ),
-                    Setting("clock", "color", Kind.COLOR, default="FFFFFFFF"),
-                    Setting("clock", "time_format", Kind.TEXT),
-                    Setting("clock", "date_format", Kind.TEXT),
-                    Setting("clock", "small_format", Kind.TEXT),
-                ),
-            ),
-            Group(
-                "overlay_status",
-                (
-                    Setting("status", "battery_percent", Kind.BOOL, default=TRUE),
-                    Setting("system", "standby", Kind.BOOL, default=TRUE),
-                    Setting("system", "performance", Kind.BOOL, default=TRUE),
-                ),
-            ),
-            Group(
-                "overlay_sounds",
-                (
-                    _integer("sounds", "volume", "50", Limits(0, 100, 5, "%")),
-                    Setting("volume", "toast", Kind.BOOL, default=FALSE),
-                ),
-            ),
-            Group(
-                "overlay_break",
-                (
-                    _integer("break", "after_min", "120", Limits(0, 720, 15, "min")),
-                    _integer("break", "every_min", "30", Limits(0, 240, 5, "min")),
-                ),
-            ),
-            Group(
-                "overlay_osk",
-                tuple(
-                    Setting("osk", key, Kind.TEXT)
-                    for key in ("layout", "variant", "model", "options")
-                ),
-            ),
-            Group(
-                "overlay_manual",
-                (
-                    Setting(
-                        "manual", "scaling", Kind.CHOICE, default="compositor",
-                        choices=("compositor", "overlay"),
-                    ),
-                ),
-            ),
-        ),
-        ini=OVERLAY_INI,
-        requires="retrobox-overlay",
     ),
     Page(
         "advanced",

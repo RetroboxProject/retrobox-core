@@ -3,7 +3,8 @@
 retrobox.ini is layered (see retrobox.paths): the system-wide files
 (/etc/retrobox/retrobox.ini and its retrobox.ini.d/*.ini), then the user's
 ~/.config/retrobox/retrobox.ini, then the user's own retrobox.ini.d/*.ini.
-overlay.ini (retrobox-overlay's) is layered the same way, without drop-ins.
+The components' own files (the overlay's overlay.ini...) are layered the same
+way, without drop-ins unless their page says so.
 A model edits one file, the user's main one, so for each setting it knows:
 
 * its *inherited* value: the system-wide one, or else its built-in default;
@@ -31,7 +32,7 @@ from retrobox.paths._base import (
 )
 
 from .inifile import IniDocument
-from .schema import OVERLAY_INI, Kind, Setting, known_environ
+from .schema import Kind, Setting, known_environ
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -103,9 +104,11 @@ class SettingsModel:
         sysconf_dir: Path = SYSCONF_DIR,
         config_dir: Path = CONFIG_DIR,
         ini: str = INI_NAME,
+        dropins: bool | None = None,
     ) -> None:
         self.user_file = config_dir / ini
-        dropins = ini != OVERLAY_INI
+        if dropins is None:
+            dropins = ini == INI_NAME
         self._system = _load_layered_ini(_ini_files(sysconf_dir, name=ini, dropins=dropins))
         self._document = IniDocument.read(self.user_file)
         self._dropins: list[tuple[Path, CaseSensitiveConfigParser]] = [

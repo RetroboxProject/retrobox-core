@@ -40,6 +40,7 @@ _RETROBOX_VARIABLES = (
     "BEZELS_DIR",
     "SHADERS_DIR",
     "SCREENSHOTS_DIR",
+    "RETROBOX_COMPONENTS_DIR",
 )
 
 
@@ -57,6 +58,9 @@ def sandbox_environment(root: Path) -> dict[str, str]:
         "XDG_CACHE_HOME": home / ".cache",
         "XDG_RUNTIME_DIR": root / "run",
         "RETROBOX_SYSCONFDIR": root / "etc" / "retrobox",
+        # no component of this machine (a checkout's components/ or a package's)
+        "RETROBOX_COMPONENTS_DIR": root / "components",
+        "XDG_DATA_DIRS": root / "usr" / "share",
     }
     for name, path in directories.items():
         path.mkdir(parents=True, exist_ok=True)

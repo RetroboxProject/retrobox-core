@@ -31,19 +31,21 @@ This project brings the parts that matter most to a desktop Linux installation:
 | ![The overlay over Super Mario World](docs/screenshots/overlay-menu.webp) | ![The setup screen asking to install an emulator](docs/screenshots/setup-screen.webp) |
 | **The overlay** ([retrobox-overlay](https://github.com/RetroboxProject/retrobox-overlay)), opened with a tap on Home/Guide (Hotkey+A where the hotkey is Select) in any game. | **The setup screen**, when a game needs an emulator that isn't installed yet (see [Emulator setup screen](#emulator-setup-screen)). |
 | ![EmulationStation's main menu](docs/screenshots/main-menu.webp) | ![The settings window](docs/screenshots/settings-window.webp) |
-| **Main menu** of retrobox-emulationstation, with Bluetooth, network and content downloads. | **Settings window** (`retrobox --settings`) for `retrobox.ini`, and for retrobox-overlay's `overlay.ini` where it is installed. |
+| **Main menu** of retrobox-emulationstation, with Bluetooth, network and content downloads. | **Settings window** (`retrobox --settings`) for `retrobox.ini`, plus the pages the installed components bring (retrobox-overlay's `overlay.ini`). |
 
 ## Architecture
 
 ```
-EmulationStation (separate package)
-    └── on game launch → bin/retrobox-launch      (python3 -m retrobox.launcher)
-            ├── configgen   (lib/retrobox/configgen: writes emulator configs, builds the command)
-            │       └── libexec/stubs/batocera-resolution  (stub → kscreen-doctor / wlr-randr / xrandr)
-            └── retrobox-inputd  (retrobox-overlay package: hotkeys and pad2key profiles while the game runs)
+bin/retrobox  (python3 -m retrobox.startup: paths, retrobox.ini, es_systems/es_features)
+    ├── the components' daemons, from their manifests  (e.g. the overlay's retrobox-inputd)
+    └── EmulationStation (the emulationstation component)
+            └── on game launch → bin/retrobox-launch      (python3 -m retrobox.launcher)
+                    ├── configgen   (lib/retrobox/configgen: writes emulator configs, builds the command)
+                    │       └── libexec/stubs/batocera-resolution  (stub → kscreen-doctor / wlr-randr / xrandr)
+                    └── retrobox-inputd  (overlay component: hotkeys and pad2key profiles while the game runs)
 ```
 
-This repo can be cloned and used from anywhere, or installed into `/opt/retrobox` with the `.deb`, the `.rpm` or `install.sh`. Its paths replace batocera's `/userdata` hierarchy: see [Paths](#paths).
+retrobox-core is the host: paths, configuration, systems, configgen, the launcher and the startup. The frontend, MangoHud, the overlay, the console sessions and the greeter are [components](#components), each describing itself in a `component.ini`. This repo runs from a checkout, with the components installed from their tarballs into `components/`, or installed into `/opt/retrobox` with the `.deb`, the `.rpm` or `install.sh`, with the components' packages. Its paths replace batocera's `/userdata` hierarchy: see [Paths](#paths).
 
 ## Key changes vs upstream batocera-configgen
 
@@ -156,7 +158,7 @@ In console mode, EmulationStation's *System settings* also offer the machine's *
 
 A replacement for evmapy: the input daemon of the overlay (`retrobox-inputd`, in the [`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay) package, 0.5.5 or later). For each game the launcher composes its profile (see below) and names it in `session.json` (`pad_profile`); while the game runs, the daemon maps each player's controller with it to keys, shortcuts, commands and mouse events, using evmapy-style JSON profiles (`share/pad2key/profiles/*.keys`, overridable in `~/.config/retrobox/pad2key/profiles`). Without the overlay the game still runs, but with no gamepad hotkeys.
 
-**The daemon.** Retrobox runs it as long as EmulationStation runs. Where systemd is the init and the user manager is reachable, as the user unit `retrobox-inputd.service` (installed by the overlay, never enabled): before starting it, Retrobox writes `$XDG_RUNTIME_DIR/retrobox/inputd.env` (the environment EmulationStation runs with, and `RETROBOX_PARENT_PID`), and stops it when EmulationStation ends; its log is in the journal (`journalctl --user -u retrobox-inputd`). Elsewhere it runs as a child of Retrobox (`retrobox-inputd --parent PID`, log in `<state dir>/logs/inputd.log`). Either way it stops on its own if Retrobox's process ends without stopping it.
+**The daemon.** Retrobox runs it as long as EmulationStation runs, as it does with every daemon a component declares in its manifest (`[service:inputd]` of the overlay's `component.ini`; see [components/README.md](components/README.md)). Where systemd is the init and the user manager is reachable, as the user unit `retrobox-inputd.service` (installed by the overlay, never enabled): before starting it, Retrobox writes `$XDG_RUNTIME_DIR/retrobox/inputd.env` (the environment EmulationStation runs with, and `RETROBOX_PARENT_PID`), and stops it when EmulationStation ends; its log is in the journal (`journalctl --user -u retrobox-inputd`). Elsewhere, or when the overlay was installed from its tarball, it runs as a child of Retrobox (`retrobox-inputd --parent PID`, log in `<state dir>/logs/inputd.log`). Either way it stops on its own if Retrobox's process ends without stopping it.
 
 **Standard hotkeys.** Every emulator gets the same combinations for player 1, from `share/pad2key/hotkeys.yaml` (copy it to `~/.config/retrobox/pad2key/hotkeys.yaml` to change them):
 
@@ -338,7 +340,11 @@ It installs the same layout as the package: `/opt/retrobox` (or `/var/opt/retrob
 
 ### Components
 
-The core is modular. EmulationStation ([`retrobox-emulationstation`](https://github.com/RetroboxProject/retrobox-emulationstation)) and the patched MangoHud ([`retrobox-mangohud`](https://github.com/RetroboxProject/retrobox-mangohud)) are separate projects; so is the overlay ([`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay)), with its input daemon and pad-to-keyboard mapper. `retrobox-core` ships no frontend, no MangoHud, no theme and compiles nothing. If EmulationStation finds no theme at all (neither in `<install dir>/frontend/themes` nor in `<data dir>/themes`), `retrobox` downloads the latest commit of [*es-theme-iconic*](https://github.com/manu-creative-411/es-theme-iconic) into `<data dir>/themes` before starting; `retrobox --download theme` downloads it again (update, or reinstall if it was removed). The [RetroBat bezels](https://github.com/RetroBat-Official/retrobat-bezels) (the default decorations) are downloaded the same way into `<data dir>/decorations-default`, and [Retrobox's shaders](https://github.com/RetroboxProject/retrobox-shaders) into the shaders folder (`<data dir>/shaders`, or `SHADERS_DIR`), but only on the first start (the bezels, only if their folder holds no files yet); `retrobox --download bezels` / `shaders` get them again. The bezels replace their folder, which belongs to Retrobox; the shaders are merged into theirs, so your own shaders there are kept. All these downloads show their progress on the setup screen (see *Emulator setup screen*), can be cancelled with B / Esc, never replace a working copy with a broken one, and if they fail Retrobox says so and starts anyway.
+The core is modular. EmulationStation ([`retrobox-emulationstation`](https://github.com/RetroboxProject/retrobox-emulationstation)) and the patched MangoHud ([`retrobox-mangohud`](https://github.com/RetroboxProject/retrobox-mangohud)) are separate projects; so are the overlay ([`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay)), with its input daemon and pad-to-keyboard mapper, the console sessions and the machine's settings ([`retrobox-system-settings`](https://github.com/RetroboxProject/retrobox-system-settings)) and the greeter, lock screen and power manager ([`retrobox-greeter`](https://github.com/RetroboxProject/retrobox-greeter)). `retrobox-core` ships no frontend, no MangoHud, no theme and compiles nothing.
+
+Each component describes itself in a manifest, `component.ini`: the commands and capabilities it provides, the components it needs (and from which version), the daemons Retrobox runs for it while EmulationStation runs (the overlay's input daemon is one) and the pages it adds to the settings window (the overlay's `overlay.ini`). retrobox-core reads the manifests instead of knowing the components by name; `retrobox --components` lists them and what each one lacks, and `retrobox --doctor` checks them. The format, and the tarball a component is installed from, are in [components/README.md](components/README.md).
+
+- **Tarballs:** `retrobox --install-component FILE|URL` installs a component's tarball into `components/<name>` of the install (a checkout's own `components/`, or `RETROBOX_COMPONENTS_DIR`), checked against the `SHA256SUMS` next to it; `--remove-component NAME` removes it. Their commands go first in the PATH of everything Retrobox starts. A component installed this way wins over its package, so a checkout can try a newer build. If EmulationStation finds no theme at all (neither in `<install dir>/frontend/themes` nor in `<data dir>/themes`), `retrobox` downloads the latest commit of [*es-theme-iconic*](https://github.com/manu-creative-411/es-theme-iconic) into `<data dir>/themes` before starting; `retrobox --download theme` downloads it again (update, or reinstall if it was removed). The [RetroBat bezels](https://github.com/RetroBat-Official/retrobat-bezels) (the default decorations) are downloaded the same way into `<data dir>/decorations-default`, and [Retrobox's shaders](https://github.com/RetroboxProject/retrobox-shaders) into the shaders folder (`<data dir>/shaders`, or `SHADERS_DIR`), but only on the first start (the bezels, only if their folder holds no files yet); `retrobox --download bezels` / `shaders` get them again. The bezels replace their folder, which belongs to Retrobox; the shaders are merged into theirs, so your own shaders there are kept. All these downloads show their progress on the setup screen (see *Emulator setup screen*), can be cancelled with B / Esc, never replace a working copy with a broken one, and if they fail Retrobox says so and starts anyway.
 
 - **Packages (.deb/.rpm):** `retrobox-core` only *recommends* `retrobox-emulationstation`, `retrobox-mangohud` and `retrobox-overlay` (0.5.5 or later); install them with the package manager. Those packages are built per architecture (amd64, arm64); the core is architecture-independent (`_all.deb`, `noarch.rpm`).
 - **install.sh:** `--with emulationstation` / `--with mangohud` downloads the component's own `install.sh` (the one at the root of its repository, or `--with NAME=<URL or local path>`) and runs it:
@@ -350,13 +356,24 @@ The core is modular. EmulationStation ([`retrobox-emulationstation`](https://git
 
   with `RETROBOX_PREFIX`, `RETROBOX_BIN_DIR`, `RETROBOX_ARCH` (`amd64`, `arm64` or the raw `uname -m`) and `RETROBOX_CORE_VERSION` in the environment. The contract for a component installer: pick the build for `RETROBOX_ARCH` (and say so clearly if there is none), write only below `--prefix` (plus its commands into `--bin-dir`), and remove everything it installed on `--uninstall`. The same files go in the packages as in the install: ES in `<prefix>/frontend/`, MangoHud in `<prefix>/libexec/mangohud/` (`bin/mangohud` and `share/vulkan/implicit_layer.d/`), with no installers, docs or helper scripts left in the tree. `install.sh` keeps a copy of each component installer in `<prefix>/.components/<name>/` to update it with the core and to remove it on `--uninstall`.
 
-`retrobox` warns at startup if EmulationStation is missing; without the patched MangoHud it falls back to a system-wide `mangohud`.
+`retrobox` warns at startup if EmulationStation is missing, if no component provides an input daemon and if a component lacks what it needs; without the patched MangoHud it falls back to a system-wide `mangohud`.
 
 ### Running from the repo (development)
 
-Retrobox keeps the *operational* part (this tree: code, `share/`, `libexec/`, installed at `/opt/retrobox` by the packages and `install.sh`) apart from the *mutable* part (ROMs, BIOS, saves, themes, music, emulators... under `~/.local/share/retrobox`, `~/.local/state/retrobox` and `~/.config/retrobox`, see *Paths*). The tree is never written to at runtime, and a checkout holds no such content either, so it is not an install method: install with a package or `install.sh`.
+Retrobox keeps the *operational* part (this tree: code, `share/`, `libexec/`, installed at `/opt/retrobox` by the packages and `install.sh`) apart from the *mutable* part (ROMs, BIOS, saves, themes, music, emulators... under `~/.local/share/retrobox`, `~/.local/state/retrobox` and `~/.config/retrobox`, see *Paths*). The tree is never written to at runtime, and a checkout holds no such content either.
 
-For debugging, `bin/retrobox` also runs straight from a clone, using the same user directories as an installed Retrobox. You need the dependencies of `tools/deps/*.list` (and `pip install -r requirements.txt` for a virtualenv), the udev rules of `system/udev/` and, as components, EmulationStation, MangoHud and the overlay (their packages, or `install.sh --with ...`, which installs them next to the core).
+`bin/retrobox` runs straight from a clone, using the same user directories as an installed Retrobox, with the components installed from their tarballs into the clone's `components/` (ignored by git):
+
+```bash
+git clone https://github.com/RetroboxProject/retrobox-core && cd retrobox-core
+bin/retrobox --install-component ~/Downloads/retrobox-emulationstation-*-amd64.tar.gz \
+    ~/Downloads/retrobox-overlay-*-amd64.tar.gz      # files or release URLs
+bin/retrobox --components                             # what is there, and what it lacks
+bin/retrobox --doctor
+bin/retrobox
+```
+
+You need the dependencies of `tools/deps/*.list` (and `pip install -r requirements.txt` for a virtualenv) and the udev rules of `system/udev/` (or the `.deb`/`.rpm` of the core installed beside, whose rules and dependencies serve the clone too). Components installed from their packages work with a clone as well; the clone's `components/` wins over them. This works alongside the packages: the `.deb` and `.rpm` are unchanged.
 
 ### Building the packages
 
@@ -391,6 +408,9 @@ retrobox --remove-emulator NAME...    uninstall emulators (configuration and sav
 retrobox --install-bezels [NAME...]   install or update bezel packs (no name: list them)
 retrobox --remove-bezels NAME...      remove bezel packs
 retrobox --download [WHAT...]         download the default theme, bezels or shaders again (no name: list)
+retrobox --components                 list the components, where they come from and what they lack
+retrobox --install-component SRC...   install or update components from their tarballs (files or URLs)
+retrobox --remove-component NAME...   remove components installed from a tarball
 retrobox --settings                   open the settings window (edits ~/.config/retrobox/retrobox.ini)
 retrobox --doctor [--json]            check what Retrobox needs on this computer, and how to fix it
 retrobox --version | --help
@@ -400,7 +420,7 @@ One action per call: anything else on the command line is an error, and so is an
 
 `retrobox --doctor` checks, without changing anything, what Retrobox needs on this computer: the Python modules, EmulationStation, the overlay and MangoHud, a theme, the graphical session and the tool that changes screen modes on it, Vulkan, controllers, the `input` group, `/dev/uinput` and the udev rules, what keeps the computer awake during games, the ROMs and BIOS folders and free space, the installed emulators, the BIOS of the systems you have ROMs for and the RetroAchievements account. Each line says `[ OK ]`, `[INFO]`, `[WARN]` (works worse, or not in every game) or `[ERR ]` (games won't start), with how to fix it; it exits with 1 when there is an error. `--json` prints the same for a bug report; the RetroAchievements token and password are never printed, only whether they are set.
 
-The settings window (PySide6 or PyQt6) covers the folders, the hidden systems, the PC games sync and the advanced keys of `retrobox.ini`, and saves them in the user layer. It is also the *Settings* action of the application menu entry.
+The settings window (PySide6 or PyQt6) covers the folders, the hidden systems, the PC games sync and the advanced keys of `retrobox.ini`, and saves them in the user layer, plus a page for each settings file of an installed component (the overlay's `overlay.ini`), described by the component itself (`[settings]` of its manifest). It is also the *Settings* action of the application menu entry.
 
 ## Directory layout
 
@@ -414,7 +434,8 @@ Install directory (read-only):
 ├── libexec/                   # internal helpers: stubs/, mangohud/ (from the retrobox-mangohud component)
 ├── share/                     # read-only defaults (the lowest config layer): systems/, emulator_options/, configgen/, hooks/, pad2key/...
 ├── tools/                     # installers (emulators/, decorations/, lib/installer.sh), deps/*.list, setup.sh
-├── frontend/                  # EmulationStation seed config (the retrobox-emulationstation component installs here)
+├── frontend/                  # EmulationStation seed config (the retrobox-emulationstation package installs here)
+├── components/                # components installed from their tarball (<name>/component.ini); see components/README.md
 ├── VERSION                    # (packages only)
 └── venv/                      # (install.sh on immutable systems only)
 ```

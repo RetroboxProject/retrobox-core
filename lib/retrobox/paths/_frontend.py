@@ -11,9 +11,15 @@ from pathlib import Path
 from typing import Final
 
 from ._base import CONFIG_DIR, DATA_DIR, RETROBOX_ROOTDIR, RUNTIME_DIR
+from ._components import component_root
 
 # FRONTEND_DIR: the (read-only) frontend install: binary, resources and the
-# themes installed by theme packages (retrobox-core ships none).
+# themes installed by theme packages (retrobox-core ships none). It is the
+# root of the `emulationstation` component when one is installed from its
+# tarball (components/emulationstation), else <install dir>/frontend, where
+# the retrobox-emulationstation package puts it.
+# FRONTEND_SEED_DIR: retrobox-core's own seed of EmulationStation's home
+# (collections...), copied into FRONTEND_HOME; it is not the frontend's.
 # FRONTEND_HOME: EmulationStation's writable home (settings, generated
 # es_systems.cfg, gamelists, collections), seeded from FRONTEND_DIR. It is
 # configuration, so it lives under ~/.config/retrobox.
@@ -21,7 +27,8 @@ from ._base import CONFIG_DIR, DATA_DIR, RETROBOX_ROOTDIR, RUNTIME_DIR
 # themes installed system-wide in FRONTEND_DIR/themes (e.g. by a retrobox theme
 # package) are found by EmulationStation itself through `system.themes` in
 # emulationstation.ini; nothing is linked.
-FRONTEND_DIR: Final = RETROBOX_ROOTDIR / "frontend"
+FRONTEND_DIR: Final = component_root("emulationstation") or RETROBOX_ROOTDIR / "frontend"
+FRONTEND_SEED_DIR: Final = RETROBOX_ROOTDIR / "frontend" / ".emulationstation"
 FRONTEND_HOME: Final = CONFIG_DIR / "frontend"
 THEMES_DIR: Final = DATA_DIR / "themes"
 MUSIC_DIR: Final = DATA_DIR / "music"

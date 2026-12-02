@@ -4,6 +4,8 @@ Internally split by subsystem:
     _base.py       -> generic (XDG, ROOTDIR, retrobox.ini bootstrap, FS helpers)
     _configgen.py  -> configgen / emulatorlauncher / launcher
     _frontend.py   -> EmulationStation (lib/retrobox/startup/frontend_conf)
+    _components.py -> the components (component.ini manifests) and where
+                      their commands are
     _pad2key.py    -> the pad profile directories, hotkey tables and the
                       session profile (the overlay's input daemon reads it)
 
@@ -113,6 +115,7 @@ from ._frontend import (
     _ES_RESOURCES_DIR,
     FRONTEND_DIR,
     FRONTEND_HOME,
+    FRONTEND_SEED_DIR,
     MUSIC_DIR,
     THEMES_DIR,
     _USER_ES_DIR,
@@ -125,6 +128,7 @@ from ._pad2key import (
     USER_PAD_PROFILES,
 )
 from ._env import exported_environment, fresh_environment
+from ._components import bin_dirs as _component_bin_dirs
 
 # Child processes (emulatorlauncher, shell hooks...) inherit the very same
 # directories this process resolved.
@@ -135,6 +139,14 @@ os.environ.update({name: str(path) for name, path in exported_environment().item
 _pythonpath = [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p]
 if str(LIB_DIR) not in _pythonpath:
     os.environ["PYTHONPATH"] = os.pathsep.join([str(LIB_DIR), *_pythonpath])
+
+# ... and the commands of the components installed from their tarball
+# (components/<name>/bin) before the system's: EmulationStation, the
+# launcher and the components themselves run each other by name.
+_path = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+_component_path = [str(d) for d in _component_bin_dirs() if str(d) not in _path]
+if _component_path:
+    os.environ["PATH"] = os.pathsep.join([*_component_path, *_path])
 
 # The "real" public API (without the underscore-prefixed names, which
 # stay importable for compatibility but shouldn't be used in new code
@@ -213,6 +225,7 @@ __all__ = [
     "ES_SYSTEMS_TMP",
     "ES_WHEELS_METADATA",
     "FRONTEND_DIR",
+    "FRONTEND_SEED_DIR",
     "FRONTEND_HOME",
     "MUSIC_DIR",
     "THEMES_DIR",

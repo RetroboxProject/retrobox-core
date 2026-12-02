@@ -12,7 +12,7 @@ MISSING_QT: Final = (
 )
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:  # pylint: disable=too-many-locals
     """Show the settings window; returns the exit status."""
     try:
         from .qt import QApplication, QIcon  # pylint: disable=import-outside-toplevel
@@ -37,12 +37,14 @@ def main(argv: list[str] | None = None) -> int:
     if icon.is_file():
         app.setWindowIcon(QIcon(str(icon)))
 
+    pages = shown_pages()
     translate = Translator(read_es_settings(ES_SETTINGS_CFG).get("Language", ""))
     app.setApplicationDisplayName(translate("window.title"))
     window = SettingsWindow(
-        {page.ini: SettingsModel(ini=page.ini) for page in shown_pages()},
+        {page.ini: SettingsModel(ini=page.ini, dropins=page.dropins) for page in pages},
         translate,
         available_systems(),
+        pages,
     )
     window.show()
     return app.exec()

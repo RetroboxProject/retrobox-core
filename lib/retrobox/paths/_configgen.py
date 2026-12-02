@@ -18,6 +18,7 @@ from ._base import (
     check_env_dirs,
     get_configured_path,
 )
+from ._components import component_root
 
 EMULATOR_OPTIONS_DIR: Final = SHARE_DIR / "emulator_options"
 SYSTEMS_DIR: Final = SHARE_DIR / "systems"
@@ -59,9 +60,10 @@ NVIDIA_POWERD_SCRIPT: Final = LIBEXEC_DIR / "nvidia-powerd-service"
 # installed system-wide. emulatorlauncher.py prefers this build when it's
 # present and only falls back to a system-wide "mangohud" (found via PATH)
 # otherwise. It is provided by the retrobox-mangohud package (or its
-# install.sh), which installs into this prefix.
+# install.sh), which installs into this prefix, or by its tarball, installed
+# as the `mangohud` component (components/mangohud, same layout).
 # ---------------------------------------------------------------------------
-MANGOHUD_PREFIX_DIR: Final = LIBEXEC_DIR / "mangohud"
+MANGOHUD_PREFIX_DIR: Final = component_root("mangohud") or LIBEXEC_DIR / "mangohud"
 MANGOHUD_BIN: Final = MANGOHUD_PREFIX_DIR / "bin" / "mangohud"
 # The Vulkan loader never looks inside the private prefix, so the package
 # installs the layer manifest where the loader does look; only its

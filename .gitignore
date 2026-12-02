@@ -175,3 +175,9 @@ __marimo__/
 *.AppImage
 *.gbc
 *.gb
+
+# ==============================================================================
+# RETROBOX: COMPONENTS INSTALLED FROM THEIR TARBALL (components/README.md)
+# ==============================================================================
+/components/*
+!/components/README.md
