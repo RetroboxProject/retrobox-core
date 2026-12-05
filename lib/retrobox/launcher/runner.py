@@ -157,7 +157,8 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
                     args=args,
                     system=system,
                     generator=generator,
-                    rom=game_rom,
+                    # what the emulator plays (a .dcx folder: a disc or its playlist)
+                    rom=generator.resolve_rom(system, game_rom),
                     resolution=videoMode.getCurrentResolution(),
                     metadata=game_metadata,
                     inputs=GameInputs(

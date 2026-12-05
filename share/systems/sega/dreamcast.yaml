@@ -11,6 +11,9 @@ dreamcast:
   - .gdi
   - .chd
   - .m3u
+  # a folder of discs (see configgen/utils/dcx.py): Redream boots its first
+  # disc, Flycast its .m3u
+  - .dcx
   platform:
   - dreamcast
   theme: dreamcast

@@ -1,3 +1,4 @@
+"""Where Redream and its files are."""
 
 from typing import Final
 

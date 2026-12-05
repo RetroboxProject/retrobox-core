@@ -9,6 +9,7 @@ from abc import ABCMeta, abstractmethod
 from typing import TYPE_CHECKING
 
 from retrobox.configgen.exceptions import RetroboxException
+from retrobox.configgen.utils import dcx
 from retrobox.launcher.game_state import DEFAULT_EXIT_TIMEOUT
 
 if TYPE_CHECKING:
@@ -47,6 +48,15 @@ class Generator(metaclass=ABCMeta):
         if not what.exists():
             raise RetroboxException(f"Path for {emuname} does not exist: {what}")
 
+
+    def resolve_rom(self, system: Emulator, rom: Path) -> Path:
+        """The file the emulator is given for ``rom`` (``generate()`` and the session get it).
+
+        A ``.dcx`` folder (several Dreamcast discs) is played through its
+        ``.m3u`` playlist; an emulator without playlists (Redream) overrides
+        this. Raises a RetroboxException when the game cannot be played.
+        """
+        return dcx.resolve(rom)
 
     def executionDirectory(self, config: SystemConfig, rom: Path) -> Path | None:
         """Return the folder to run the emulator from, or None to keep the current one."""

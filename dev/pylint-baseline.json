@@ -337,24 +337,6 @@
   "invalid-name": 1,
   "missing-module-docstring": 1
  },
- "lib/retrobox/configgen/generators/redream/redreamGenerator.py": {
-  "bad-indentation": 1,
-  "consider-using-in": 2,
-  "invalid-name": 5,
-  "line-too-long": 4,
-  "missing-class-docstring": 1,
-  "missing-module-docstring": 1,
-  "redefined-builtin": 1,
-  "too-many-arguments": 1,
-  "too-many-branches": 1,
-  "too-many-locals": 1,
-  "too-many-positional-arguments": 1,
-  "too-many-statements": 1,
-  "wrong-import-order": 1
- },
- "lib/retrobox/configgen/generators/redream/redream_paths.py": {
-  "missing-module-docstring": 1
- },
  "lib/retrobox/configgen/generators/rpcs3/rpcs3Controllers.py": {
   "invalid-name": 3,
   "line-too-long": 3,

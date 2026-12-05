@@ -41,8 +41,8 @@ def test_a_line_can_be_kept_to_some_emulators(tmp_path: Path) -> None:
 
 
 def test_the_shipped_menu_line_is_retroarch_s() -> None:
-    """Hotkey+B is RetroArch's menu, and nobody else's."""
+    """Hotkey+B is the menu of RetroArch and Redream, and nobody else's."""
     menu = [entry for entry in load_table() if entry.action is HotkeyAction.MENU]
     assert [(entry.trigger, entry.emulators) for entry in menu] == [
-        (("hotkey", "b"), ("libretro",))
+        (("hotkey", "b"), ("libretro", "redream"))
     ]

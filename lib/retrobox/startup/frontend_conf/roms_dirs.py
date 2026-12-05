@@ -151,6 +151,12 @@ def info_text(name: str, content: Mapping[str, Any]) -> str:
             "- Games of several discs: put the discs in one folder and add an .m3u playlist "
             "that lists them, one file per line, then play the .m3u."
         )
+    if ".dcx" in extensions:
+        lines += _wrapped(
+            "- Or put the discs and their .m3u in a folder named <game>.dcx: it is listed "
+            "as one game. Redream boots its first disc and changes discs from its menu; "
+            "the other emulators need the .m3u."
+        )
     return "\n".join(lines) + "\n"
 
 
