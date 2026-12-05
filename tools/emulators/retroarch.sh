@@ -75,17 +75,24 @@ function download_assets() {
 # buildbot's: whether its aarch64 flycast runs on a desktop OpenGL RetroArch
 # is still to be checked (its mupen64plus_next links libGL, so that one is
 # taken from the buildbot). retrobox.cores.BUILT_ON_ARM lists the same cores.
+# It gets the standalone's patches (patches/flycast), and their checksum is kept
+# next to it: when the patches change, the next install builds it again.
 function build_arm_cores() {
-    local work="${TMP_DIR}/cores" jobs=2
-    [[ -f "${CORES_DIR}/flycast_libretro.so" ]] && return 0
+    local work="${TMP_DIR}/cores" jobs=2 stamp="${CORES_DIR}/.flycast_libretro.patches" id
+    id="$(patches_id flycast)"
+    if [[ -f "${CORES_DIR}/flycast_libretro.so" && "$(cat "${stamp}" 2>/dev/null)" == "${id}" ]]; then
+        return 0
+    fi
     mkdir -p "${work}" "${CORES_DIR}"
     log_info "Building the flycast core (desktop OpenGL)..."
     git clone --depth 1 --recurse-submodules --shallow-submodules \
         https://github.com/flyinghead/flycast.git "${work}/flycast" || die "Could not clone flycast"
+    apply_patches flycast "${work}/flycast"
     cmake -S "${work}/flycast" -B "${work}/flycast/build" -DCMAKE_BUILD_TYPE=Release \
         -DLIBRETRO=ON -DUSE_GLES=OFF -DUSE_GLES2=OFF || die "CMake could not configure flycast"
     cmake --build "${work}/flycast/build" -j "${jobs}" || die "The flycast core build failed"
     cp "${work}/flycast/build/flycast_libretro.so" "${CORES_DIR}/"
+    printf '%s\n' "${id}" >"${stamp}"
 }
 
 function install_appimage() {

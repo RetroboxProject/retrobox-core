@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Flycast (Dreamcast, Naomi, Atomiswave), standalone: the official AppImage
-# (x86_64), or a build from source for any architecture.
+# (x86_64), or a build from source for any architecture. A source build gets
+# Retrobox's patches (patches/flycast: Vulkan and per-pixel sorting speed-ups
+# for weak GPUs, NVK and the Tegra X1 among them); the AppImage is upstream's.
 #
 #   FLYCAST_CFLAGS   optimization flags of a source build (default:
 #                    -O3 -march=native -pipe, for the machine it is built on)
@@ -27,6 +29,7 @@ function install_source() {
          libpng-devel libzip-devel libcurl-devel alsa-lib-devel pipewire-devel libevdev-devel"
     local flags="${FLYCAST_CFLAGS:--O3 -march=native -pipe}"
     git_clone https://github.com/flyinghead/flycast.git
+    apply_patches flycast "${SRC_DIR}"
     CFLAGS="${flags}" CXXFLAGS="${flags}" cmake_build
     mkdir -p "${STAGE}/bin"
     cp "${SRC_DIR}/build/flycast" "${STAGE}/bin/flycast" \

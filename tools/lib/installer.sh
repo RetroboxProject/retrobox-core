@@ -903,6 +903,31 @@ function cmake_install() {
     cp -a "${root}${FINAL_APP_DIR}/." "${STAGE}/" || die "Could not stage the install"
     rm -rf "${root}"
 }
+# patches_dir <name>: Retrobox's patches for <name> (tools/emulators/patches/<name>).
+function patches_dir() {
+    echo "${_INSTALLER_ROOT}/tools/emulators/patches/$1"
+}
+# patches_id <name>: one checksum of all the patches for <name>, empty when it
+# has none. Builds kept between installs (the flycast core on ARM) store it,
+# so a change in the patches rebuilds them.
+function patches_id() {
+    local -a patches=()
+    shopt -s nullglob
+    patches=("$(patches_dir "$1")"/*.patch)
+    shopt -u nullglob
+    [[ ${#patches[@]} -gt 0 ]] || return 0
+    cat "${patches[@]}" | sha256sum | cut -d ' ' -f 1
+}
+# apply_patches <name> <source folder>: apply Retrobox's patches for <name>, in
+# order, to a fresh checkout. A patch that does not apply stops the install.
+function apply_patches() {
+    local patch
+    for patch in "$(patches_dir "$1")"/*.patch; do
+        [[ -f "${patch}" ]] || continue
+        git -C "$2" apply "${patch}" || die "$(basename "${patch}") does not apply to $1"
+        log_info "Applied $(basename "${patch}")."
+    done
+}
 function remove_sources() {
     if [[ "${KEEP_SRC}" == "1" ]]; then
         log_info "Source tree kept in ${SRC_DIR}."
