@@ -8,6 +8,10 @@ window (linear). The window keeps the size of Video-General; anti-aliasing
 is off in this mode (the framebuffer has no samples). OpenGL ES builds
 ignore it.
 
+The framebuffer has the window's formats: RGBA (with alpha) and a depth of 16
+bits, which is what the plugin asks the window for and what its depth bias
+(FindBestDepthBias) is tuned for.
+
 diff --git a/src/Glide64/Config.cpp b/src/Glide64/Config.cpp
 index f942d9b..f054c8c 100644
 --- a/src/Glide64/Config.cpp
@@ -153,7 +157,7 @@ index f08d8fc..059ae50 100644
 +  glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, main_fbo);
 +  for (int i = 0; i < 2; i++) {
 +    glBindTexture(GL_TEXTURE_2D, main_tex[i]);
-+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
++    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 +  }
@@ -161,7 +165,7 @@ index f08d8fc..059ae50 100644
 +  attach_main_textures();
 +  glGenRenderbuffersEXT(1, &main_depth);
 +  glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, main_depth);
-+  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT24, w, h);
++  glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT16, w, h);
 +  glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, main_depth);
 +  glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, 0);
 +  if (glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT) != GL_FRAMEBUFFER_COMPLETE_EXT) {
