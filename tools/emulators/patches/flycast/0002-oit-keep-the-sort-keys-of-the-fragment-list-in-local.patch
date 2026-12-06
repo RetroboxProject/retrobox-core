@@ -1,70 +1,22 @@
-From ec9f80b62f32f90c4299889e1c8210e35d02fc49 Mon Sep 17 00:00:00 2001
+From e8c36e541ba6a734651c5bf2ba04b5caf97cdce1 Mon Sep 17 00:00:00 2001
 From: Manu Romero <manu@nx-debian>
 Date: Sat, 5 Dec 2026 21:29:58 +0000
 Subject: [PATCH 2/2] oit: keep the sort keys of the fragment list in local
- arrays
+ arrays (Vulkan)
 
 The resolve pass sorts each pixel's fragment list with an insertion
 sort that reads the depth and index of the fragments it compares from
 the a-buffer again on every step. The a-buffer is coherent, so none of
-those reads is cached: weak GPUs (the Tegra X1 under NVK and L4T)
-spend the pass waiting on memory. Each fragment is now read once, and
-its keys are kept next to pixel_list. Vulkan and OpenGL 4.
----
- core/rend/gl4/abuffer.cpp            | 25 +++++++++++---------
- core/rend/vulkan/oit/oit_shaders.cpp | 34 +++++++++++++---------------
- 2 files changed, 30 insertions(+), 29 deletions(-)
+those reads is cached: weak GPUs (the Tegra X1 under NVK) spend the
+pass waiting on memory. Each fragment is now read once, and its keys
+are kept next to pixel_list.
 
-diff --git a/core/rend/gl4/abuffer.cpp b/core/rend/gl4/abuffer.cpp
-index b7ba6dd..3aeaeb7 100644
---- a/core/rend/gl4/abuffer.cpp
-+++ b/core/rend/gl4/abuffer.cpp
-@@ -53,31 +53,34 @@ uniform vec4 ditherDivisor;
- out vec4 FragColor;
- 
- uint pixel_list[MAX_PIXELS_PER_FRAGMENT];
--
-+// The sort keys of pixel_list, kept next to it. The pixel buffer is coherent,
-+// so every read of it goes to memory: the insertion sort compares against
-+// these instead of reading the buffer again on each step.
-+float depth_list[MAX_PIXELS_PER_FRAGMENT];
-+uint index_list[MAX_PIXELS_PER_FRAGMENT];
- 
- int fillAndSortFragmentArray(ivec2 coords)
- {
- 	uint idx = imageLoad(abufferPointerImg, coords).x;
--	if (idx == EOL)
--		return 0;
--	int count = 1;
--	pixel_list[0] = idx;
--	idx = pixels[idx].next;
-+	int count = 0;
- 	for (; idx != EOL && count < MAX_PIXELS_PER_FRAGMENT; count++)
- 	{
- 		Pixel p = pixels[idx];
-+		float depth = p.depth;
-+		uint index = getPolyIndex(p);
- 		int j = count - 1;
--		Pixel jp = pixels[pixel_list[j]];
- 		while (j >= 0
--			   && (jp.depth > p.depth
--				   || (jp.depth == p.depth && getPolyIndex(jp) > getPolyIndex(p))))
-+			   && (depth_list[j] > depth
-+				   || (depth_list[j] == depth && index_list[j] > index)))
- 		{
- 			pixel_list[j + 1] = pixel_list[j];
-+			depth_list[j + 1] = depth_list[j];
-+			index_list[j + 1] = index_list[j];
- 			j--;
--			if (j >= 0)
--				jp = pixels[pixel_list[j]];
- 		}
- 		pixel_list[j + 1] = idx;
-+		depth_list[j + 1] = depth;
-+		index_list[j + 1] = index;
- 		idx = p.next;
- 	}
- 
+Only the Vulkan renderer: the same change in the OpenGL 4 renderer made
+the sprite and HUD layer vanish with the NVIDIA driver on L4T.
+---
+ core/rend/vulkan/oit/oit_shaders.cpp | 34 +++++++++++++---------------
+ 1 file changed, 16 insertions(+), 18 deletions(-)
+
 diff --git a/core/rend/vulkan/oit/oit_shaders.cpp b/core/rend/vulkan/oit/oit_shaders.cpp
 index 5936d34..c0caf52 100644
 --- a/core/rend/vulkan/oit/oit_shaders.cpp
