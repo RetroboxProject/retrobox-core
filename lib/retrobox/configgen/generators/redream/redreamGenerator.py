@@ -89,7 +89,7 @@ def _profile(controller: Controller) -> str:
 
     Where the hotkey is Select, Select does not open Redream's menu: it would
     open with every hotkey combination (and the overlay's Hotkey+A). The menu
-    is then on Hotkey+B, as RetroArch's (see ``hotkey_bindings``).
+    is then only the overlay's "Emulator menu" entry (see ``hotkey_bindings``).
     """
     head = (f"profile{controller.index}=name:{controller.guid},"
             "type:controller,deadzone:12,crosshair:1,")
@@ -162,8 +162,13 @@ class RedreamGenerator(Generator):
             },
         )
 
+    def overlay_menu(self, system: Emulator) -> bool:
+        """Redream's menu is the overlay's "Emulator menu" entry."""
+        return True
+
     def hotkey_bindings(self, system: Emulator) -> Bindings:
-        """Redream's menu on its Escape key (Hotkey+B, and the overlay's Menu)."""
+        """Redream's menu on its Escape key, pressed by the overlay's Menu entry
+        (no hotkey combination opens it: it would collide with the overlay's)."""
         return {HotkeyAction.MENU: Keys((_MENU_KEY,))}
 
     def getInGameRatio(self, config, gameResolution, rom):

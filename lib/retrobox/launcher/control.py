@@ -173,6 +173,7 @@ class Control:  # pylint: disable=too-many-instance-attributes
     discs: Discs | None = None
     paused: bool = False
     osk: bool = False
+    overlay_menu: bool = False
     _keyboard: object | None = None
     _down: set[int] = field(default_factory=set)
     _status: str | None = None
@@ -213,12 +214,14 @@ class Control:  # pylint: disable=too-many-instance-attributes
 
     def _offers(self, action: HotkeyAction) -> bool:
         """Whether the menu offers an action: the tray for disc games, the
-        disc changes for playlists, the emulator's menu for RetroArch only."""
+        disc changes for playlists, the emulator's menu for RetroArch (its
+        pipe) and the emulators that opt in (``Generator.overlay_menu``)."""
         if action is HotkeyAction.DISK_EJECT and self.discs is None:
             return False
         if action in _DISC_CHANGES and (self.discs is None or self.discs.count < 2):
             return False
-        if action is HotkeyAction.MENU and action.value not in self.pipe_commands:
+        if (action is HotkeyAction.MENU and action.value not in self.pipe_commands
+                and not self.overlay_menu):
             return False
         return self._usable(self._way(action.value))
 

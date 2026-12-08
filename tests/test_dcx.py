@@ -92,8 +92,21 @@ def test_select_opens_the_menu_with_a_dedicated_hotkey() -> None:
 
 
 def test_select_is_no_menu_when_it_is_the_hotkey() -> None:
-    """Where Select is the hotkey, the menu is left to Hotkey+B."""
+    """Where Select is the hotkey, the menu is left to the overlay's entry."""
     profile = redreamGenerator._profile(_controller("6"))  # pylint: disable=protected-access
     assert "menu:" not in profile
     bindings = RedreamGenerator().hotkey_bindings(SimpleNamespace())
     assert bindings[HotkeyAction.MENU] == Keys(("KEY_ESC",))
+
+
+def test_redream_menu_is_offered_by_the_overlay(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The overlay's "Emulator menu" entry presses Redream's menu key, only for
+    an emulator that opts in (not through a hotkey combination)."""
+    # pylint: disable-next=import-outside-toplevel
+    from retrobox.launcher import control
+
+    monkeypatch.setattr(control, "_create_keyboard", object)
+    bindings = {HotkeyAction.MENU: Keys(("KEY_ESC",))}
+    assert RedreamGenerator().overlay_menu(SimpleNamespace())
+    assert "menu" in control.Control(bindings=bindings, overlay_menu=True).actions()
+    assert "menu" not in control.Control(bindings=bindings).actions()

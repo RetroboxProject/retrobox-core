@@ -289,6 +289,7 @@ def _control(session: GameSession, cmd: Command) -> control_channel.Control:
     return control_channel.Control(
         bindings=effective_bindings(session.generator, system),
         osk=osk_enabled(system),
+        overlay_menu=session.generator.overlay_menu(system),
         pipe=cmd.stdin_fifo,
         pipe_commands=session.generator.pipe_commands(system),
         slot=slot if isinstance(slot, int) else 0,

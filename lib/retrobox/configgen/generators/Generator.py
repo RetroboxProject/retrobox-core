@@ -136,6 +136,15 @@ class Generator(metaclass=ABCMeta):
         """
         return {}
 
+    def overlay_menu(self, system: Emulator) -> bool:
+        """Tell whether the overlay offers the emulator's own menu.
+
+        RetroArch does through its command pipe (``pipe_commands``). An
+        emulator without one says True when its ``hotkey_bindings()`` bind
+        ``HotkeyAction.MENU`` to a key chord: the control channel presses it.
+        """
+        return False
+
     def hotkeys_opt_in(self) -> bool:
         """Tell whether the pad hotkeys are only mapped when the overlay is turned on.
 
