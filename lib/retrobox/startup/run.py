@@ -60,6 +60,8 @@ from retrobox.paths import (
     mkdir_if_not_exists,
 )
 from retrobox.configgen.utils.logger import setup_logging
+from retrobox.credentials import apply_pending
+from retrobox.utils.processes import is_emulationstation_running
 from retrobox.cores import migrate_legacy_cores
 from retrobox.doctor import startup_warnings
 from retrobox.launcher.hooks import call_retrohook
@@ -81,49 +83,6 @@ _logger = logging.getLogger(__name__)
 
 # Global flag to ensure teardown runs only once
 _TEARDOWN_DONE: bool = False
-
-def is_emulationstation_running(es_binary: Path) -> bool:
-    """
-    Check if an EmulationStation process is already alive (from any
-    Retrobox instance) by inspecting /proc directly.
-
-    This avoids relying on a pidfile that could become stale (e.g., after
-    a SIGKILL that bypasses teardown()).
-
-    Args:
-        es_binary: The Path to the EmulationStation binary to check against.
-
-    Returns:
-        True if a matching process is found, False otherwise.
-    """
-    current_pid = os.getpid()
-    try:
-        proc_entries = list(Path("/proc").iterdir())
-    except (FileNotFoundError, PermissionError):
-        return False
-
-    for entry in proc_entries:
-        if not entry.name.isdigit():
-            continue
-
-        pid = int(entry.name)
-        if pid == current_pid:
-            continue
-
-        try:
-            cmdline = (entry / "cmdline").read_bytes()
-        except (FileNotFoundError, PermissionError, ProcessLookupError):
-            continue
-
-        if not cmdline:
-            continue
-
-        argv0 = cmdline.split(b"\0", 1)[0]
-        if Path(argv0.decode(errors="replace")).name == es_binary.name:
-            return True
-
-    return False
-
 
 def seed_user_es_dir() -> None:
     """
@@ -170,6 +129,8 @@ def setup_emulationstation_config(console_mode: bool) -> None:
     # Console mode: the full quit menu and no quitting EmulationStation, or not
     # (the --console argument to retrobox).
     apply_console_mode(console_mode)
+    # Credentials set while EmulationStation ran (it rewrites the file on exit)
+    apply_pending()
     # RetroArch's cores used to be inside its app/ folder: move them next to it.
     migrate_legacy_cores()
 
@@ -258,6 +219,9 @@ def run_emulationstation(args: list[str], console_mode: bool) -> int:
         )
     finally:
         stop_services(services)
+
+    # EmulationStation has rewritten its settings on exit: now the credentials set meanwhile go in
+    apply_pending()
 
     call_retrohook(
         "_frontend",

@@ -74,6 +74,8 @@ Actions (one per call; each runs and exits):
                                 tarballs (files or URLs) into components/
   --remove-component NAME...    remove components installed from a tarball
   --settings                    open the settings window (retrobox.ini)
+  --credentials list|set NAME   scraper credentials (ScreenScraper, IGDB,
+                                SteamGridDB); saved when ES exits if it runs
   --doctor [--json]             check what Retrobox needs on this computer
                                 and say how to fix what is missing
   --version                     print the installed version
@@ -162,6 +164,7 @@ case "${action}" in
         [[ $# -eq 0 ]] || usage_error "--settings takes no arguments."
         exec "${RETROBOX_PYTHON}" -m retrobox.settingsui
         ;;
+    --credentials) exec "${RETROBOX_PYTHON}" -m retrobox.credentials "$@" ;;
     --doctor) exec "${RETROBOX_PYTHON}" -m retrobox.doctor "$@" ;;
     --version)
         [[ $# -eq 0 ]] || usage_error "--version takes no arguments."

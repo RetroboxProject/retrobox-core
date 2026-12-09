@@ -414,6 +414,8 @@ retrobox --components                 list the components, where they come from 
 retrobox --install-component SRC...   install or update components from their tarballs (files or URLs)
 retrobox --remove-component NAME...   remove components installed from a tarball
 retrobox --settings                   open the settings window (edits ~/.config/retrobox/retrobox.ini)
+retrobox --credentials list           scraper credentials: list what is set
+retrobox --credentials set NAME       set one (ScreenScraper, IGDB, SteamGridDB); saved when ES exits if it runs
 retrobox --doctor [--json]            check what Retrobox needs on this computer, and how to fix it
 retrobox --version | --help
 ```
