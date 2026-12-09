@@ -44,6 +44,7 @@ from typing import Final
 from retrobox.configgen.utils.logger import OK, setup_logging
 from retrobox.paths import LOGS, RUNTIME_DIR
 
+from . import windows
 from .game_state import GameState, read_state
 from .launch_phase import Phase, set_phase
 
@@ -201,6 +202,10 @@ def ask_windows_to_close(state: GameState) -> int:
     """
     env = _session_env()
     pids = _group_pids(state.pgid) | find_env_processes(state.exit_env)
+    if windows.es_in_front():
+        # EmulationStation is the window in front, not the game: "the focused window"
+        # would be EmulationStation's. Look for the game's own.
+        return windows.close_game(pids, env)
     asked = _close_x11_windows(pids, env) if pids else 0
     if not asked and os.path.exists(f"{env['XDG_RUNTIME_DIR']}/{env['WAYLAND_DISPLAY']}"):
         asked = _close_wayland_window(env)

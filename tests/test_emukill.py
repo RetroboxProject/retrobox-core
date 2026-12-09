@@ -76,3 +76,16 @@ def test_a_failing_window_tool_is_not_an_error(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(emukill.subprocess, "run", broken)
     assert emukill.ask_windows_to_close(_state()) == 0
+
+
+def test_ask_to_close_never_takes_the_focused_window_with_es_in_front(monkeypatch: pytest.MonkeyPatch) -> None:
+    """EmulationStation's Home mode: the focused window is the frontend's, not the game's."""
+    asked: list[set[int]] = []
+    monkeypatch.setattr(emukill.windows, "es_in_front", lambda: True)
+    monkeypatch.setattr(emukill.windows, "close_game", lambda pids, env: asked.append(set(pids)) or 1)
+    monkeypatch.setattr(emukill, "_group_pids", lambda pgid: {4242})
+    monkeypatch.setattr(emukill, "find_env_processes", lambda exit_env: set())
+    monkeypatch.setattr(emukill, "_close_wayland_window", lambda env: pytest.fail("closed the focused window"))
+
+    assert emukill.ask_windows_to_close(_state()) == 1
+    assert asked == [{4242}]
