@@ -36,6 +36,7 @@ def test_own_app_ids_can_be_extended() -> None:
 
 
 def test_x11_windows_are_those_of_the_games_processes() -> None:
+    """Only the windows of the game's own processes are picked."""
     listing = "0x1 0 4242 pc Game\n0x2 0 0 pc EmulationStation\n0x3 -1 9 pc other\n"
     assert windows.x11_windows(listing, {4242}) == ["0x1"]
 
@@ -47,9 +48,37 @@ def _home(tmp_path: Path, pid: int, focused: bool) -> Path:
 
 
 def test_es_in_front_needs_a_live_frontend_that_says_so(tmp_path: Path) -> None:
+    """A frontend that is gone, unreadable or not focused is not in front."""
     assert windows.es_in_front(_home(tmp_path, os.getpid(), True))
     assert not windows.es_in_front(_home(tmp_path, os.getpid(), False))
     assert not windows.es_in_front(_home(tmp_path, 2**22 + 12345, True))  # gone
     assert not windows.es_in_front(tmp_path / "missing.json")
     (tmp_path / "bad.json").write_text("{", encoding="utf-8")
     assert not windows.es_in_front(tmp_path / "bad.json")
+
+
+def test_es_pid_is_that_of_a_live_frontend(tmp_path: Path) -> None:
+    """The pid comes from home.json, focused or not; a gone or unreadable one is none."""
+    assert windows.es_pid(_home(tmp_path, os.getpid(), False)) == os.getpid()
+    assert windows.es_pid(_home(tmp_path, 2**22 + 12345, True)) is None
+    assert windows.es_pid(tmp_path / "missing.json") is None
+
+
+def test_es_app_ids_default_and_override() -> None:
+    """EmulationStation's window is 'emulationstation' unless the environment says otherwise."""
+    assert windows.es_app_ids({}) == ["emulationstation"]
+    assert windows.es_app_ids({"RETROBOX_ES_APP_ID": " my-es "}) == ["my-es"]
+
+
+def test_focus_es_names_the_frontend_window(monkeypatch) -> None:
+    """On wlroots there is no process to search: its app_id is the one asked to focus."""
+    calls: list[list[str]] = []
+
+    def fake_run(argv, env):  # pylint: disable=unused-argument
+        calls.append(list(argv))
+        return type("Done", (), {"returncode": 0, "stdout": ""})()
+
+    monkeypatch.setattr(windows, "run", fake_run)
+    monkeypatch.setattr(windows.shutil, "which", lambda name: name if name == "wlrctl" else None)
+    assert windows.focus_es(4242, {})
+    assert calls == [["wlrctl", "window", "focus", "app_id:emulationstation"]]

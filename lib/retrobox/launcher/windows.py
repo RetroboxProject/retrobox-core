@@ -12,7 +12,8 @@ the game's window has to be found. What can be known depends on the display:
   own (EmulationStation, the overlay), see ``own_app_ids``.
 
 ``es_in_front()`` tells whether EmulationStation is the window in front: the
-file ``home.json`` that it publishes next to ``session.json`` says so.
+file ``home.json`` that it publishes next to ``session.json`` says so, and
+``focus_es()`` is the way back to it (the Home button of a console).
 """
 
 from __future__ import annotations
@@ -36,6 +37,9 @@ TOOL_TIMEOUT: Final = 2.0
 # the windows that are Retrobox's, not the game's (EmulationStation sets its app_id
 # from its program name; RETROBOX_OWN_APP_IDS adds to the list, comma separated)
 DEFAULT_OWN_APP_IDS: Final = ("emulationstation", "retrobox-overlay", "retrobox")
+# EmulationStation's window on a wlroots compositor, where a window has no process
+# to find it by; RETROBOX_ES_APP_ID names it when the frontend's build sets another
+DEFAULT_ES_APP_ID: Final = "emulationstation"
 
 
 @dataclass(frozen=True)
@@ -69,23 +73,36 @@ def game_toplevels(windows: Sequence[Toplevel], own: Collection[str]) -> list[To
     return [window for window in windows if window.app_id.lower() not in own]
 
 
-def es_in_front(runtime_file=HOME_FILE) -> bool:
-    """Whether EmulationStation says it is the window in front (its Home mode)."""
+def es_pid(runtime_file=HOME_FILE) -> int | None:
+    """The process of EmulationStation's Home mode, or None when it publishes none alive."""
     try:
         data = json.loads(runtime_file.read_text(encoding="utf-8"))
         pid = int(data["pid"])
-        focused = bool(data["focused"])
     except (OSError, ValueError, KeyError, TypeError):
-        return False
-    if not focused:
-        return False
+        return None
     try:
         os.kill(pid, 0)  # a stale file of a frontend that is gone says nothing
     except ProcessLookupError:
-        return False
+        return None
     except PermissionError:
         pass
-    return True
+    return pid
+
+
+def es_in_front(runtime_file=HOME_FILE) -> bool:
+    """Whether EmulationStation says it is the window in front (its Home mode)."""
+    if es_pid(runtime_file) is None:
+        return False
+    try:
+        return bool(json.loads(runtime_file.read_text(encoding="utf-8"))["focused"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def es_app_ids(environ: Mapping[str, str] | None = None) -> list[str]:
+    """The ``app_id`` EmulationStation's window has on a wlroots compositor."""
+    environ = os.environ if environ is None else environ
+    return [environ.get("RETROBOX_ES_APP_ID", "").strip() or DEFAULT_ES_APP_ID]
 
 
 def run(argv: Sequence[str], env: Mapping[str, str]) -> subprocess.CompletedProcess[str] | None:
@@ -185,7 +202,9 @@ def focus_game(pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[
     return bool(_wlroots("focus", env, app_ids))
 
 
-def close_game(pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[str] | None = None) -> int:
+def close_game(
+    pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[str] | None = None
+) -> int:
     """Ask the game's windows to close, as the window's X button does; how many accepted.
 
     With EmulationStation in front, "the focused window" would be EmulationStation
@@ -199,3 +218,12 @@ def close_game(pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[
         if asked:
             return asked
     return _wlroots("close", env, app_ids)
+
+
+def focus_es(pid: int, env: Mapping[str, str]) -> bool:
+    """Bring EmulationStation's window to the front: whether a tool accepted to.
+
+    ``pid`` is the frontend's (see ``es_pid``). It is the same chain as for the
+    game, only that on a wlroots compositor the window is named, not searched.
+    """
+    return focus_game({pid}, env, es_app_ids(env))
