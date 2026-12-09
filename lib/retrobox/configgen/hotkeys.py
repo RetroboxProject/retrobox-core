@@ -50,11 +50,15 @@ class HotkeyAction(enum.StrEnum):
 
     ``OSK`` opens retrobox-overlay's on-screen keyboard; only emulators whose
     feature file lists ``osk`` bind it (see ``osk_enabled``).
+
+    ``HOME`` brings EmulationStation back to the front (``retrobox-home``),
+    for the frontend's Home mode; every emulator gets it.
     """
 
     OVERLAY = "overlay"
     OSK = "osk"
     EXIT = "exit"
+    HOME = "home"
     MENU = "menu"
     PAUSE = "pause"
     RESET = "reset"
@@ -163,7 +167,7 @@ def keys_of(names: list[str]) -> Keys:
 
 
 def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Binding | None]:
-    """What every emulator gets: leaving the game and screenshots.
+    """What every emulator gets: leaving the game, going home and screenshots.
 
     ``system`` is accepted for the generators' sake; nothing here depends on
     it any more (the overlay is opened by its own daemon, see
@@ -171,6 +175,7 @@ def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Bindin
     """
     bindings: dict[HotkeyAction, Binding | None] = {
         HotkeyAction.EXIT: Exec((str(BIN_DIR / "retrobox-emukill"),)),
+        HotkeyAction.HOME: Exec((str(BIN_DIR / "retrobox-home"),)),
         HotkeyAction.SCREENSHOT: Exec((str(BIN_DIR / "retrobox-screenshot"),)),
     }
     if system is not None and osk_enabled(system):
@@ -179,7 +184,7 @@ def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Bindin
 
 
 UNIVERSAL_ACTIONS: frozenset[HotkeyAction] = frozenset(
-    {HotkeyAction.EXIT, HotkeyAction.SCREENSHOT, HotkeyAction.OSK}
+    {HotkeyAction.EXIT, HotkeyAction.HOME, HotkeyAction.SCREENSHOT, HotkeyAction.OSK}
 )
 """The commands that mean the same everywhere: they take their combination from
 a gamepad profile that maps it to something else (an app's Alt+F4, say)."""
