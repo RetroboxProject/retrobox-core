@@ -38,10 +38,16 @@ HOME_FILE: Final = RUNTIME_DIR / "home.json"
 TOOL_TIMEOUT: Final = 2.0
 # the windows that are Retrobox's, not the game's (EmulationStation sets its app_id
 # from its program name; RETROBOX_OWN_APP_IDS adds to the list, comma separated)
-DEFAULT_OWN_APP_IDS: Final = ("emulationstation", "retrobox-overlay", "retrobox")
+DEFAULT_OWN_APP_IDS: Final = (
+    "retrobox-emulationstation",
+    "emulationstation",
+    "retrobox-overlay",
+    "retrobox",
+)
 # EmulationStation's window on a wlroots compositor, where a window has no process
-# to find it by; RETROBOX_ES_APP_ID names it when the frontend's build sets another
-DEFAULT_ES_APP_ID: Final = "emulationstation"
+# to find it by: Retrobox's session starts it with SDL_VIDEO_WAYLAND_WMCLASS set to
+# this; RETROBOX_ES_APP_ID names it when a build sets another
+DEFAULT_ES_APP_ID: Final = "retrobox-emulationstation"
 
 
 @dataclass(frozen=True)

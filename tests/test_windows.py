@@ -33,6 +33,7 @@ def test_own_app_ids_can_be_extended() -> None:
     """The environment adds to the list, in any case."""
     assert "my-es" in windows.own_app_ids({"RETROBOX_OWN_APP_IDS": "My-ES, "})
     assert "emulationstation" in windows.own_app_ids({})
+    assert "retrobox-emulationstation" in windows.own_app_ids({})
 
 
 def test_x11_windows_are_those_of_the_games_processes() -> None:
@@ -66,7 +67,7 @@ def test_es_pid_is_that_of_a_live_frontend(tmp_path: Path) -> None:
 
 def test_es_app_ids_default_and_override() -> None:
     """EmulationStation's window is 'emulationstation' unless the environment says otherwise."""
-    assert windows.es_app_ids({}) == ["emulationstation"]
+    assert windows.es_app_ids({}) == ["retrobox-emulationstation"]
     assert windows.es_app_ids({"RETROBOX_ES_APP_ID": " my-es "}) == ["my-es"]
 
 
@@ -81,4 +82,4 @@ def test_focus_es_names_the_frontend_window(monkeypatch) -> None:
     monkeypatch.setattr(windows, "run", fake_run)
     monkeypatch.setattr(windows.shutil, "which", lambda name: name if name == "wlrctl" else None)
     assert windows.focus_es(4242, {})
-    assert calls == [["wlrctl", "window", "focus", "app_id:emulationstation"]]
+    assert calls == [["wlrctl", "window", "focus", "app_id:retrobox-emulationstation"]]
