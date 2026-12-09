@@ -39,7 +39,7 @@ class _Game:  # pylint: disable=too-few-public-methods
         self.signals: list[signal.Signals] = []
         self.asked = 0
         self.quits_on = quits_on
-        monkeypatch.setattr(emukill, "_group_exists", lambda _pgid: self.alive)
+        monkeypatch.setattr(emukill, "group_exists", lambda _pgid: self.alive)
         monkeypatch.setattr(emukill, "find_env_processes", lambda _env: set())
         monkeypatch.setattr(emukill.os, "killpg", self._killpg)
         monkeypatch.setattr(emukill, "ask_windows_to_close", self._ask)
@@ -110,7 +110,7 @@ def test_ask_to_close_never_takes_the_focused_window_with_es_in_front(
     monkeypatch.setattr(
         emukill.windows, "close_game", lambda pids, env: asked.append(set(pids)) or 1
     )
-    monkeypatch.setattr(emukill, "_group_pids", lambda pgid: {4242})
+    monkeypatch.setattr(emukill, "group_pids", lambda pgid: {4242})
     monkeypatch.setattr(emukill, "find_env_processes", lambda exit_env: set())
     monkeypatch.setattr(
         emukill, "_close_wayland_window", lambda env: pytest.fail("closed the focused window")

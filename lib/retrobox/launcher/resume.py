@@ -22,7 +22,8 @@ from retrobox.configgen.utils.logger import OK, setup_logging
 from retrobox.paths import LOGS
 
 from . import windows
-from .emukill import _group_pids, _session_env, find_env_processes
+from .emukill import _session_env
+from .procs import find_env_processes, group_pids
 from .game_state import read_state
 
 _logger = logging.getLogger(__name__)
@@ -37,7 +38,7 @@ def main() -> int:
             return 0
 
         env = _session_env()
-        pids = _group_pids(state.pgid) | find_env_processes(state.exit_env)
+        pids = group_pids(state.pgid) | find_env_processes(state.exit_env)
         if windows.focus_game(pids, env):
             _logger.log(OK, "the game's window is in front")
             return 0

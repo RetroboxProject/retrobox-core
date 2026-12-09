@@ -36,7 +36,7 @@ import shutil
 import signal
 import sys
 import time
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping
 from typing import Final
 
 from retrobox.configgen.utils.logger import OK, setup_logging
@@ -45,6 +45,8 @@ from retrobox.paths import LOGS, RUNTIME_DIR
 from . import windows
 from .game_state import GameState, read_state
 from .launch_phase import Phase, set_phase
+from .procs import find_env_processes, group_exists, group_pids, signal_pids
+from .suspend import release as release_suspended
 
 _logger = logging.getLogger(__name__)
 
@@ -52,80 +54,6 @@ _LOCK_FILE: Final = RUNTIME_DIR / "emukill.lock"
 _POLL_SECONDS: Final = 0.1
 # how long the game has to quit after SIGTERM before its windows are asked to close
 TERM_GRACE: Final = 2.0
-
-
-def _environ(pid: int) -> dict[bytes, bytes]:
-    """Environment of a process; empty when it is gone or belongs to someone else."""
-    try:
-        with open(f"/proc/{pid}/environ", "rb") as source:
-            raw = source.read()
-    except OSError:
-        return {}
-    pairs = (item.partition(b"=") for item in raw.split(b"\0") if item)
-    return {name: value for name, _, value in pairs}
-
-
-def find_env_processes(exit_env: Mapping[str, Sequence[str]]) -> set[int]:
-    """Pids of the processes whose environment matches any entry of ``exit_env``."""
-    wanted = {
-        name.encode(): {value.encode() for value in values}
-        for name, values in exit_env.items()
-        if values
-    }
-    if not wanted:
-        return set()
-
-    own = os.getpid()
-    found: set[int] = set()
-    for entry in os.scandir("/proc"):
-        if not entry.name.isdigit() or int(entry.name) == own:
-            continue
-        environ = _environ(int(entry.name))
-        if any(environ.get(name) in values for name, values in wanted.items()):
-            found.add(int(entry.name))
-    return found
-
-
-def _signal_pids(pids: Iterable[int], sig: signal.Signals) -> set[int]:
-    """Send a signal to every pid; return the ones that still existed."""
-    reached = set()
-    for pid in pids:
-        try:
-            os.kill(pid, sig)
-        except ProcessLookupError:
-            continue
-        except PermissionError:
-            _logger.warning("not allowed to signal pid %d", pid)
-            continue
-        reached.add(pid)
-    return reached
-
-
-def _group_exists(pgid: int) -> bool:
-    """Tell whether a live (not zombie) process is still in the group.
-
-    ``killpg(pgid, 0)`` is not enough: it also succeeds while only zombies
-    are left, and those wait for a parent that may take its time.
-    """
-    return bool(_group_pids(pgid))
-
-
-def _group_pids(pgid: int) -> set[int]:
-    """Pids of the live (not zombie) processes of a process group."""
-    # after the command name in /proc/PID/stat: state ppid pgrp ...
-    pids = set()
-    for entry in os.scandir("/proc"):
-        if not entry.name.isdigit():
-            continue
-        try:
-            with open(f"/proc/{entry.name}/stat", encoding="utf-8") as source:
-                stat = source.read()
-        except OSError:
-            continue
-        fields = stat[stat.rfind(")") + 2:].split()
-        if len(fields) > 2 and fields[2] == str(pgid) and fields[0] != "Z":
-            pids.add(int(entry.name))
-    return pids
 
 
 def _close_x11_windows(pids: Collection[int], env: Mapping[str, str]) -> int:
@@ -172,7 +100,7 @@ def ask_windows_to_close(state: GameState) -> int:
     native window is only known as the focused one.
     """
     env = _session_env()
-    pids = _group_pids(state.pgid) | find_env_processes(state.exit_env)
+    pids = group_pids(state.pgid) | find_env_processes(state.exit_env)
     if windows.es_in_front():
         # EmulationStation is the window in front, not the game: "the focused window"
         # would be EmulationStation's. Look for the game's own.
@@ -185,7 +113,7 @@ def ask_windows_to_close(state: GameState) -> int:
 
 def _game_gone(state: GameState) -> bool:
     """Whether no process of the game is left."""
-    return not find_env_processes(state.exit_env) and not _group_exists(state.pgid)
+    return not find_env_processes(state.exit_env) and not group_exists(state.pgid)
 
 
 def _wait(gone: Callable[[], bool], deadline: float) -> bool:
@@ -212,27 +140,27 @@ def _wait_gone(state: GameState, gone: Callable[[], bool], deadline: float) -> b
 
 def _end_env_processes(state: GameState, deadline: float) -> None:
     """Stop the game's processes started outside the launcher."""
-    pids = _signal_pids(find_env_processes(state.exit_env), signal.SIGTERM)
+    pids = signal_pids(find_env_processes(state.exit_env), signal.SIGTERM)
     if not pids:
         return
     _logger.info("SIGTERM sent to %d process(es) of the game: %s", len(pids), sorted(pids))
     if _wait_gone(state, lambda: not find_env_processes(state.exit_env), deadline):
         return
     # rescanned: a launcher may have started more of them meanwhile
-    left = _signal_pids(find_env_processes(state.exit_env), signal.SIGKILL)
+    left = signal_pids(find_env_processes(state.exit_env), signal.SIGKILL)
     _logger.warning("SIGKILL sent to %d process(es) still running: %s", len(left), sorted(left))
 
 
 def _end_process_group(state: GameState, deadline: float) -> None:
     """Stop the emulator (or the wrapper) and everything in its process group."""
-    if not _group_exists(state.pgid):
+    if not group_exists(state.pgid):
         return
     try:
         os.killpg(state.pgid, signal.SIGTERM)
     except ProcessLookupError:
         return
     _logger.info("SIGTERM sent to process group %d (%s)", state.pgid, state.emulator)
-    if _wait_gone(state, lambda: not _group_exists(state.pgid), deadline):
+    if _wait_gone(state, lambda: not group_exists(state.pgid), deadline):
         return
     try:
         os.killpg(state.pgid, signal.SIGKILL)
@@ -279,6 +207,8 @@ def main() -> int:
             _logger.info("ending %s (%s, %s)", state.rom, state.system, state.emulator)
             # the overlay closes and stays away until the launcher is done
             set_phase(Phase.ENDING, state.launcher_pid)
+            # a game paused for the frontend does not even see SIGTERM
+            release_suspended(state)
             end_game(state)
             _logger.log(OK, "game ended")
         finally:

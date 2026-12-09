@@ -3,7 +3,7 @@
 While the game runs, the launcher serves a Unix socket (``CONTROL_SOCKET``,
 owner only). Each request is one line, answered with one line::
 
-    pause | resume | do <action> | save_slot <n> | load_slot <n> | discs
+    pause | resume | suspend | do <action> | save_slot <n> | load_slot <n> | discs
     | key down|up <KEY_NAME>
     -> ok [<answer>] | error <reason>
 
@@ -26,6 +26,11 @@ Every request is carried out the best way the emulator allows:
 on-screen keyboard (``osk``): it follows the key being held, so the
 overlay decides how long a key stays down and when it repeats. Keys still
 down when the channel closes are released.
+
+``suspend`` is a pause for when EmulationStation takes the screen (see
+``retrobox.launcher.suspend``): it only answers ``ok paused`` (or ``ok already``,
+for a game paused before) when the emulator can pause on its command pipe,
+which needs no focus; otherwise ``error``, and the caller stops the processes.
 
 ``pause`` leaves the game paused and ``resume`` leaves it running, whatever
 it was before. With a ``status`` pipe command (RetroArch's ``GET_STATUS``,
@@ -254,6 +259,7 @@ class Control:  # pylint: disable=too-many-instance-attributes
         handlers = {
             "pause": lambda: self._toggle_pause(pause=True),
             "resume": lambda: self._toggle_pause(pause=False),
+            "suspend": self._suspend,
             "do": lambda: self._do(argument),
             "save_slot": lambda: self._slot(verb, int(argument)),
             "load_slot": lambda: self._slot(verb, int(argument)),
@@ -302,6 +308,15 @@ class Control:  # pylint: disable=too-many-instance-attributes
 
     def _discs(self) -> str:
         return self.discs.answer() if self.discs else "error not a disc game"
+
+    def _suspend(self) -> str:
+        """Pause on the command pipe, the one way that works without the focus."""
+        if HotkeyAction.PAUSE.value not in self.pipe_commands:
+            return "error no pause without the focus"
+        if self._query_status() == "PAUSED" or self.paused:
+            return "ok already"
+        result = self._toggle_pause(pause=True)
+        return "ok paused" if result == "ok" else result
 
     def _toggle_pause(self, pause: bool) -> str:
         status = self._query_status()
