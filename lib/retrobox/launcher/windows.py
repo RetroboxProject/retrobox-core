@@ -4,12 +4,14 @@ EmulationStation can stay open behind a game (its Home mode, see
 ``retrobox.launcher.resume``), so "the focused window" is no longer the game's:
 the game's window has to be found. What can be known depends on the display:
 
-* X11, XWayland windows included: every window has its process (``wmctrl -lp``),
-  so the game's are the ones of its process group.
-* KDE Plasma on Wayland: KWin tells the process of a window; ``kdotool`` asks it.
-* wlroots compositors (labwc...): a window is only an ``app_id`` and a title,
-  without its process. The game's window is the one that is none of Retrobox's
-  own (EmulationStation, the overlay), see ``own_app_ids``.
+* X11 (the Openbox session), XWayland windows included: every window has its
+  process (``wmctrl -lp``), so the game's are the ones of its process group.
+* wlroots compositors (the labwc session): a window is only an ``app_id`` and a
+  title, without its process. The game's window is the one that is none of
+  Retrobox's own (EmulationStation, the overlay), see ``own_app_ids``.
+
+Those are the two sessions of retrobox-system-settings; there is no other
+desktop's way of finding a window here.
 
 ``es_in_front()`` tells whether EmulationStation is the window in front: the
 file ``home.json`` that it publishes next to ``session.json`` says so, and
@@ -154,30 +156,13 @@ def _x11(action: str, pids: Collection[int], env: Mapping[str, str]) -> int:
     )
 
 
-# --- KDE Plasma on Wayland ---------------------------------------------------
-
-def _kde(action: str, pids: Collection[int], env: Mapping[str, str]) -> int:
-    """``windowactivate`` or ``windowclose`` (kdotool) on the windows of ``pids``."""
-    if not pids or not shutil.which("kdotool"):
-        return 0
-    done = 0
-    for pid in sorted(pids):
-        found = run(["kdotool", "search", "--pid", str(pid)], env)
-        if not _ok(found):
-            continue
-        assert found is not None
-        for window in found.stdout.split():
-            done += _ok(run(["kdotool", action, window], env))
-    return done
-
-
 # --- wlroots -----------------------------------------------------------------
 
 def _wlroots(action: str, env: Mapping[str, str], app_ids: Sequence[str] | None) -> int:
     """``focus`` or ``close`` with wlrctl, on the game's window.
 
-    ``app_ids`` names it when the launcher knows (``window_app_id`` of
-    ``session.json``); otherwise it is the window that is not Retrobox's own.
+    ``app_ids`` names it when the caller knows (EmulationStation's own, for
+    ``focus_es``); otherwise it is the window that is not Retrobox's own.
     """
     if not shutil.which("wlrctl"):
         return 0
@@ -197,17 +182,11 @@ def _wlroots(action: str, env: Mapping[str, str], app_ids: Sequence[str] | None)
 
 # --- what the callers use ------------------------------------------------------
 
-def _desktop_is_kde(env: Mapping[str, str]) -> bool:
-    return "kde" in env.get("XDG_CURRENT_DESKTOP", "").lower()
-
-
 def focus_game(
     pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[str] | None = None
 ) -> bool:
     """Bring the game's window to the front: whether a tool accepted to."""
     if _x11("-ia", pids, env):
-        return True
-    if _desktop_is_kde(env) and _kde("windowactivate", pids, env):
         return True
     return bool(_wlroots("focus", env, app_ids))
 
@@ -223,10 +202,6 @@ def close_game(
     asked = _x11("-ic", pids, env)
     if asked:
         return asked
-    if _desktop_is_kde(env):
-        asked = _kde("windowclose", pids, env)
-        if asked:
-            return asked
     return _wlroots("close", env, app_ids)
 
 
