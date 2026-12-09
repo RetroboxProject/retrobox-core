@@ -1,6 +1,8 @@
-"""Ending the game: the windows are asked to close first, the signals come after."""
+"""Ending the game: the signals go first, the window is the way out of what ignores them."""
 
 from __future__ import annotations
+
+import signal
 
 import pytest
 
@@ -29,44 +31,65 @@ def test_x11_windows_pick_those_of_the_game() -> None:
     assert not windows.x11_windows("", {4242})
 
 
-@pytest.fixture(name="signals")
-def _signals(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Replace the signal stages with a record of whether they ran."""
-    ran: list[str] = []
-    monkeypatch.setattr(emukill, "_end_env_processes", lambda *_: ran.append("env"))
-    monkeypatch.setattr(emukill, "_end_process_group", lambda *_: ran.append("group"))
-    return ran
+class _Game:  # pylint: disable=too-few-public-methods
+    """A game that is alive until something ends it, and the record of what was done."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, quits_on: str | None) -> None:
+        self.alive = True
+        self.signals: list[signal.Signals] = []
+        self.asked = 0
+        self.quits_on = quits_on
+        monkeypatch.setattr(emukill, "_group_exists", lambda _pgid: self.alive)
+        monkeypatch.setattr(emukill, "find_env_processes", lambda _env: set())
+        monkeypatch.setattr(emukill.os, "killpg", self._killpg)
+        monkeypatch.setattr(emukill, "ask_windows_to_close", self._ask)
+
+    def _killpg(self, _pgid: int, sig: signal.Signals) -> None:
+        self.signals.append(sig)
+        if self.quits_on == sig.name or sig == signal.SIGKILL:
+            self.alive = False
+
+    def _ask(self, _state: GameState) -> int:
+        self.asked += 1
+        if self.quits_on == "window":
+            self.alive = False
+        return 1
 
 
-def test_a_game_that_quits_on_its_own_gets_no_signal(
-    monkeypatch: pytest.MonkeyPatch, signals: list[str]
+def _fast_state() -> GameState:
+    state = _state()
+    state.exit_timeout = 0.6
+    return state
+
+
+def test_a_game_that_quits_on_sigterm_is_not_asked_anything_else(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The window is asked to close and the game is gone before the grace ends."""
-    monkeypatch.setattr(emukill, "ask_windows_to_close", lambda _state: 1)
-    monkeypatch.setattr(emukill, "_game_gone", lambda _state: True)
-    emukill.end_game(_state())
-    assert not signals
+    """The processes are ended first: no window is asked to close, nothing is waited for."""
+    game = _Game(monkeypatch, "SIGTERM")
+    emukill.end_game(_fast_state())
+    assert game.signals == [signal.SIGTERM]
+    assert not game.asked
 
 
-def test_a_game_that_does_not_quit_gets_the_signals(
-    monkeypatch: pytest.MonkeyPatch, signals: list[str]
+def test_a_game_that_ignores_sigterm_is_asked_through_its_window(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """After the grace the signals go, as they always did."""
-    monkeypatch.setattr(emukill, "CLOSE_GRACE", 0.2)
-    monkeypatch.setattr(emukill, "ask_windows_to_close", lambda _state: 1)
-    monkeypatch.setattr(emukill, "_game_gone", lambda _state: False)
-    emukill.end_game(_state())
-    assert signals == ["env", "group"]
+    """After the grace the window is asked to close, and that is enough."""
+    monkeypatch.setattr(emukill, "TERM_GRACE", 0.1)
+    game = _Game(monkeypatch, "window")
+    emukill.end_game(_fast_state())
+    assert game.signals == [signal.SIGTERM]
+    assert game.asked == 1
 
 
-def test_with_no_window_to_close_the_signals_go_at_once(
-    monkeypatch: pytest.MonkeyPatch, signals: list[str]
-) -> None:
-    """Nothing was asked (no window tool, no window): no waiting."""
-    monkeypatch.setattr(emukill, "ask_windows_to_close", lambda _state: 0)
-    monkeypatch.setattr(emukill, "_game_gone", lambda _state: pytest.fail("it waited"))
-    emukill.end_game(_state())
-    assert signals == ["env", "group"]
+def test_a_game_that_resists_everything_is_killed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SIGTERM, the window, and at the end of the timeout SIGKILL."""
+    monkeypatch.setattr(emukill, "TERM_GRACE", 0.1)
+    game = _Game(monkeypatch, None)
+    emukill.end_game(_fast_state())
+    assert game.signals == [signal.SIGTERM, signal.SIGKILL]
+    assert game.asked == 1
 
 
 def test_a_failing_window_tool_is_not_an_error(monkeypatch: pytest.MonkeyPatch) -> None:

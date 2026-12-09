@@ -3,22 +3,21 @@
 Retrobox's counterpart of ``batocera-es-swissknife --emukill``. It reads
 ``session.json`` (see ``game_state``) and, in this order:
 
-1. asks the game's windows to close, as the X button of the window does
-   (through the window manager: ``wmctrl -c`` on X11, ``wlrctl`` on Wayland),
-   and gives the game a few seconds to quit on its own: that is the way out
-   every emulator handles, the one that saves and flushes (no key is pressed,
-   so an emulator that grabs Alt+F4 cannot get in the way);
-2. sends SIGTERM to the processes marked by the game's ``exit_env``: the
+1. sends SIGTERM to the processes marked by the game's ``exit_env``: the
    ones a running client started outside the launcher (a Steam, Heroic or
    Lutris game, its Wine/Proton processes and wineserver included);
-3. sends SIGTERM to the game's process group (the emulator, or the wrapper
-   that waits for the client's game);
+2. sends SIGTERM to the game's process group (the emulator, or the wrapper
+   that waits for the client's game): emulators turn it into a quit that
+   saves and flushes, and it takes no waiting;
+3. only if the game is still there after ``TERM_GRACE`` seconds, asks its
+   windows to close, as the X button of the window does (through the window
+   manager: ``wmctrl -c`` on X11, ``wlrctl`` on Wayland): the way out of an
+   emulator that ignores SIGTERM;
 4. kills with SIGKILL whatever is still there after ``exit_timeout``.
 
 The client's processes go first so that the wrapper, which returns to the
 frontend as soon as the game is gone, does not bring EmulationStation back
-over a game that is still closing. SIGTERM is the second chance (SDL
-programs turn it into a quit; others die at once); SIGKILL is the last resort.
+over a game that is still closing. SIGKILL is the last resort.
 
 It first moves the launch to ``ending`` (see ``launch_phase``): the overlay
 closes and stays away until the launcher is done.
@@ -51,8 +50,8 @@ _logger = logging.getLogger(__name__)
 
 _LOCK_FILE: Final = RUNTIME_DIR / "emukill.lock"
 _POLL_SECONDS: Final = 0.1
-# how long the game has to quit after its windows are asked to close
-CLOSE_GRACE: Final = 3.0
+# how long the game has to quit after SIGTERM before its windows are asked to close
+TERM_GRACE: Final = 2.0
 
 
 def _environ(pid: int) -> dict[bytes, bytes]:
@@ -198,13 +197,26 @@ def _wait(gone: Callable[[], bool], deadline: float) -> bool:
     return True
 
 
+def _wait_gone(state: GameState, gone: Callable[[], bool], deadline: float) -> bool:
+    """Wait for the game to quit after SIGTERM; True when it did.
+
+    After ``TERM_GRACE`` it is asked to close its windows (once), the way
+    out of an emulator that ignores SIGTERM, and given what is left of the time.
+    """
+    if _wait(gone, min(deadline, time.monotonic() + TERM_GRACE)):
+        return True
+    if ask_windows_to_close(state):
+        _logger.info("still there: its windows were asked to close")
+    return _wait(gone, deadline)
+
+
 def _end_env_processes(state: GameState, deadline: float) -> None:
     """Stop the game's processes started outside the launcher."""
     pids = _signal_pids(find_env_processes(state.exit_env), signal.SIGTERM)
     if not pids:
         return
     _logger.info("SIGTERM sent to %d process(es) of the game: %s", len(pids), sorted(pids))
-    if _wait(lambda: not find_env_processes(state.exit_env), deadline):
+    if _wait_gone(state, lambda: not find_env_processes(state.exit_env), deadline):
         return
     # rescanned: a launcher may have started more of them meanwhile
     left = _signal_pids(find_env_processes(state.exit_env), signal.SIGKILL)
@@ -220,7 +232,7 @@ def _end_process_group(state: GameState, deadline: float) -> None:
     except ProcessLookupError:
         return
     _logger.info("SIGTERM sent to process group %d (%s)", state.pgid, state.emulator)
-    if _wait(lambda: not _group_exists(state.pgid), deadline):
+    if _wait_gone(state, lambda: not _group_exists(state.pgid), deadline):
         return
     try:
         os.killpg(state.pgid, signal.SIGKILL)
@@ -231,11 +243,6 @@ def _end_process_group(state: GameState, deadline: float) -> None:
 
 def end_game(state: GameState) -> None:
     """Stop every process of the game, gently first."""
-    if ask_windows_to_close(state):
-        _logger.info("windows asked to close; %.0f s for the game to quit", CLOSE_GRACE)
-        if _wait(lambda: _game_gone(state), time.monotonic() + CLOSE_GRACE):
-            return
-        _logger.info("the game is still there: signals")
     deadline = time.monotonic() + state.exit_timeout
     _end_env_processes(state, deadline)
     # the group gets a full timeout of its own: its wrapper may only now be
