@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from retrobox.launcher import emukill
+from retrobox.launcher import emukill, windows
 from retrobox.launcher.game_state import GameState
 
 LISTING = """\
@@ -22,11 +22,11 @@ def _state() -> GameState:
     )
 
 
-def test_windows_of_picks_those_of_the_game() -> None:
+def test_x11_windows_pick_those_of_the_game() -> None:
     """Only the windows of the game's processes; a window of no process is left alone."""
-    assert emukill.windows_of(LISTING, {4242, 4243}) == ["0x01200003", "0x01400007"]
-    assert not emukill.windows_of(LISTING, {1})
-    assert not emukill.windows_of("", {4242})
+    assert windows.x11_windows(LISTING, {4242, 4243}) == ["0x01200003", "0x01400007"]
+    assert not windows.x11_windows(LISTING, {1})
+    assert not windows.x11_windows("", {4242})
 
 
 @pytest.fixture(name="signals")
@@ -74,18 +74,24 @@ def test_a_failing_window_tool_is_not_an_error(monkeypatch: pytest.MonkeyPatch) 
     def broken(*_args: object, **_kwargs: object) -> None:
         raise FileNotFoundError("wmctrl")
 
-    monkeypatch.setattr(emukill.subprocess, "run", broken)
+    monkeypatch.setattr(windows.subprocess, "run", broken)
     assert emukill.ask_windows_to_close(_state()) == 0
 
 
-def test_ask_to_close_never_takes_the_focused_window_with_es_in_front(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ask_to_close_never_takes_the_focused_window_with_es_in_front(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """EmulationStation's Home mode: the focused window is the frontend's, not the game's."""
     asked: list[set[int]] = []
     monkeypatch.setattr(emukill.windows, "es_in_front", lambda: True)
-    monkeypatch.setattr(emukill.windows, "close_game", lambda pids, env: asked.append(set(pids)) or 1)
+    monkeypatch.setattr(
+        emukill.windows, "close_game", lambda pids, env: asked.append(set(pids)) or 1
+    )
     monkeypatch.setattr(emukill, "_group_pids", lambda pgid: {4242})
     monkeypatch.setattr(emukill, "find_env_processes", lambda exit_env: set())
-    monkeypatch.setattr(emukill, "_close_wayland_window", lambda env: pytest.fail("closed the focused window"))
+    monkeypatch.setattr(
+        emukill, "_close_wayland_window", lambda env: pytest.fail("closed the focused window")
+    )
 
     assert emukill.ask_windows_to_close(_state()) == 1
     assert asked == [{4242}]

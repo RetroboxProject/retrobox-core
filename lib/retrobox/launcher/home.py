@@ -1,4 +1,6 @@
-"""Bring EmulationStation back to the front: ``retrobox-home`` (``python3 -m retrobox.launcher.home``).
+"""Bring EmulationStation back to the front: ``retrobox-home``.
+
+Run as ``python3 -m retrobox.launcher.home``.
 
 The Home button of a console: EmulationStation's Home mode keeps the frontend
 open behind a running game (see ``retrobox.launcher.resume`` for the way back to

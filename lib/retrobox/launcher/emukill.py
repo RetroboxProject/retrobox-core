@@ -35,7 +35,6 @@ import logging
 import os
 import shutil
 import signal
-import subprocess
 import sys
 import time
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
@@ -54,8 +53,6 @@ _LOCK_FILE: Final = RUNTIME_DIR / "emukill.lock"
 _POLL_SECONDS: Final = 0.1
 # how long the game has to quit after its windows are asked to close
 CLOSE_GRACE: Final = 3.0
-# a window manager's answer to wmctrl or wlrctl is quick; never wait longer
-_TOOL_TIMEOUT: Final = 2.0
 
 
 def _environ(pid: int) -> dict[bytes, bytes]:
@@ -132,41 +129,16 @@ def _group_pids(pgid: int) -> set[int]:
     return pids
 
 
-def windows_of(listing: str, pids: Collection[int]) -> list[str]:
-    """Ids of the windows of ``pids`` in the output of ``wmctrl -lp``.
-
-    A line is ``<id> <desktop> <pid> <host> <title>``; a window of no process
-    (pid 0) or of another one is not the game's.
-    """
-    ids = []
-    for line in listing.splitlines():
-        fields = line.split(None, 3)
-        if len(fields) >= 3 and fields[2].isdigit() and int(fields[2]) in pids:
-            ids.append(fields[0])
-    return ids
-
-
-def _run(argv: Sequence[str], env: Mapping[str, str]) -> subprocess.CompletedProcess[str] | None:
-    """Run a window tool: its result, or None when it is missing, fails to start or hangs."""
-    try:
-        return subprocess.run(
-            argv, env=dict(env), capture_output=True, text=True, check=False, timeout=_TOOL_TIMEOUT
-        )
-    except (OSError, subprocess.SubprocessError) as err:
-        _logger.warning("%s: %s", argv[0], err)
-        return None
-
-
 def _close_x11_windows(pids: Collection[int], env: Mapping[str, str]) -> int:
     """Ask the windows of ``pids`` to close (EWMH ``_NET_CLOSE_WINDOW``); how many."""
     if not shutil.which("wmctrl"):
         return 0
-    listing = _run(["wmctrl", "-lp"], env)
+    listing = windows.run(["wmctrl", "-lp"], env)
     if listing is None or listing.returncode != 0:
         return 0
     asked = 0
-    for window in windows_of(listing.stdout, pids):
-        result = _run(["wmctrl", "-ic", window], env)
+    for window in windows.x11_windows(listing.stdout, pids):
+        result = windows.run(["wmctrl", "-ic", window], env)
         asked += int(result is not None and result.returncode == 0)
     return asked
 
@@ -179,7 +151,7 @@ def _close_wayland_window(env: Mapping[str, str]) -> int:
     """
     if not shutil.which("wlrctl"):
         return 0
-    result = _run(["wlrctl", "window", "close", "state:focused"], env)
+    result = windows.run(["wlrctl", "window", "close", "state:focused"], env)
     return int(result is not None and result.returncode == 0)
 
 

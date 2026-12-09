@@ -1,4 +1,6 @@
-"""Bring the running game back to the front: ``retrobox-resume`` (``python3 -m retrobox.launcher.resume``).
+"""Bring the running game back to the front: ``retrobox-resume``.
+
+Run as ``python3 -m retrobox.launcher.resume``.
 
 EmulationStation's Home mode keeps the frontend open behind a running game. Its
 shortcut for going back to the game (Hotkey + B, setting ``HomeResumeButton``)

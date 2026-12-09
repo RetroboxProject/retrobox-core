@@ -109,7 +109,12 @@ def run(argv: Sequence[str], env: Mapping[str, str]) -> subprocess.CompletedProc
     """Run a window tool: its result, or None when it is missing, fails to start or hangs."""
     try:
         return subprocess.run(
-            list(argv), env=dict(env), capture_output=True, text=True, check=False, timeout=TOOL_TIMEOUT
+            list(argv),
+            env=dict(env),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=TOOL_TIMEOUT,
         )
     except (OSError, subprocess.SubprocessError) as err:
         _logger.warning("%s: %s", argv[0], err)
@@ -144,7 +149,9 @@ def _x11(action: str, pids: Collection[int], env: Mapping[str, str]) -> int:
     if not _ok(listing):
         return 0
     assert listing is not None
-    return sum(_ok(run(["wmctrl", action, window], env)) for window in x11_windows(listing.stdout, pids))
+    return sum(
+        _ok(run(["wmctrl", action, window], env)) for window in x11_windows(listing.stdout, pids)
+    )
 
 
 # --- KDE Plasma on Wayland ---------------------------------------------------
@@ -180,7 +187,8 @@ def _wlroots(action: str, env: Mapping[str, str], app_ids: Sequence[str] | None)
         if not _ok(listing):
             return 0
         assert listing is not None
-        wanted = [w.app_id for w in game_toplevels(parse_wlrctl_list(listing.stdout), own_app_ids(env))]
+        found = game_toplevels(parse_wlrctl_list(listing.stdout), own_app_ids(env))
+        wanted = [window.app_id for window in found]
     done = 0
     for app_id in dict.fromkeys(wanted):
         done += _ok(run(["wlrctl", "window", action, f"app_id:{app_id}"], env))
@@ -193,7 +201,9 @@ def _desktop_is_kde(env: Mapping[str, str]) -> bool:
     return "kde" in env.get("XDG_CURRENT_DESKTOP", "").lower()
 
 
-def focus_game(pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[str] | None = None) -> bool:
+def focus_game(
+    pids: Collection[int], env: Mapping[str, str], app_ids: Sequence[str] | None = None
+) -> bool:
     """Bring the game's window to the front: whether a tool accepted to."""
     if _x11("-ia", pids, env):
         return True
