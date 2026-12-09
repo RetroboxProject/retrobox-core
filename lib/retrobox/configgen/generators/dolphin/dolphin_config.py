@@ -83,14 +83,16 @@ def _ensure_sections(settings: CaseSensitiveConfigParser, sections: tuple[str, .
 def write_dolphin_ini(
     system: Emulator, controllers: Controllers, wheels: DeviceInfoMapping
 ) -> None:
-    """Update Dolphin.ini: paths, Discord, graphics API, audio gain and port devices."""
+    """Update Dolphin.ini: paths, Discord, graphics API, audio, ports, pause on focus loss."""
     mkdir_if_not_exists(DOLPHIN_INI.parent)
 
     settings = CaseSensitiveConfigParser(interpolation=None)
     if DOLPHIN_INI.exists():
         settings.read(DOLPHIN_INI)
-    _ensure_sections(settings, ("General", "Core", "GBA", "DSP"))
+    _ensure_sections(settings, ("General", "Core", "GBA", "DSP", "Interface"))
 
+    # paused while EmulationStation (Home mode) or any other window has the focus
+    settings.set("Interface", "PauseOnFocusLost", "True")
     _configure_paths(settings)
     _configure_discord_rpc(settings, system)
     configure_gfx_backend(settings, system)

@@ -3,21 +3,19 @@
 Run as ``python3 -m retrobox.launcher.suspend sync``.
 
 EmulationStation's Home mode keeps the frontend open behind a running game, and
-the game must not go on (playing, sounding) while the frontend has the screen.
-``sync`` looks at ``home.json`` (EmulationStation publishes there whether it is
-the window in front) and puts the game in the matching state, so the order in
-which two calls end up running does not matter:
+the game should not go on while the frontend has the screen. ``sync`` looks at
+``home.json`` (EmulationStation publishes there whether it is the window in
+front) and puts the game in the matching state, so the order in which two calls
+end up running does not matter:
 
-* frontend in front: the game is paused. An emulator that can pause on its
-  command pipe (RetroArch) pauses itself, as the overlay does; any other
-  one gets SIGSTOP, on its processes (see ``procs``), which is what the
-  frontend of a console does when it takes the screen;
+* frontend in front: the game is paused if its emulator can pause natively
+  (on its command pipe, as the overlay does: RetroArch). Any other emulator is
+  left alone: no process is ever stopped with signals. Those that can pause
+  when their window loses the focus are set to do so by their generators;
 * otherwise: the game goes on, if it was this command that paused it (a game
   paused by its player stays paused).
 
-What was done is kept in ``suspended.json`` next to ``session.json``;
-``retrobox-emukill`` releases the game before it ends it, since a stopped
-process does not even see SIGTERM.
+What was done is kept in ``suspended.json`` next to ``session.json``.
 
 Exit status: 0 whatever it did, as this is housekeeping that must not trouble anyone.
 """
@@ -28,7 +26,6 @@ import fcntl
 import json
 import logging
 import os
-import signal
 import sys
 from typing import Final
 
@@ -38,7 +35,6 @@ from retrobox.paths import LOGS, RUNTIME_DIR
 from . import windows
 from .control import send_request
 from .game_state import GameState, read_state
-from .procs import find_env_processes, group_pids, signal_pids
 
 _logger = logging.getLogger(__name__)
 
@@ -54,38 +50,27 @@ def _read_marker() -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-def _write_marker(state: GameState, method: str, pids: set[int]) -> None:
-    marker = {"start_time": state.start_time, "pid": state.pid, "method": method,
-              "pids": sorted(pids)}
+def _write_marker(state: GameState, method: str) -> None:
+    marker = {"start_time": state.start_time, "pid": state.pid, "method": method}
     temporary = STATE_FILE.with_name(f"{STATE_FILE.name}.tmp")
     temporary.write_text(json.dumps(marker), encoding="utf-8")
     os.replace(temporary, STATE_FILE)
 
 
-def _game_pids(state: GameState) -> set[int]:
-    return group_pids(state.pgid) | find_env_processes(state.exit_env)
-
-
 def suspend(state: GameState) -> str:
-    """Pause the game; the method used (``pipe``, ``stop``) or ``already``."""
+    """Pause the game natively; ``pipe``, ``already`` or ``none`` (it cannot)."""
     marker = _read_marker()
     if marker is not None and marker.get("start_time") == state.start_time:
         return "already"
     try:
         answer = send_request("suspend")
     except OSError as err:
-        _logger.info("no control channel (%s): stopping the processes", err)
-        answer = "error"
+        _logger.info("no control channel (%s): the game is left alone", err)
+        return "none"
     if answer == "ok paused":
-        _write_marker(state, "pipe", set())
+        _write_marker(state, "pipe")
         return "pipe"
-    if answer == "ok already":
-        return "already"
-    pids = _game_pids(state)
-    reached = signal_pids(pids, signal.SIGSTOP)
-    _write_marker(state, "stop", reached)
-    _logger.info("SIGSTOP sent to %d process(es)", len(reached))
-    return "stop"
+    return "already" if answer == "ok already" else "none"
 
 
 def release(state: GameState | None = None) -> bool:
@@ -96,17 +81,10 @@ def release(state: GameState | None = None) -> bool:
     STATE_FILE.unlink(missing_ok=True)
     if state is not None and marker.get("start_time") != state.start_time:
         return False  # the mark of an earlier game
-    if marker.get("method") == "pipe":
-        try:
-            send_request("resume")
-        except OSError as err:
-            _logger.warning("could not resume the game: %s", err)
-        return True
-    pids = {int(pid) for pid in marker.get("pids", [])}
-    if state is not None:
-        # whatever the game started since is stopped too, or stays behind
-        pids |= _game_pids(state)
-    signal_pids(pids, signal.SIGCONT)
+    try:
+        send_request("resume")
+    except OSError as err:
+        _logger.warning("could not resume the game: %s", err)
     return True
 
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import signal
 from pathlib import Path
 
 import pytest
@@ -23,13 +22,9 @@ class _World:  # pylint: disable=too-few-public-methods
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, answer: str) -> None:
         self.requests: list[str] = []
-        self.signals: list[signal.Signals] = []
         self.answer = answer
         monkeypatch.setattr(suspend, "STATE_FILE", tmp_path / "suspended.json")
         monkeypatch.setattr(suspend, "send_request", self._request)
-        monkeypatch.setattr(suspend, "group_pids", lambda _pgid: {4242, 4243})
-        monkeypatch.setattr(suspend, "find_env_processes", lambda _env: set())
-        monkeypatch.setattr(suspend, "signal_pids", self._signal)
 
     def _request(self, line: str) -> str:
         self.requests.append(line)
@@ -37,21 +32,16 @@ class _World:  # pylint: disable=too-few-public-methods
             raise OSError("no channel")
         return self.answer if line == "suspend" else "ok"
 
-    def _signal(self, pids: set[int], sig: signal.Signals) -> set[int]:
-        self.signals.append(sig)
-        return set(pids)
-
 
 def test_an_emulator_that_pauses_on_its_pipe_is_paused_and_resumed(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """No signals: the emulator pauses itself, and it is resumed when it was this that paused it."""
+    """The emulator pauses itself, and it is resumed when it was this that paused it."""
     world = _World(monkeypatch, tmp_path, "ok paused")
     assert suspend.suspend(_state()) == "pipe"
     assert suspend.suspend(_state()) == "already"
     assert suspend.release(_state())
     assert world.requests == ["suspend", "resume"]
-    assert not world.signals
 
 
 def test_a_game_paused_by_its_player_stays_paused(
@@ -65,14 +55,13 @@ def test_a_game_paused_by_its_player_stays_paused(
 
 
 @pytest.mark.parametrize("answer", ["error no pause without the focus", "oserror"])
-def test_without_a_native_pause_the_processes_are_stopped(
+def test_without_a_native_pause_the_game_is_left_alone(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, answer: str
 ) -> None:
-    """SIGSTOP on the game's processes, SIGCONT when it is released."""
-    world = _World(monkeypatch, tmp_path, answer)
-    assert suspend.suspend(_state()) == "stop"
-    assert suspend.release(_state())
-    assert world.signals == [signal.SIGSTOP, signal.SIGCONT]
+    """No signals at all: nothing is marked, so nothing is released."""
+    _World(monkeypatch, tmp_path, answer)
+    assert suspend.suspend(_state()) == "none"
+    assert not suspend.release(_state())
     assert not (tmp_path / "suspended.json").exists()
 
 

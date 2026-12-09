@@ -154,6 +154,8 @@ def _configure_ui(settings: CaseSensitiveConfigParser) -> None:
     if not settings.has_option("UI", "SettingsVersion"):
         settings.set("UI", "SettingsVersion", _SETTINGS_VERSION)
     settings.set("UI", "SetupWizardIncomplete", "false")
+    # paused while EmulationStation (Home mode) or any other window has the focus
+    settings.set("UI", "PauseOnFocusLoss", "true")
 
 
 def _configure_folders(settings: CaseSensitiveConfigParser) -> None:

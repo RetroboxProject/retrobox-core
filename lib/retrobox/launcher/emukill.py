@@ -207,7 +207,7 @@ def main() -> int:
             _logger.info("ending %s (%s, %s)", state.rom, state.system, state.emulator)
             # the overlay closes and stays away until the launcher is done
             set_phase(Phase.ENDING, state.launcher_pid)
-            # a game paused for the frontend does not even see SIGTERM
+            # a game paused for the frontend is resumed so that it ends as usual
             release_suspended(state)
             end_game(state)
             _logger.log(OK, "game ended")
