@@ -18,13 +18,19 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import time
 
 from retrobox.configgen.utils.logger import OK, setup_logging
 from retrobox.paths import LOGS
 
 from . import windows
+from .game_state import read_state
+from .suspend import suspend
 
 _logger = logging.getLogger(__name__)
+
+# time for the pause key to reach the game before the frontend takes the focus
+_PAUSE_SETTLE = 0.2
 
 
 def main() -> int:
@@ -38,6 +44,11 @@ def main() -> int:
         if windows.es_in_front():
             _logger.info("EmulationStation is already in front")
             return 0
+
+        # an emulator that pauses with a key of its own needs the focus for it: still the game's
+        state = read_state()
+        if state is not None and state.is_alive() and suspend(state, focused=True) == "paused":
+            time.sleep(_PAUSE_SETTLE)
 
         if windows.focus_es(pid, dict(os.environ)):
             _logger.log(OK, "EmulationStation's window is in front")

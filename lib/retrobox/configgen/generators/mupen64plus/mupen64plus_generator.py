@@ -109,6 +109,10 @@ class Mupen64PlusGenerator(Generator):
         menu presses too. Leaving the game is retrobox-emukill's, as everywhere."""
         return mupen64plus_config.hotkey_bindings()
 
+    def pauses_when_unfocused(self, system) -> bool:
+        """Retrobox's build of the core pauses on focus loss (PauseOnFocusLoss)."""
+        return True
+
     def usesOpenGLDirectPreload(self, config) -> bool:
         """MangoHud is preloaded: every video plugin draws with OpenGL."""
         return True

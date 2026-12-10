@@ -179,6 +179,7 @@ class Control:  # pylint: disable=too-many-instance-attributes
     paused: bool = False
     osk: bool = False
     overlay_menu: bool = False
+    pauses_unfocused: bool = False
     _keyboard: object | None = None
     _down: set[int] = field(default_factory=set)
     _status: str | None = None
@@ -259,7 +260,7 @@ class Control:  # pylint: disable=too-many-instance-attributes
         handlers = {
             "pause": lambda: self._toggle_pause(pause=True),
             "resume": lambda: self._toggle_pause(pause=False),
-            "suspend": self._suspend,
+            "suspend": lambda: self._suspend(argument),
             "do": lambda: self._do(argument),
             "save_slot": lambda: self._slot(verb, int(argument)),
             "load_slot": lambda: self._slot(verb, int(argument)),
@@ -309,9 +310,20 @@ class Control:  # pylint: disable=too-many-instance-attributes
     def _discs(self) -> str:
         return self.discs.answer() if self.discs else "error not a disc game"
 
-    def _suspend(self) -> str:
-        """Pause on the command pipe, the one way that works without the focus."""
-        if HotkeyAction.PAUSE.value not in self.pipe_commands:
+    def _suspend(self, argument: str = "") -> str:
+        """Pause for the frontend to take the screen.
+
+        Without argument, on the command pipe only: the one way that works without
+        the focus. ``focused``: the caller says the game still has the focus (it is
+        about to give it up), so the emulator's own pause key works too. An emulator
+        that pauses itself when unfocused is left to it.
+        """
+        if self.pauses_unfocused:
+            return "error pauses by itself"
+        if argument == "focused":
+            if not self.can_pause():
+                return "error no pause"
+        elif HotkeyAction.PAUSE.value not in self.pipe_commands:
             return "error no pause without the focus"
         if self._query_status() == "PAUSED" or self.paused:
             return "ok already"

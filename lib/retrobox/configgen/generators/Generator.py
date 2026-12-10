@@ -136,6 +136,14 @@ class Generator(metaclass=ABCMeta):
         """
         return {}
 
+    def pauses_when_unfocused(self, system: Emulator) -> bool:
+        """Tell whether the emulator pauses itself when its window loses the focus.
+
+        True for the ones whose generator turns that option on: the launcher then
+        does not pause them to go Home, which would take their own pause back.
+        """
+        return False
+
     def overlay_menu(self, system: Emulator) -> bool:
         """Tell whether the overlay offers the emulator's own menu.
 

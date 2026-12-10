@@ -9,9 +9,11 @@ front) and puts the game in the matching state, so the order in which two calls
 end up running does not matter:
 
 * frontend in front: the game is paused if its emulator can pause natively
-  (on its command pipe, as the overlay does: RetroArch). Any other emulator is
-  left alone: no process is ever stopped with signals. Those that can pause
-  when their window loses the focus are set to do so by their generators;
+  (on its command pipe, as the overlay does: RetroArch; or with its own pause
+  key, while the game still has the focus: ``retrobox-home`` does that just
+  before it brings the frontend up). Any other emulator is left alone: no process
+  is ever stopped with signals. Those that can pause when their window loses the
+  focus are set to do so by their generators;
 * otherwise: the game goes on, if it was this command that paused it (a game
   paused by its player stays paused).
 
@@ -57,19 +59,23 @@ def _write_marker(state: GameState, method: str) -> None:
     os.replace(temporary, STATE_FILE)
 
 
-def suspend(state: GameState) -> str:
-    """Pause the game natively; ``pipe``, ``already`` or ``none`` (it cannot)."""
+def suspend(state: GameState, focused: bool = False) -> str:
+    """Pause the game natively; ``paused``, ``already`` or ``none`` (it cannot).
+
+    ``focused``: the game still has the focus (the frontend is about to take it), so an
+    emulator that pauses with a key of its own is paused with it too.
+    """
     marker = _read_marker()
     if marker is not None and marker.get("start_time") == state.start_time:
         return "already"
     try:
-        answer = send_request("suspend")
+        answer = send_request("suspend focused" if focused else "suspend")
     except OSError as err:
         _logger.info("no control channel (%s): the game is left alone", err)
         return "none"
     if answer == "ok paused":
-        _write_marker(state, "pipe")
-        return "pipe"
+        _write_marker(state, "focused" if focused else "pipe")
+        return "paused"
     return "already" if answer == "ok already" else "none"
 
 

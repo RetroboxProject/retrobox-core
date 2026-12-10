@@ -57,6 +57,10 @@ class Pcsx2Generator(Generator):
     # the method names are fixed by the Generator interface
     # pylint: disable=invalid-name
 
+    def pauses_when_unfocused(self, system) -> bool:
+        """The generator turns on the emulator's pause on focus loss."""
+        return True
+
     def hotkey_bindings(self, system):
         """PCSX2's own keyboard hotkeys (PCSX2.ini)."""
         return pcsx2_config.hotkey_bindings()

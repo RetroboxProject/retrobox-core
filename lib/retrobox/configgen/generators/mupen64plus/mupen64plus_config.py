@@ -121,6 +121,8 @@ def _write_core(ini: CaseSensitiveConfigParser, config: SystemConfig) -> None:
         set_value(ini, section, "CurrentStateSlot", slot)
     autoincrement = config.get_bool("incrementalsavestates", True)
     set_value(ini, section, "AutoStateSlotIncrement", autoincrement)
+    # Retrobox's core build pauses while its window is unfocused
+    set_value(ini, section, "PauseOnFocusLoss", True)
 
 
 # The keyboard hotkeys of the core that Retrobox's pad mapper presses (the overlay's

@@ -30,7 +30,7 @@ class _World:  # pylint: disable=too-few-public-methods
         self.requests.append(line)
         if self.answer == "oserror":
             raise OSError("no channel")
-        return self.answer if line == "suspend" else "ok"
+        return self.answer if line.startswith("suspend") else "ok"
 
 
 def test_an_emulator_that_pauses_on_its_pipe_is_paused_and_resumed(
@@ -38,7 +38,7 @@ def test_an_emulator_that_pauses_on_its_pipe_is_paused_and_resumed(
 ) -> None:
     """The emulator pauses itself, and it is resumed when it was this that paused it."""
     world = _World(monkeypatch, tmp_path, "ok paused")
-    assert suspend.suspend(_state()) == "pipe"
+    assert suspend.suspend(_state()) == "paused"
     assert suspend.suspend(_state()) == "already"
     assert suspend.release(_state())
     assert world.requests == ["suspend", "resume"]
@@ -90,3 +90,14 @@ def test_sync_follows_the_frontend(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     suspend.sync()
     suspend.sync()
     assert world.requests == ["suspend", "resume"]
+
+
+def test_leaving_with_the_focus_still_in_the_game_asks_for_its_own_pause_key(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``retrobox-home`` pauses before the frontend takes the focus; the sync agrees."""
+    world = _World(monkeypatch, tmp_path, "ok paused")
+    assert suspend.suspend(_state(), focused=True) == "paused"
+    assert suspend.suspend(_state()) == "already"
+    assert suspend.release(_state())
+    assert world.requests == ["suspend focused", "resume"]

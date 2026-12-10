@@ -35,6 +35,10 @@ class DolphinGenerator(Generator):
     # the method names are fixed by the Generator interface
     # pylint: disable=invalid-name
 
+    def pauses_when_unfocused(self, system) -> bool:
+        """The generator turns on the emulator's pause on focus loss."""
+        return True
+
     def hotkey_bindings(self, system):
         """Dolphin's own keyboard hotkeys (Hotkeys.ini)."""
         return dolphin_config.hotkey_bindings()
