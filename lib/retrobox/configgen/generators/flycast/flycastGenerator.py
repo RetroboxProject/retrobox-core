@@ -3,6 +3,7 @@ from __future__ import annotations
 from shutil import copyfile
 
 from retrobox.configgen import Command
+from retrobox.configgen.hotkeys import HotkeyAction, keys_of
 from retrobox.configgen.utils import achievements
 from ..Generator import Generator
 from ...controller import generate_sdl_game_controller_config
@@ -27,6 +28,14 @@ from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
 
 
 class FlycastGenerator(Generator):
+
+    # the method names are fixed by the Generator interface
+    # pylint: disable=invalid-name
+
+    def hotkey_bindings(self, system):
+        """Flycast has no pause key: its menu (Tab, see generateKeyboardConfig) pauses
+        the game and Tab again closes it, which is what going Home needs."""
+        return {HotkeyAction.PAUSE: keys_of(["Tab"])}
 
     # Main entry of the module
     # Configure fba and return a command
