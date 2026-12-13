@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import logging
+import shutil
 from typing import TYPE_CHECKING, Final
 
+from retrobox.configgen.utils import vulkan
 from retrobox.paths import LOGS
 
 if TYPE_CHECKING:
     from retrobox.configgen.config import SystemConfig
+
+_logger = logging.getLogger(__name__)
 
 # (option, value) -> variables. AUTO (unset) leaves Proton's own default.
 _VARIABLES: Final[dict[tuple[str, str], dict[str, str]]] = {
@@ -35,6 +40,17 @@ _VARIABLES: Final[dict[tuple[str, str], dict[str, str]]] = {
 _REFLEX: Final[dict[str, str]] = {"PROTON_FORCE_NVAPI": "1", "DXVK_NVAPI_VKREFLEX": "1"}
 
 
+def _lacks_vulkan() -> bool:
+    """Whether no GPU here has a Vulkan driver, so DXVK cannot work.
+
+    Without ``vulkaninfo`` there is no way to tell: the options are left as they are.
+    """
+    if shutil.which("vulkaninfo") is None:
+        _logger.warning("vulkaninfo (vulkan-tools) is missing: cannot check for Vulkan")
+        return False
+    return not vulkan.is_available()
+
+
 def option_environment(config: SystemConfig) -> dict[str, str]:
     """The variables of the game's options."""
     environment: dict[str, str] = {}
@@ -44,6 +60,10 @@ def option_environment(config: SystemConfig) -> dict[str, str]:
     if config.get_bool("enable_vkreflex"):
         environment.pop("PROTON_DISABLE_NVAPI", None)
         environment.update(_REFLEX)
+    # whatever DXVK is set to: Direct3D goes through OpenGL (and D7VK is off too)
+    if _lacks_vulkan():
+        _logger.info("no GPU with Vulkan: using WineD3D")
+        environment["PROTON_USE_WINED3D"] = "1"
     if "PROTON_LOG" in environment:
         environment["PROTON_LOG_DIR"] = str(LOGS)
     return environment

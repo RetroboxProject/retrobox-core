@@ -11,7 +11,7 @@ from retrobox import proton
 from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators import get_generator
-from retrobox.configgen.generators.umu import umu_autorun, umu_paths, umuGenerator
+from retrobox.configgen.generators.umu import umu_autorun, umu_options, umu_paths, umuGenerator
 from retrobox.configgen.generators.umu.umu_options import option_environment
 
 RESOLUTION = {"width": 1920, "height": 1080}
@@ -21,6 +21,13 @@ def _file(path: Path, text: str = "") -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
+
+
+@pytest.fixture(autouse=True)
+def _vulkan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A machine with a Vulkan GPU, whatever runs the tests."""
+    monkeypatch.setattr(umu_options.shutil, "which", lambda _: "/usr/bin/vulkaninfo")
+    monkeypatch.setattr(umu_options.vulkan, "is_available", lambda: True)
 
 
 def _build(folder: Path, name: str) -> Path:
@@ -65,6 +72,20 @@ def test_options_become_proton_variables() -> None:
     assert environment == {
         "PROTON_USE_WINED3D": "1", "PROTON_FORCE_NVAPI": "1", "DXVK_NVAPI_VKREFLEX": "1",
     }
+
+
+@pytest.mark.parametrize("dxvk", ["auto", "1", "0"])
+def test_without_vulkan_wined3d_is_forced(monkeypatch: pytest.MonkeyPatch, dxvk: str) -> None:
+    """Even with DXVK turned on."""
+    monkeypatch.setattr(umu_options.vulkan, "is_available", lambda: False)
+    assert option_environment(SystemConfig({"dxvk": dxvk}))["PROTON_USE_WINED3D"] == "1"
+
+
+def test_without_vulkaninfo_dxvk_is_left_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A missing tool does not mean a missing driver."""
+    monkeypatch.setattr(umu_options.shutil, "which", lambda _: None)
+    monkeypatch.setattr(umu_options.vulkan, "is_available", lambda: False)
+    assert not option_environment(SystemConfig({"dxvk": "1"}))
 
 
 def test_autorun(tmp_path: Path) -> None:
