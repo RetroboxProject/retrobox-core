@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Flycast (Dreamcast, Naomi, Atomiswave), standalone: the official AppImage
-# (x86_64), or a build from source for any architecture. A source build gets
-# Retrobox's patches (patches/flycast: Vulkan and per-pixel sorting speed-ups
-# for weak GPUs, NVK and the Tegra X1 among them, and pausing the game while its window is not
-# focused); the AppImage is upstream's, so it keeps running behind the frontend.
+# Flycast (Dreamcast, Naomi, Atomiswave), standalone: always built from source,
+# on any architecture, because Retrobox's patches (patches/flycast: Vulkan and
+# per-pixel sorting speed-ups for weak GPUs, NVK and the Tegra X1 among them, and
+# pausing the game while its window is not focused) need it. Upstream's AppImage
+# is not used: it would keep running behind the frontend.
 #
 #   FLYCAST_CFLAGS   optimization flags of a source build (default:
 #                    -O3 -march=native -pipe, for the machine it is built on)
@@ -11,14 +11,6 @@ EMULATOR="flycast"
 LABEL="Flycast"
 # shellcheck source=tools/lib/installer.sh
 source "$(dirname "$(readlink -f "$0")")/../lib/installer.sh"
-
-function install_appimage() {
-    [[ "${ARCH}" == "x86_64" ]] || unavailable "Flycast only publishes an x86_64 AppImage."
-    local url
-    url="$(release_asset github:flyinghead/flycast 'x86_64.*\.AppImage$')"
-    fetch "${url}" "${TMP_DIR}/flycast.AppImage"
-    extract_appimage "${TMP_DIR}/flycast.AppImage"
-}
 
 function install_source() {
     install_packages \
