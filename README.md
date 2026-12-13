@@ -192,9 +192,9 @@ Each generator says how its emulator performs these actions (`hotkey_bindings()`
 
 ### Keeping the computer awake
 
-Most desktops don't count controller input as activity, so a game played with a gamepad only would see the screen dim, turn off or lock, or the computer go to sleep. While a game runs (from its `on-start-game` hooks to the moment it ends) the launcher holds two inhibitors, and releases them when the game is over; in EmulationStation nothing is held, so the desktop's own power settings apply there (`lib/retrobox/launcher/idle_inhibit.py`):
+Most desktops don't count controller input as activity, so a game played with a gamepad only would see the screen dim, turn off or lock, or the computer go to sleep. While a game runs (from its `on-start-game` hooks to the moment it ends) the launcher holds two inhibitors (none of them stops a suspend you ask for yourself), and releases them when the game is over; in EmulationStation nothing is held, so the desktop's own power settings apply there (`lib/retrobox/launcher/idle_inhibit.py`):
 
-- **logind:** a `block` inhibitor of `idle` and `sleep`, through `systemd-inhibit` (or `elogind-inhibit`). It stops automatic suspend, and desktops that follow logind's idle inhibitors (KDE Plasma among them) keep the screen on too. Closing a laptop's lid still suspends it.
+- **logind:** a `block` inhibitor of `idle` only, through `systemd-inhibit` (or `elogind-inhibit`). It stops automatic suspend, and desktops that follow logind's idle inhibitors (KDE Plasma among them) keep the screen on too. It is not a `sleep` inhibitor, so a suspend asked for by hand (the power menu, a key) still works. Closing a laptop's lid still suspends it.
 - **`org.freedesktop.ScreenSaver`** on the session bus, which most desktops use to keep the screen on and unlocked. It needs the `jeepney` Python module (`python3-jeepney`, recommended by the packages).
 
 `systemd-inhibit --list` shows the first one (who *Retrobox*, why *Playing <game>*). Both are released even if the launcher is killed, and if one can't be taken the game starts anyway and the log says why.

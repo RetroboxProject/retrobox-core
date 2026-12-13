@@ -8,10 +8,11 @@ is over. Outside games (in EmulationStation) nothing is held, so the desktop's
 own power settings apply there.
 
 * **logind** (``systemd-inhibit``, or ``elogind-inhibit``): a ``block``
-  inhibitor of ``idle`` and ``sleep``. It stops automatic suspend, and the
-  desktops that follow logind's idle inhibitors (KDE Plasma among them) keep
-  the screen on as well. Closing a laptop's lid still suspends it
-  (``LidSwitchIgnoreInhibited``).
+  inhibitor of ``idle``. It stops automatic suspend, and the desktops that
+  follow logind's idle inhibitors (KDE Plasma among them) keep the screen on
+  as well. It is not a ``sleep`` inhibitor, which would also refuse a suspend
+  asked for by hand (the power menu, a key): that one always works. Closing a
+  laptop's lid still suspends it (``LidSwitchIgnoreInhibited``).
 * **org.freedesktop.ScreenSaver** on the session bus, through ``jeepney`` when
   it is installed: what KDE Plasma, Xfce and most others use to keep the
   screen on and unlocked. The desktop drops it by itself if the connection
@@ -41,7 +42,9 @@ _logger = logging.getLogger(__name__)
 
 _WHO: Final = "Retrobox"
 _INHIBIT_BINARIES: Final = ("systemd-inhibit", "elogind-inhibit")
-_WHAT: Final = "idle:sleep"
+# Only ``idle``: it holds back the automatic suspend, which is the idle action. A ``sleep``
+# lock would also refuse the user's own suspend (the power menu, a key), and that must work.
+_WHAT: Final = "idle"
 # systemd-inhibit exits at once when logind refuses the lock (no logind, or
 # polkit says no): give it this long to fail before trusting it.
 _START_CHECK_SECONDS: Final = 0.3
@@ -53,7 +56,7 @@ _SCREENSAVER_NAME: Final = "org.freedesktop.ScreenSaver"
 
 
 def _start_logind_inhibitor(reason: str) -> subprocess.Popen[bytes] | None:
-    """Take logind's idle and sleep lock; return the process that holds it.
+    """Take logind's idle lock; return the process that holds it.
 
     The lock lasts as long as the returned process, which waits for this
     process (the launcher) to exit, in case it is never stopped.

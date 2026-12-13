@@ -57,7 +57,9 @@ def test_logind_lock_is_held_and_released(fake_inhibit: Path) -> None:
         assert len(_holders(os.getpid())) == 1
     assert _holders(os.getpid()) == []
     arguments = fake_inhibit.read_text(encoding="utf-8")
-    assert "--what=idle:sleep" in arguments
+    # never ``sleep``: that would refuse a suspend asked for by hand
+    assert "--what=idle:sleep" not in arguments
+    assert "--what=idle" in arguments
     assert "--who=Retrobox" in arguments
     assert "--why=Playing Test" in arguments
     assert "--mode=block" in arguments
