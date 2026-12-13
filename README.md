@@ -285,6 +285,35 @@ A game only offers to install its emulator when none of them has it, and `retrob
 
 In the *Controls* menu of Ares and of the RetroArch PlayStation cores (`pcsx_rearmed`, `mednafen_psx`, `swanstation`), each of the two ports plugs its own controller type: standard, DualShock, and what the core offers besides (dual analog, analog joystick, neGcon). With the standard pad, which has no sticks, the left stick of your gamepad drives the D-pad and the D-pad keeps working; the other types read the sticks themselves. RetroArch does it with its analog to D-pad mode and Ares with a second binding on the D-pad. The device ids differ from one core to another, so each core has its own list in `share/emulator_options/libretro_<core>.yaml`; the choice is read as `controller<port>_<core>` (`ares_psx_port<port>` in Ares). Ares only has the standard pad and the DualShock (no mouse), and plugs the DualShock by default; the cores plug the standard one. The RetroArch cores also offer the PlayStation mouse, for a real mouse plugged into the computer (the first mouse goes to the first port set to *Mouse*); it is not mapped from the gamepad. Multitap and light guns are not offered.
 
+### Windows games
+
+The `windows` system (grouped under `pcgames`) runs Windows games with [Proton](https://github.com/ValveSoftware/Proton) through [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher). Install umu with `retrobox --install-emulator umu`; launching a game without it offers to do so. umu downloads Steam's runtime, and Proton if needed, the first time, so that launch needs the network and takes a while.
+
+`roms/windows` takes batocera's formats:
+
+| File | What it is |
+| --- | --- |
+| `.exe` | A program, run with its own Wine prefix |
+| `.pc` | A game folder with an `autorun.cmd`, run with its own prefix |
+| `.wine` | A prefix with the game installed in it |
+| `.wtgz` | A `.wine` folder in a tarball, unpacked on the first run |
+| `.wsquashfs` | A `.wine` folder in a squashfs, mounted with `squashfuse` and `fuse-overlayfs`; changes go to `saves/windows/<name>` |
+
+The prefixes of `.exe`, `.pc` and `.wtgz` games are in `<data folder>/wine-prefixes/<system>/`: saves made by the game live there.
+
+`autorun.cmd` is read like batocera's: `CMD`, `DIR`, `LANG` and `ENV`, plus `GAMEID` and `STORE` to apply the fixes of the [umu database](https://umu.openwinecomponents.org/). `SAVEDIR` and `SAVEFILES` are ignored.
+
+```
+DIR=drive_c/Games/Example
+CMD="Example Game.exe" -windowed
+```
+
+To install a game, put its installer (`.exe`, `.msi` or `.iso`) in `roms/windows_installers` and run it: it installs into `roms/windows/<installer name>.wine`. Update the game list afterwards. The first launch of the new entry writes its `autorun.cmd`; with several programs found, uncomment the right one.
+
+**Proton version** (per system or per game, *PROTON VERSION*): `AUTO` uses the newest GE-Proton installed, else the newest Proton, else downloads GE-Proton. `GE-Proton` and `UMU-Latest` follow the latest release. Every other entry is a build found in `<data folder>/wine-runners`, Steam's `compatibilitytools.d` and `steamapps/common`, umu's or Heroic's folders. umu only runs Proton builds, not plain Wine. Proton upgrades a prefix on its own, but going back to an older version may break it.
+
+A `.wine` prefix made by batocera keeps its saves under `drive_c/users/root`, while Proton's user is `steamuser`: move them after copying it.
+
 ### Apps
 
 An `apps` system with app-like shortcuts to web streaming services (opened in Chrome or Firefox kiosk mode, so one of them must be installed).

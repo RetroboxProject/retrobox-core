@@ -1,0 +1,143 @@
+emulator_name: umu
+features:
+  - padtokeyboard
+sharedFeatures:
+  - power_profile
+  - tdp
+groups:
+  GENERAL:
+    items:
+      - name: PROTON VERSION
+        value: wine-runner
+        description: "The Proton build umu-launcher runs the game with. AUTO: the newest one installed. GE-Proton and UMU-Latest download their latest release."
+        preset: runners
+      - name: DXVK
+        value: dxvk
+        description: "Translate Direct3D 8-11 to Vulkan. Off uses WineD3D (OpenGL)."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: FPS LIMITER
+        value: fps_limit
+        description: "Limit DXVK games to 60 FPS."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: SDL CONFIG
+        value: sdl_config
+        description: "Pass the SDL controller mappings to the game. Disabling may help with some games."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: HIDRAW
+        value: enable_hidraw
+        description: "Raw access to gamepads (gyroscope, adaptive triggers). Off may help games that only know XInput."
+        choices:
+          - name: Off
+            value: 0
+  ADVANCED OPTIONS:
+    items:
+      - name: DXVK HUD
+        value: dxvk_hud
+        description: "Show FPS and the Vulkan device."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: D7VK
+        value: d7vk
+        description: "Translate DirectDraw and Direct3D up to 7 to Vulkan. GE-Proton only."
+        choices:
+          - name: Off
+            value: 0
+      - name: NTSYNC
+        value: ntsync
+        description: "Kernel synchronisation primitives. GE-Proton only."
+        choices:
+          - name: Off
+            value: 0
+      - name: FIDELITY FX SUPER RESOLUTION
+        value: fsr
+        description: "Render at a lower resolution and upscale. GE-Proton only."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: VIRTUAL DESKTOP
+        value: virtual_desktop
+        description: "Run the game inside a Wine desktop of the screen's size."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: WAYLAND DRIVER MODE
+        value: wayland_driver
+        description: "Native Wayland driver (GE-Proton only) or XWayland."
+        choices:
+          - name: Native
+            value: native
+          - name: XWayland
+            value: xwayland
+      - name: NVAPI
+        value: enable_nvapi
+        description: "NVIDIA's driver interface (DLSS)."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: NVIDIA REFLEX
+        value: enable_vkreflex
+        description: "Vulkan Reflex low latency mode. Turns NVAPI on."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: HIDE NVIDIA GPU
+        value: hide_nvidia_gpu
+        description: "Report NVIDIA GPUs as AMD ones, to work around game issues."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: XIM
+        value: allow_xim
+        description: "Input methods for Chinese, Japanese and Korean."
+        choices:
+          - name: Off
+            value: 0
+      - name: FORCE LARGE ADDRESS
+        value: force_large_adress
+        description: "Let 32-bit games use more than 2 GB."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: HEAP DELAY FREE
+        value: heap_delay_free
+        description: "Delay freeing some memory."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
+      - name: DEBUG LOGS
+        value: wine_debug
+        description: "Write Proton and umu logs, to find out why a game fails."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1

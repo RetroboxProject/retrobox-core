@@ -1,0 +1,20 @@
+windows_installers:
+  fullname: Windows installers
+  group: pcgames
+  manufacturer: Microsoft
+  release: 1992
+  hardware: computer
+  extension:
+  - .exe
+  - .msi
+  - .iso
+  platform:
+  - windows
+  theme: windows_installers
+  emulators:
+    umu:
+      cores:
+        umu:
+          default: true
+          options:
+            force_no_bezel: true

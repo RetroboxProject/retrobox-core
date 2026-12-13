@@ -1,0 +1,230 @@
+"""Generator for Windows games: Proton, run through umu-launcher.
+
+The ``windows`` system takes batocera's game formats:
+
+``.exe``        a program, with a prefix of its own
+``.pc``         a game folder (``autorun.cmd``), with a prefix of its own
+``.wine``       a game installed in a prefix: the folder is the prefix
+``.wtgz``       a ``.wine`` folder in a tarball, unpacked on the first run
+``.wsquashfs``  a ``.wine`` folder in a squashfs, mounted (see the launcher)
+
+``windows_installers`` runs an installer (``.exe``, ``.msi``, ``.iso``) in a new
+``.wine`` prefix of the ``windows`` system.
+"""
+
+# the module name follows the <emulator>Generator convention of generators/importer.py
+# pylint: disable=invalid-name
+
+from __future__ import annotations
+
+import logging
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import TYPE_CHECKING, Final
+
+from retrobox import proton
+from retrobox.configgen import Command
+from retrobox.configgen.exceptions import RetroboxException
+from retrobox.configgen.generators.Generator import Generator
+from retrobox.configgen.utils.pc_launchers import launcher_environment
+from retrobox.paths import LOGS
+from retrobox.utils.overlay_task import EXIT_DECLINED, EXIT_FAILED, EXIT_INSTALLED, run_task
+
+from . import umu_autorun, umu_paths
+from .umu_options import option_environment
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from retrobox.configgen.controller import Controllers
+    from retrobox.configgen.Emulator import Emulator
+
+_logger = logging.getLogger(__name__)
+
+INSTALLERS_SYSTEM: Final = "windows_installers"
+
+EXIT_TIMEOUT: Final = 10.0
+"""Seconds a Windows game has to quit after SIGTERM."""
+
+_SEVEN_ZIP: Final = ("7zz", "7z", "7za")
+
+
+def _run_step(label: str, command: Sequence[str], check: Path) -> None:
+    """Run a slow preparation step, on the overlay's task screen when there is one.
+
+    Raises:
+        RetroboxException: The step failed or was cancelled.
+    """
+    status = run_task(label, LOGS / "windows-setup.log", command, check=check, download=True)
+    if status in (EXIT_DECLINED, EXIT_FAILED):
+        raise RetroboxException(f"{label} failed: see windows-setup.log")
+    if status != EXIT_INSTALLED and not check.exists():
+        try:
+            subprocess.run(list(command), check=True)
+        except (OSError, subprocess.CalledProcessError) as err:
+            raise RetroboxException(f"{label} failed: {err}") from err
+
+
+def _unpack_wtgz(archive: Path, prefix: Path) -> None:
+    """Unpack a ``.wtgz`` into its prefix; a failed unpack leaves nothing."""
+    if prefix.exists():
+        return
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=".unpack-", dir=prefix.parent))
+    try:
+        subprocess.run(["tar", "-xzf", str(archive), "-C", str(work)], check=True)
+        work.rename(prefix)
+    except (OSError, subprocess.CalledProcessError) as err:
+        raise RetroboxException(f"Cannot unpack {archive.name}: {err}") from err
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _setup_program(folder: Path) -> Path | None:
+    """The ``setup.exe`` at the top of an unpacked disc, whatever its case."""
+    return next(
+        (path for path in sorted(folder.iterdir()) if path.name.lower() == "setup.exe"), None
+    )
+
+
+def _virtual_desktop(resolution: Mapping[str, int]) -> list[str]:
+    """The arguments that run a program inside a Wine desktop of the screen's size."""
+    return ["explorer", f"/desktop=Wine,{resolution['width']}x{resolution['height']}"]
+
+
+class UmuGenerator(Generator):
+    """Run a Windows game, or an installer, with umu-run."""
+
+    def __init__(self) -> None:
+        self._prefix: Path | None = None
+
+    # the signature is fixed by the Generator interface
+    # pylint: disable-next=too-many-arguments,too-many-positional-arguments
+    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+        """Return the ``umu-run`` command of the game."""
+        umu = str(umu_paths.UMU.require())
+        installing = system.name == INSTALLERS_SYSTEM
+        prefix = self._prefix_of(system, rom, installing)
+        self._prefix = prefix
+
+        environment = self._environment(system, playersControllers, prefix)
+        if rom.suffix.lower() == ".wtgz" and not installing:
+            _unpack_wtgz(rom, prefix)
+        # Steam's runtime container does not show every disk: add the game's
+        environment["PRESSURE_VESSEL_FILESYSTEMS_RW"] = f"{rom.parent}:{prefix}"
+        self._prepare_prefix(umu, prefix, environment)
+
+        arguments, directory, extra = (self._installer if installing else self._game)(rom, prefix)
+        environment.update(extra)
+        if system.config.get_bool("virtual_desktop"):
+            arguments = [*_virtual_desktop(gameResolution), *arguments]
+
+        environment["STEAM_COMPAT_INSTALL_PATH"] = str(directory)
+        # the launcher starts the command from the current folder
+        os.chdir(directory)
+        return Command.Command(array=[umu, *arguments], env=environment)
+
+    @staticmethod
+    def _environment(system: Emulator, controllers: Controllers, prefix: Path) -> dict:
+        """The variables of umu and Proton."""
+        return {
+            **launcher_environment(system, controllers),
+            **option_environment(system.config),
+            "PROTONPATH": proton.resolve(str(system.config.get_str("wine-runner", "auto"))),
+            "WINEPREFIX": str(prefix),
+            "GAMEID": "umu-default",
+        }
+
+    @staticmethod
+    def _prefix_of(system: Emulator, rom: Path, installing: bool) -> Path:
+        """The Wine prefix of a game."""
+        if installing:
+            return umu_paths.WINDOWS_ROMS / f"{rom.stem}.wine"
+        # a .wsquashfs arrives here already mounted, as a folder
+        if rom.is_dir() and rom.suffix.lower() in (".wine", ".wsquashfs"):
+            return rom
+        return umu_paths.PREFIXES / system.name / rom.name
+
+    @staticmethod
+    def _prepare_prefix(umu: str, prefix: Path, environment: Mapping[str, object]) -> None:
+        """Create a missing prefix, which also downloads Proton and Steam's runtime."""
+        registry = prefix / "system.reg"
+        if registry.exists():
+            return
+        prefix.mkdir(parents=True, exist_ok=True)
+        variables = [f"{name}={value}" for name, value in environment.items() if value is not None]
+        _run_step("Windows prefix", ["env", *variables, umu, "createprefix"], registry)
+
+    def _game(self, rom: Path, prefix: Path) -> tuple[list[str], Path, dict[str, str]]:
+        """(arguments of umu-run, folder to run from, variables) of a game."""
+        if rom.suffix.lower() == ".exe" and rom.is_file():
+            return [str(rom)], rom.parent, {}
+
+        folder = rom if rom.suffix.lower() == ".pc" else prefix
+        if folder == prefix:
+            umu_autorun.create_for_prefix(prefix)
+        autorun = umu_autorun.read(folder)
+        directory = folder / autorun.directory
+        arguments = list(autorun.command)
+        if not arguments and folder != prefix:
+            found = umu_autorun.game_executables(folder)
+            if len(found) == 1:
+                directory = folder / found[0].parent
+                arguments = [found[0].name]
+        if not directory.is_dir():
+            raise RetroboxException(f"{umu_autorun.AUTORUN}: no folder '{autorun.directory}'")
+        # nothing to run: the file manager, to start the program by hand
+        return arguments or ["explorer"], directory, autorun.environment
+
+    @staticmethod
+    def _installer(rom: Path, prefix: Path) -> tuple[list[str], Path, dict[str, str]]:
+        """(arguments of umu-run, folder to run from, variables) of an installer."""
+        suffix = rom.suffix.lower()
+        if suffix == ".msi":
+            return ["msiexec", "-i", str(rom)], rom.parent, {}
+        if suffix != ".iso":
+            return [str(rom)], rom.parent, {}
+
+        disc = umu_paths.PREFIXES / "discs" / rom.stem
+        done = disc.with_name(f"{disc.name}.unpacked")
+        if not done.exists():
+            seven_zip = next(filter(None, map(shutil.which, _SEVEN_ZIP)), None)
+            if seven_zip is None:
+                raise RetroboxException("Install 7-Zip to run .iso installers")
+            shutil.rmtree(disc, ignore_errors=True)
+            disc.mkdir(parents=True)
+            _run_step(
+                "Disc image",
+                ["sh", "-c", '"$1" x -y -o"$2" "$3" && : > "$4"', "sh",
+                 seven_zip, str(disc), str(rom), str(done)],
+                done,
+            )
+        # the disc stays in D: for the installers (and games) that look for it
+        drive = prefix / "dosdevices" / "d:"
+        drive.parent.mkdir(parents=True, exist_ok=True)
+        drive.unlink(missing_ok=True)
+        drive.symlink_to(disc)
+        setup = _setup_program(disc)
+        return ([str(setup)] if setup else ["explorer", "d:"]), disc, {}
+
+    def writesToRom(self, config):
+        """Wine writes into its prefix, which may be the game."""
+        return True
+
+    def getInGameRatio(self, config, gameResolution, rom):
+        """A PC game fills the screen."""
+        return gameResolution["width"] / gameResolution["height"]
+
+    def exit_env(self, system, rom):
+        """Every process of the game carries its prefix (Proton uses its pfx/ link)."""
+        if self._prefix is None:
+            return {}
+        prefix = str(self._prefix)
+        return {"WINEPREFIX": [prefix, f"{prefix}/", f"{prefix}/pfx", f"{prefix}/pfx/"]}
+
+    def exit_timeout(self, config):
+        """Wine games take a while to close."""
+        return EXIT_TIMEOUT

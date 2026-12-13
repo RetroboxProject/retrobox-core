@@ -18,6 +18,7 @@ from retrobox.configgen.hotkeys import osk_enabled, overlay_enabled
 from retrobox.configgen.utils import achievements, metadata, videoMode, wheelsUtils
 from retrobox.configgen.utils.overlayfs import mount_overlayfs
 from retrobox.configgen.utils.squashfs import mount_squashfs
+from retrobox.configgen.utils.wsquashfs import mount_wsquashfs
 from retrobox.paths import (
     ES_GAME_INFO,
     ES_GAMES_METADATA,
@@ -72,6 +73,10 @@ def run_rom(args: argparse.Namespace, max_players: int) -> int:
     if original_rom.suffix == ".squashfs":
         with mount_squashfs(original_rom) as squash_rom:
             return start_rom(args, max_players, squash_rom, original_rom)
+    if original_rom.suffix.lower() == ".wsquashfs":
+        saves = Path(f"{SAVES}/{original_rom.parent.name}/{original_rom.stem}")
+        with mount_wsquashfs(original_rom, saves) as wine_prefix:
+            return start_rom(args, max_players, wine_prefix, original_rom)
     return start_rom(args, max_players, original_rom, original_rom)
 
 

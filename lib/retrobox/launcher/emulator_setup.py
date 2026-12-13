@@ -80,6 +80,7 @@ _INSTALLABLE: Final[dict[str, Installable]] = {
         "supermodel3", "Supermodel", "supermodel.supermodel_paths", "SUPERMODEL",
         keep=("Config/Supermodel.ini", "NVRAM", "Saves"),
     ),
+    "umu": Installable("umu", "umu-launcher", "umu.umu_paths", "UMU"),
     "vita3k": Installable("vita3k", "Vita3K", "vita3k.vita3k_paths", "VITA3K"),
 }
 

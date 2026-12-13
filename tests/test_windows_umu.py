@@ -1,0 +1,165 @@
+"""Windows games: Proton builds, autorun.cmd and the umu-run command."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from retrobox import proton
+from retrobox.configgen.config import SystemConfig
+from retrobox.configgen.exceptions import RetroboxException
+from retrobox.configgen.generators import get_generator
+from retrobox.configgen.generators.umu import umu_autorun, umu_paths, umuGenerator
+from retrobox.configgen.generators.umu.umu_options import option_environment
+
+RESOLUTION = {"width": 1920, "height": 1080}
+
+
+def _file(path: Path, text: str = "") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _build(folder: Path, name: str) -> Path:
+    _file(folder / name / "proton")
+    _file(folder / name / "toolmanifest.vdf")
+    return folder / name
+
+
+@pytest.fixture(name="runners")
+def fixture_runners(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """An empty folder as the only place with Proton builds."""
+    folder = tmp_path / "runners"
+    folder.mkdir()
+    monkeypatch.setattr(proton, "search_dirs", lambda: [folder])
+    return folder
+
+
+def test_auto_prefers_the_newest_ge_proton(runners: Path) -> None:
+    """Numbers compare as numbers."""
+    _build(runners, "GE-Proton9-9")
+    newest = _build(runners, "GE-Proton9-27")
+    _build(runners, "Proton 10.0")
+    assert proton.resolve("auto") == str(newest)
+    assert proton.resolve("Proton 10.0") == str(runners / "Proton 10.0")
+    assert proton.resolve("GE-Proton8-1") == str(newest)
+    assert proton.resolve("UMU-Latest") == "UMU-Latest"
+
+
+def test_without_builds_umu_downloads_ge_proton(runners: Path) -> None:
+    """A folder that is not a build is not offered."""
+    (runners / "not-proton").mkdir()
+    assert proton.resolve("auto") == "GE-Proton"
+    assert proton.choices() == ["GE-Proton", "UMU-Latest"]
+
+
+def test_options_become_proton_variables() -> None:
+    """AUTO leaves Proton's default; Reflex turns NVAPI on."""
+    assert not option_environment(SystemConfig({"dxvk": "auto"}))
+    environment = option_environment(
+        SystemConfig({"dxvk": "0", "enable_nvapi": "0", "enable_vkreflex": "1"})
+    )
+    assert environment == {
+        "PROTON_USE_WINED3D": "1", "PROTON_FORCE_NVAPI": "1", "DXVK_NVAPI_VKREFLEX": "1",
+    }
+
+
+def test_autorun(tmp_path: Path) -> None:
+    """Quoting, environment and Windows line ends."""
+    _file(
+        tmp_path / "autorun.cmd",
+        'DIR="drive_c/My Game"\r\nCMD="My Game.exe" -window\r\nENV=A=1 B=2\r\n'
+        "LANG=ja_JP.UTF-8\r\n",
+    )
+    autorun = umu_autorun.read(tmp_path)
+    assert autorun.directory == "drive_c/My Game"
+    assert autorun.command == ["My Game.exe", "-window"]
+    assert autorun.environment == {
+        "A": "1", "B": "2", "LANG": "ja_JP.UTF-8", "LC_ALL": "ja_JP.UTF-8",
+    }
+
+
+def test_autorun_takes_an_unquoted_file_whole(tmp_path: Path) -> None:
+    """A name with spaces that is a file needs no quotes."""
+    _file(tmp_path / "My Game.exe")
+    _file(tmp_path / "autorun.cmd", "CMD=My Game.exe\n")
+    assert umu_autorun.read(tmp_path).command == ["My Game.exe"]
+
+
+def test_a_new_prefix_gets_its_autorun(tmp_path: Path) -> None:
+    """Wine's programs and uninstallers are not the game."""
+    for name in (
+        "drive_c/Program Files/Internet Explorer/iexplore.exe",
+        "drive_c/Program Files (x86)/Steam/steam.exe",
+        "drive_c/Program Files/The Game/unins000.exe",
+        "drive_c/Program Files/The Game/game.exe",
+    ):
+        _file(tmp_path / name)
+    umu_autorun.create_for_prefix(tmp_path)
+    autorun = umu_autorun.read(tmp_path)
+    assert (autorun.directory, autorun.command) == ("drive_c/Program Files/The Game", ["game.exe"])
+
+
+@pytest.fixture(name="launch")
+def fixture_launch(tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatch):
+    """Generate the command of a rom, with umu "installed" and every prefix made."""
+    monkeypatch.chdir(tmp_path)
+    umu = SimpleNamespace(require=lambda: Path("/opt/umu-run"))
+    monkeypatch.setattr(umu_paths, "UMU", umu)
+    monkeypatch.setattr(umu_paths, "PREFIXES", tmp_path / "prefixes")
+    monkeypatch.setattr(umu_paths, "WINDOWS_ROMS", tmp_path / "roms" / "windows")
+    monkeypatch.setattr(umuGenerator, "launcher_environment", lambda *_: {})
+    monkeypatch.setattr(umuGenerator.UmuGenerator, "_prepare_prefix", staticmethod(lambda *_: None))
+    _build(runners, "GE-Proton10-1")
+
+    def launch(rom: Path, system: str = "windows", **options: str):
+        generator = get_generator("umu", "umu")
+        command = generator.generate(
+            SimpleNamespace(name=system, config=SystemConfig(options)),  # type: ignore[arg-type]
+            rom, [], {}, [], {}, RESOLUTION,
+        )
+        return generator, command
+
+    return launch
+
+
+def test_an_exe_has_a_prefix_of_its_own(tmp_path: Path, launch) -> None:
+    """It runs from its folder; every process carries the prefix."""
+    rom = _file(tmp_path / "roms" / "game.exe")
+    generator, command = launch(rom)
+    prefix = tmp_path / "prefixes" / "windows" / "game.exe"
+    assert command.array == ["/opt/umu-run", str(rom)]
+    assert command.env["WINEPREFIX"] == str(prefix)
+    assert command.env["PROTONPATH"].endswith("GE-Proton10-1")
+    assert Path.cwd() == rom.parent
+    assert f"{prefix}/pfx/" in generator.exit_env(None, rom)["WINEPREFIX"]
+
+
+def test_a_pc_folder_runs_its_autorun(tmp_path: Path, launch) -> None:
+    """With the virtual desktop around it."""
+    rom = tmp_path / "game.pc"
+    _file(rom / "bin" / "game.exe")
+    _file(rom / "autorun.cmd", "DIR=bin\nCMD=game.exe\nGAMEID=umu-123\n")
+    _, command = launch(rom, virtual_desktop="1")
+    assert command.array[1:] == ["explorer", "/desktop=Wine,1920x1080", "game.exe"]
+    assert command.env["GAMEID"] == "umu-123"
+    assert Path.cwd() == rom / "bin"
+
+
+def test_a_missing_autorun_folder_is_an_error(tmp_path: Path, launch) -> None:
+    """The message names the folder."""
+    rom = tmp_path / "game.wine"
+    _file(rom / "autorun.cmd", "DIR=nowhere\nCMD=game.exe\n")
+    with pytest.raises(RetroboxException, match="nowhere"):
+        launch(rom)
+
+
+def test_an_installer_installs_into_the_windows_roms(tmp_path: Path, launch) -> None:
+    """An .msi goes through msiexec."""
+    rom = _file(tmp_path / "installers" / "Game.msi")
+    _, command = launch(rom, system="windows_installers")
+    assert command.array[1:] == ["msiexec", "-i", str(rom)]
+    assert command.env["WINEPREFIX"] == str(tmp_path / "roms" / "windows" / "Game.wine")
