@@ -24,8 +24,8 @@ belongs to Retrobox); the shaders are merged into theirs, which may also
 hold the user's own shaders. Nothing here stops the frontend from starting.
 
 Run as ``python3 -m retrobox.startup.downloads PACKAGE...`` it downloads the
-given packages, printing its progress: this is what the overlay's task screen
-(``retrobox-overlay --task --download``) runs and shows, and what
+given packages, printing its progress: this is what the frontend's task screen
+(``emulationstation --task --download``) runs and shows, and what
 ``retrobox --download`` runs. With no package it lists them.
 """
 

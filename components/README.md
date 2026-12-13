@@ -8,7 +8,7 @@ project of its own that plugs into it and says what it is in a manifest, `compon
 |---|---|---|
 | `emulationstation` | retrostation | the frontend: its binary, resources and themes |
 | `mangohud` | retrobox-mangohud | bezels, HUD and tattoos outside RetroArch |
-| `overlay` | retrobox-overlay | the in-game overlay, the on-screen keyboard, the task screen, and the input daemon (hotkeys, pad-to-keyboard) |
+| `overlay` | retrobox-overlay | the in-game overlay, the on-screen keyboard, and the input daemon (hotkeys, pad-to-keyboard) |
 | `system-settings` | retrobox-system-settings | turning a machine into a console: its sessions (labwc, Openbox), the machine's settings, `retrobox-update` |
 | `greeter` | retrobox-greeter | the LightDM greeter, the lock screen and the power manager |
 

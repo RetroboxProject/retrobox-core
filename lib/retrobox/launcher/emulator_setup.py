@@ -5,8 +5,8 @@ one is installed is decided by the same :class:`EmulatorBinary` its generator
 runs, read from the generator's own paths module so the two never drift
 apart: an emulator found anywhere (Retrobox's install, an AppImage of the
 user, the distribution's package) is not offered again. The screen itself is
-the overlay's task screen (``retrobox-overlay --task``), a process of its own:
-the launcher just waits for its verdict. Without the overlay nothing is
+the frontend's task screen (``emulationstation --task``), a process of its own:
+the launcher just waits for its verdict. Without the frontend nothing is
 offered or installed (the emulators are then installed and updated by hand,
 ``retrobox --install-emulator``) and the game is launched anyway.
 
@@ -26,7 +26,7 @@ from typing import Final, NamedTuple
 
 from retrobox.configgen.utils.emulator_binary import EmulatorBinary
 from retrobox.paths import BIN_DIR, LOGS, RETROBOX_ROOTDIR
-from retrobox.utils.overlay_task import EXIT_DECLINED, EXIT_FAILED, run_task
+from retrobox.utils.task_screen import EXIT_DECLINED, EXIT_FAILED, run_task
 
 _logger = logging.getLogger(__name__)
 
@@ -153,7 +153,7 @@ def ensure_emulator(emulator: str, reinstall: bool = False) -> bool:
     Returns:
         False when the game must not be launched (the user said no, or the
         installation failed and the user has seen why); True otherwise,
-        including when no screen could be shown (no overlay installed): the
+        including when no screen could be shown (no frontend installed): the
         launch then goes on and fails the usual way.
     """
     entry = _missing(emulator)

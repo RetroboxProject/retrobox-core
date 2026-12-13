@@ -15,7 +15,7 @@ What it does, in order:
 1. Reads whether L1 and R1 (or Ctrl and Shift) are held, while the button that
    started Kodi is likely still down.
 2. Offers to install Kodi when it is missing, or to install it again (to update
-   it) when the chord is held: the overlay's task screen, a process of its own
+   it) when the chord is held: the frontend's task screen, a process of its own
    that needs no session (see ``emulator_setup``). Declining goes back to
    EmulationStation.
 3. Writes Kodi's controller configuration and enables its Retrobox add-ons.
@@ -43,7 +43,7 @@ from retrobox.launcher.emulator_setup import ensure_emulator
 from retrobox.launcher.launch_phase import end_frontend, start_frontend
 from retrobox.launcher.process import install_interrupt_handler, normalize_exit_code, run_command
 from retrobox.paths import LOGS
-from retrobox.utils.overlay_task import reinstall_requested
+from retrobox.utils.task_screen import reinstall_requested
 
 if TYPE_CHECKING:
     import argparse

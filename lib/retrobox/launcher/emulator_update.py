@@ -1,6 +1,6 @@
 """Install an emulator again without risking the working copy.
 
-Run by the overlay's task screen as its command (``python3 -m
+Run by the frontend's task screen as its command (``python3 -m
 retrobox.launcher.emulator_update <emulator>``) when L1 and R1 were held while
 a game started. The emulator's own installer runs with
 ``RETROBOX_EMULATORS_DIR`` pointing at a staging folder

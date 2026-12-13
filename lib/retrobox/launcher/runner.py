@@ -29,7 +29,7 @@ from retrobox.paths import (
     configure_emulator,
     mkdir_if_not_exists,
 )
-from retrobox.utils.overlay_task import reinstall_requested
+from retrobox.utils.task_screen import reinstall_requested
 
 from . import control as control_channel
 from .controller_monitor import ControllerMonitor

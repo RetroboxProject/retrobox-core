@@ -185,7 +185,7 @@ def _overlay_check(section: str) -> Check:
     binary = components.find_command("retrobox-overlay")
     if binary is None:
         return Check(section, "Overlay", Status.WARN,
-                     "not installed: no overlay, no gamepad hotkeys, no setup screen",
+                     "not installed: no overlay, no gamepad hotkeys",
                      "install retrobox-overlay")
     output = _run(binary, "--version") or ""
     version = output.split()[-1] if output.split() else "unknown"

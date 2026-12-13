@@ -1,15 +1,15 @@
-"""Run installers and downloads on the overlay's task screen.
+"""Run installers and downloads on EmulationStation's task screen.
 
-Retrobox has no screen of its own for them: ``retrobox-overlay --task`` shows
+Retrobox has no screen of its own for them: ``emulationstation --task`` shows
 the question, the installer's output (and takes the keyboard for it, e.g. for
-a sudo password) and the buttons, with EmulationStation's look. It runs in a
+a sudo password) and the buttons, in the frontend's own look. It runs in a
 process of its own, so none of it stays resident while a game runs. Without
-the overlay installed nothing is run: whoever prefers that installs and
+the frontend installed nothing is run: whoever prefers that installs and
 updates the emulators and the default content by hand
 (``retrobox --install-emulator NAME``, ``retrobox --download theme``...).
 
-The overlay also tells whether L1 and R1, or Ctrl and Shift, are held down (``--held``), which is
-how a game's start asks for its emulator to be installed again.
+The overlay still tells whether L1 and R1, or Ctrl and Shift, are held down
+(``--held``), which is how a game's start asks for its emulator to be installed again.
 
 Exit status of the screen: 0 done, 10 declined (or a download cancelled),
 11 failed, 12 no screen could be opened.
@@ -22,6 +22,8 @@ import os
 import shutil
 import subprocess
 from typing import TYPE_CHECKING, Final
+
+from retrobox.paths import ES_EXECUTABLE, FRONTEND_HOME
 
 
 if TYPE_CHECKING:
@@ -44,18 +46,21 @@ _HELP_TIMEOUT_S: Final = 5
 
 
 def _overlay_path() -> str | None:
-    """The overlay's executable, if it is installed and knows the task screen.
+    """The overlay's executable, if it is installed."""
+    return shutil.which(OVERLAY_COMMAND)
 
-    An overlay older than the task screen ignores ``--task`` and opens its
-    menu instead, then exits with 0 as if the installation had worked: its
-    ``--help`` is how to tell.
+
+def _frontend_path() -> str | None:
+    """The frontend's executable, if it is installed and knows the task screen.
+
+    A frontend older than the task screen ignores ``--task`` and starts
+    entirely, so its ``--help`` is how to tell.
     """
-    overlay = shutil.which(OVERLAY_COMMAND)
-    if overlay is None:
+    if not ES_EXECUTABLE.is_file():
         return None
     try:
         usage = subprocess.run(
-            [overlay, "--help"],
+            [str(ES_EXECUTABLE), "--help"],
             check=False,
             capture_output=True,
             text=True,
@@ -64,14 +69,14 @@ def _overlay_path() -> str | None:
     except (OSError, subprocess.TimeoutExpired):
         return None
     if "--task" not in usage:
-        _logger.warning("%s is too old for the task screen: update it", OVERLAY_COMMAND)
+        _logger.warning("%s is too old for the task screen: update it", ES_EXECUTABLE)
         return None
-    return overlay
+    return str(ES_EXECUTABLE)
 
 
-def overlay_available() -> bool:
-    """Whether the overlay is installed and can show the task screen."""
-    return _overlay_path() is not None
+def task_screen_available() -> bool:
+    """Whether the frontend is installed and can show the task screen."""
+    return _frontend_path() is not None
 
 
 def run_task(  # pylint: disable=too-many-arguments
@@ -96,13 +101,16 @@ def run_task(  # pylint: disable=too-many-arguments
 
     Returns:
         The screen's exit status (see the module docstring); EXIT_UNAVAILABLE
-        when the overlay is not installed or could not show the screen.
+        when the frontend is not installed or could not show the screen.
     """
-    overlay = _overlay_path()
-    if overlay is None:
-        _logger.warning("no task screen (%s missing or too old): %s", OVERLAY_COMMAND, label)
+    frontend = _frontend_path()
+    if frontend is None:
+        _logger.warning("no task screen (%s missing or too old): %s", ES_EXECUTABLE, label)
         return EXIT_UNAVAILABLE
-    screen = [overlay, "--task", "--label", label, "--log", str(log_path)]
+    screen = [
+        frontend, "--fullscreen-borderless", "--home", str(FRONTEND_HOME),
+        "--task", "--label", label, "--log", str(log_path),
+    ]
     if check is not None:
         screen += ["--check", str(check)]
     if download:
@@ -110,14 +118,16 @@ def run_task(  # pylint: disable=too-many-arguments
     if reinstall:
         screen.append("--reinstall")
     screen += ["--", *command]
+    # Controllers through the kernel's evdev devices, as for the frontend itself
+    env = {**os.environ, "SDL_VIDEODRIVER": "wayland,x11", "SDL_JOYSTICK_HIDAPI": "0"}
     try:
-        status = subprocess.run(screen, check=False).returncode
+        status = subprocess.run(screen, check=False, env=env).returncode
     except OSError:
         _logger.exception("cannot start the task screen")
         return EXIT_UNAVAILABLE
     _logger.debug("task screen exited with status %s", status)
     if status not in (EXIT_INSTALLED, EXIT_DECLINED, EXIT_FAILED):
-        # 12, or an overlay too old to know --task, or a crash
+        # 12, or a crash
         return EXIT_UNAVAILABLE
     return status
 

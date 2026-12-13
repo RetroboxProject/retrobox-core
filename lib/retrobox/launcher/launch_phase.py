@@ -7,7 +7,7 @@ exists while the emulator runs)::
     {"version": 1, "pid": 4242, "start_time": 123456, "phase": "starting"}
 
 The phase is ``starting`` while the game is being prepared (an emulator may
-be installed first, on the overlay's task screen), ``running`` once the
+be installed first, on the frontend's task screen), ``running`` once the
 emulator runs (see ``runner._publish_state()``), and ``ending`` once the game
 is being closed: by ``retrobox-emukill``, or because the emulator quit. The
 overlay (``retrobox-overlay`` and its input daemon) neither opens nor stays
