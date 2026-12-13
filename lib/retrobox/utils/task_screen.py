@@ -8,9 +8,8 @@ the frontend installed nothing is run: whoever prefers that installs and
 updates the emulators and the default content by hand
 (``retrobox --install-emulator NAME``, ``retrobox --download theme``...).
 
-Whether the emulator is to be installed again (to update it) is EmulationStation's to say:
-it sees whether L1 and R1, or Ctrl and Shift, are held as the game starts, and tells the
-launcher through ``RETROBOX_REINSTALL_EMULATOR``.
+Only the downloads done before the frontend starts use it from here: once EmulationStation
+runs, it shows its task screen itself (emulators missing or to update, the system update).
 
 Exit status of the screen: 0 done, 10 declined (or a download cancelled),
 11 failed, 12 no screen could be opened.

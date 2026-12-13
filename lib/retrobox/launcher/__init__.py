@@ -8,8 +8,8 @@ Each module owns one concern of launching a game:
 * ``process``: running the emulator command and mapping its exit status.
 * ``power``: power profiles and ``nvidia-powerd``.
 * ``hooks``: the ``retrohook`` script runner.
-* ``emulator_setup``: offering to install a missing emulator on the frontend's task
-  screen (``retrobox.utils.task_screen``).
+* ``emulator_setup``: which emulators Retrobox can install, and whether a game's is
+  missing (EmulationStation asks, and offers the install on its own task screen).
 * ``emulator_update``: installing an emulator again, built aside and swapped in only if it
   works; EmulationStation runs it on its task screen when L1 and R1 are held on a game.
 * ``controller_monitor``: controller hot-plug watching.

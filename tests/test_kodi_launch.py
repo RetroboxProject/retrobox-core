@@ -64,9 +64,8 @@ def _args() -> object:
     return build_argument_parser(require_game=False).parse_args([])
 
 
-def test_kodi_runs_without_a_game_session(calls: _Calls, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_kodi_runs_without_a_game_session(calls: _Calls) -> None:
     """Configured, then run with no session callback; the frontend file is there meanwhile."""
-    monkeypatch.setattr(kodi_launch, "ensure_emulator", lambda *_, **__: True)
     assert kodi_launch.run(_args()) == 0  # type: ignore[arg-type]
     assert calls.events == ["config", "addons", "run"]
     assert calls.command is not None
@@ -80,7 +79,6 @@ def test_the_frontend_file_goes_when_kodi_fails(
     calls: _Calls, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A crash of the launcher around Kodi does not leave the overlay off."""
-    monkeypatch.setattr(kodi_launch, "ensure_emulator", lambda *_, **__: True)
 
     def boom(*_: object, **__: object) -> int:
         raise RetroboxException("boom")
@@ -89,13 +87,6 @@ def test_the_frontend_file_goes_when_kodi_fails(
     with pytest.raises(RetroboxException):
         kodi_launch.run(_args())  # type: ignore[arg-type]
     assert not calls.frontend.exists()
-
-
-def test_declining_the_install_goes_back(calls: _Calls, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Declined (or failed) installation: nothing is written or run."""
-    monkeypatch.setattr(kodi_launch, "ensure_emulator", lambda *_, **__: False)
-    assert kodi_launch.run(_args()) == 0  # type: ignore[arg-type]
-    assert not calls.events
 
 
 def test_the_command_line_has_no_game() -> None:

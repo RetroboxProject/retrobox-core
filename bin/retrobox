@@ -64,6 +64,10 @@ Actions (one per call; each runs and exits):
                                 the installers and how each installs)
   --remove-emulator NAME...     uninstall emulators (their configuration
                                 and saves are kept)
+  --emulator-install-info NAME  print the name, log file and installer of an
+                                emulator that is missing; fails when it is
+                                installed or has no installer (the frontend
+                                asks this before it starts a game)
   --update-emulator NAME        install an emulator again in a separate folder
                                 and swap it in once it works (what the
                                 frontend runs when L1+R1 are held on a game)
@@ -88,7 +92,7 @@ Actions (one per call; each runs and exits):
 
 Emulators install as an extracted AppImage when one exists for this machine,
 else as the release archive, else built from source; each installer in
-tools/emulators/ also takes -a, -t or -s to choose. With the overlay
+tools/emulators/ also takes -a, -t or -s to choose. With the frontend
 installed, a game offers to install its missing emulator by itself.
 EOF
 }
@@ -142,6 +146,10 @@ case "${action}" in
         ;;
     --install-emulator) each_installer emulators -i "${action}" "$@" ;;
     --remove-emulator) each_installer emulators -u "${action}" "$@" ;;
+    --emulator-install-info)
+        [[ $# -eq 1 && "$1" != -* ]] || usage_error "${action} takes one emulator name."
+        exec "${RETROBOX_PYTHON}" -m retrobox.launcher.emulator_setup "$1"
+        ;;
     --update-emulator)
         [[ $# -eq 1 && "$1" != -* ]] || usage_error "${action} takes one emulator name."
         exec "${RETROBOX_PYTHON}" -m retrobox.launcher.emulator_update "$1"

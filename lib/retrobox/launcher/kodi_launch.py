@@ -12,14 +12,10 @@ web app, say) is a game session like any other: the overlay works over it and
 
 What it does, in order:
 
-1. Reads whether EmulationStation saw L1 and R1 (or Ctrl and Shift) held as Kodi
-   started (``RETROBOX_REINSTALL_EMULATOR``).
-2. Offers to install Kodi when it is missing, or to install it again (to update
-   it) when the chord is held: the frontend's task screen, a process of its own
-   that needs no session (see ``emulator_setup``). Declining goes back to
-   EmulationStation.
-3. Writes Kodi's controller configuration and enables its Retrobox add-ons.
-4. Runs ``bin/retrobox-kodi`` and waits for it, with ``frontend.json`` in place.
+1. Writes Kodi's controller configuration and enables its Retrobox add-ons.
+   Installing or updating Kodi is EmulationStation's: it offers that before
+   it starts this (see ``emulator_setup``).
+2. Runs ``bin/retrobox-kodi`` and waits for it, with ``frontend.json`` in place.
 
 The power profile, the resolution, the idle inhibition, the controller monitor
 and the user's game hooks belong to games and are left out.
@@ -39,7 +35,6 @@ from retrobox.configgen.exceptions import BaseRetroboxException, RetroboxExcepti
 from retrobox.configgen.generators.kodi import kodi_addons, kodiConfig
 from retrobox.configgen.utils.logger import setup_logging
 from retrobox.launcher.cli import MAX_PLAYERS, build_argument_parser
-from retrobox.launcher.emulator_setup import ensure_emulator
 from retrobox.launcher.launch_phase import end_frontend, start_frontend
 from retrobox.launcher.process import install_interrupt_handler, normalize_exit_code, run_command
 from retrobox.paths import LOGS
@@ -61,12 +56,9 @@ def run(args: argparse.Namespace) -> int:
         args: The parsed command line (only the ``-p<N>...`` options matter).
 
     Returns:
-        Kodi's exit code; 0 when the installation was declined.
+        Kodi's exit code.
     """
     controllers = Controller.load_for_players(MAX_PLAYERS, args)
-
-    if not ensure_emulator(_EMULATOR):
-        return 0
 
     # raises RetroboxException when no Kodi is installed, before anything is written
     userdata = kodiConfig.kodi_userdata()

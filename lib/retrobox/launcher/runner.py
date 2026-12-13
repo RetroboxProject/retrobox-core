@@ -32,7 +32,6 @@ from retrobox.paths import (
 
 from . import control as control_channel
 from .controller_monitor import ControllerMonitor
-from .emulator_setup import ensure_emulator
 from .game_state import GameState, clear_state, process_start_time, write_state
 from .launch_phase import Phase, set_phase
 from .hooks import call_game_hooks
@@ -129,10 +128,6 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
 
     # find the generator
     generator = get_generator(system.config.emulator, system.config.core)
-
-    # a missing emulator: offer to install it, or go back to the frontend
-    if not ensure_emulator(system.config.emulator):
-        return 0
 
     # a BIOS the emulator can't run without: stop here and say which one
     if not configure_emulator(original_rom):

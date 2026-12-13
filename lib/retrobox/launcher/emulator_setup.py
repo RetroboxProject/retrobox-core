@@ -1,29 +1,28 @@
-"""Offer to install the emulator of a game when it is missing, or again on request.
+"""Which emulators Retrobox can install, and whether a game's emulator is missing.
 
 Only emulators with an installer in ``tools/emulators/`` are handled. Whether
 one is installed is decided by the same :class:`EmulatorBinary` its generator
 runs, read from the generator's own paths module so the two never drift
 apart: an emulator found anywhere (Retrobox's install, an AppImage of the
-user, the distribution's package) is not offered again. The screen itself is
-the frontend's task screen (``emulationstation --task``), a process of its own:
-the launcher just waits for its verdict. Without the frontend nothing is
-offered or installed (the emulators are then installed and updated by hand,
-``retrobox --install-emulator``) and the game is launched anyway.
+user, the distribution's package) counts as installed.
 
-Updating an installed emulator (L1 and R1 held as the game starts) is not part of
-the launch: EmulationStation sees the chord and runs ``emulator_update`` on its
-own task screen instead of launching anything.
+Offering the install is the frontend's business, not the launcher's:
+EmulationStation asks ``retrobox --emulator-install-info NAME`` (this module's
+``main``) before it starts a game, and runs the installer on its own task screen
+when the emulator is missing. Updating an installed emulator (L1 and R1 held)
+goes the same way, through ``emulator_update``. A game started by anything else
+just fails the usual way when its emulator is missing.
 """
 
 from __future__ import annotations
 
 import logging
+import sys
 from importlib import import_module
 from typing import Final, NamedTuple
 
 from retrobox.configgen.utils.emulator_binary import EmulatorBinary
-from retrobox.paths import BIN_DIR, LOGS, RETROBOX_ROOTDIR
-from retrobox.utils.task_screen import EXIT_DECLINED, EXIT_FAILED, run_task
+from retrobox.paths import LOGS, RETROBOX_ROOTDIR
 
 _logger = logging.getLogger(__name__)
 
@@ -122,28 +121,36 @@ def _missing(emulator: str) -> Installable | None:
     return entry
 
 
-def ensure_emulator(emulator: str) -> bool:
-    """Offer to install ``emulator`` if it is missing.
-
-    Args:
-        emulator: The emulator of the game (``system.config.emulator``).
+def install_info(emulator: str) -> tuple[str, str, str] | None:
+    """What the task screen needs to install ``emulator``, when it is missing.
 
     Returns:
-        False when the game must not be launched (the user said no, or the
-        installation failed and the user has seen why); True otherwise,
-        including when no screen could be shown (no frontend installed): the
-        launch then goes on and fails the usual way.
+        ``(label, log file, installer name)``, or None when there is nothing to
+        offer: the emulator is installed, or Retrobox has no installer for it.
     """
     entry = _missing(emulator)
     if entry is None:
-        return True
-    _logger.info("%s is not installed: offering to install it", entry.label)
+        return None
+    return entry.label, str(LOGS / f"emusetup-{entry.installer}.log"), entry.installer
 
-    status = run_task(
-        entry.label,
-        LOGS / f"emusetup-{entry.installer}.log",
-        [str(BIN_DIR / "retrobox"), "--install-emulator", entry.installer],
-    )
-    _logger.info("emulator setup screen exited with status %s", status)
-    # installed, or no screen at all (any other status): go on with the launch
-    return status not in (EXIT_DECLINED, EXIT_FAILED)
+
+def main(argv: list[str] | None = None) -> int:
+    """``python3 -m retrobox.launcher.emulator_setup <emulator>``.
+
+    Prints the label, the log file and the installer name, one per line, and
+    returns 0 when the emulator is missing and can be installed; returns 1
+    (printing nothing) when there is nothing to offer.
+    """
+    arguments = sys.argv[1:] if argv is None else argv
+    if len(arguments) != 1 or arguments[0].startswith("-"):
+        print("usage: python3 -m retrobox.launcher.emulator_setup <emulator>", file=sys.stderr)
+        return 2
+    info = install_info(arguments[0])
+    if info is None:
+        return 1
+    print("\n".join(info))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
