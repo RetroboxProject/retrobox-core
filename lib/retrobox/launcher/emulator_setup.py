@@ -10,7 +10,7 @@ the launcher just waits for its verdict. Without the frontend nothing is
 offered or installed (the emulators are then installed and updated by hand,
 ``retrobox --install-emulator``) and the game is launched anyway.
 
-When the launcher asks for a reinstall (L1 and R1, or Ctrl and Shift, held while the game starts),
+When EmulationStation asks for a reinstall (L1 and R1, or Ctrl and Shift, held as the game starts),
 the screen offers to install the emulator again even though it is there, to
 update it. That install goes through ``emulator_update``, which builds the
 new version in a separate folder and only replaces the installed one once it

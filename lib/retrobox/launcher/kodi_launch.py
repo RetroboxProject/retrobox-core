@@ -12,8 +12,8 @@ web app, say) is a game session like any other: the overlay works over it and
 
 What it does, in order:
 
-1. Reads whether L1 and R1 (or Ctrl and Shift) are held, while the button that
-   started Kodi is likely still down.
+1. Reads whether EmulationStation saw L1 and R1 (or Ctrl and Shift) held as Kodi
+   started (``RETROBOX_REINSTALL_EMULATOR``).
 2. Offers to install Kodi when it is missing, or to install it again (to update
    it) when the chord is held: the frontend's task screen, a process of its own
    that needs no session (see ``emulator_setup``). Declining goes back to

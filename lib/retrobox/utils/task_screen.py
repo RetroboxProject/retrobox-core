@@ -8,8 +8,9 @@ the frontend installed nothing is run: whoever prefers that installs and
 updates the emulators and the default content by hand
 (``retrobox --install-emulator NAME``, ``retrobox --download theme``...).
 
-The overlay still tells whether L1 and R1, or Ctrl and Shift, are held down
-(``--held``), which is how a game's start asks for its emulator to be installed again.
+Whether the emulator is to be installed again (to update it) is EmulationStation's to say:
+it sees whether L1 and R1, or Ctrl and Shift, are held as the game starts, and tells the
+launcher through ``RETROBOX_REINSTALL_EMULATOR``.
 
 Exit status of the screen: 0 done, 10 declined (or a download cancelled),
 11 failed, 12 no screen could be opened.
@@ -19,7 +20,6 @@ from __future__ import annotations
 
 import logging
 import os
-import shutil
 import subprocess
 from typing import TYPE_CHECKING, Final
 
@@ -37,17 +37,8 @@ EXIT_DECLINED: Final = 10
 EXIT_FAILED: Final = 11
 EXIT_UNAVAILABLE: Final = 12
 
-OVERLAY_COMMAND: Final = "retrobox-overlay"
-"""The overlay's command, found through ``PATH``."""
-
 _FORCE_REINSTALL: Final = "RETROBOX_REINSTALL_EMULATOR"
-_HELD_TIMEOUT_S: Final = 5
 _HELP_TIMEOUT_S: Final = 5
-
-
-def _overlay_path() -> str | None:
-    """The overlay's executable, if it is installed."""
-    return shutil.which(OVERLAY_COMMAND)
 
 
 def _frontend_path() -> str | None:
@@ -133,25 +124,13 @@ def run_task(  # pylint: disable=too-many-arguments
 
 
 def reinstall_requested() -> bool:
-    """True when L1 and R1, or Ctrl and Shift, are held (or the environment variable is set).
+    """True when EmulationStation saw L1 and R1 (or Ctrl and Shift) held as the game started.
 
-    The overlay reads the controllers' state from the kernel, nothing needs a
-    window or the focus. Call it right away when a game starts, while the
-    button that launched it is likely still down.
+    EmulationStation is what the user is pressing when a game starts, so it is
+    the one to tell: it sets ``RETROBOX_REINSTALL_EMULATOR`` in the environment
+    of what it launches (the variable can also be set by hand).
     """
-    if os.environ.get(_FORCE_REINSTALL, "") not in ("", "0"):
-        _logger.info("%s is set: asking for a reinstall", _FORCE_REINSTALL)
-        return True
-    overlay = _overlay_path()
-    if overlay is None:
+    if os.environ.get(_FORCE_REINSTALL, "") in ("", "0"):
         return False
-    try:
-        held = subprocess.run(
-            [overlay, "--held"], check=False, timeout=_HELD_TIMEOUT_S, capture_output=True
-        ).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        _logger.debug("cannot ask the overlay whether the reinstall chord is held", exc_info=True)
-        return False
-    if held:
-        _logger.info("the reinstall chord is held: asking for a reinstall")
-    return held
+    _logger.info("%s is set: asking for a reinstall", _FORCE_REINSTALL)
+    return True

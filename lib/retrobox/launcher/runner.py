@@ -121,8 +121,8 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     mkdir_if_not_exists(RUNTIME_DIR)
 
     player_controllers = Controller.load_for_players(max_players, args)
-    # read right away, while the button that launched the game is likely still
-    # down: the chord (L1+R1, Ctrl+Shift) held asks for the emulator to be installed again
+    # EmulationStation saw the chord (L1+R1, Ctrl+Shift) held as the game started, if it was,
+    # and says so in the environment: it asks for the emulator to be installed again
     args.reinstall_emulator = reinstall_requested()
     monitor = ControllerMonitor(player_controllers)
 
