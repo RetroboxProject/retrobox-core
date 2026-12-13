@@ -34,7 +34,6 @@ def _calls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Calls:
     calls = _Calls(tmp_path / "frontend.json")
     userdata = tmp_path / "userdata"
 
-    monkeypatch.setattr(kodi_launch, "reinstall_requested", lambda: False)
     monkeypatch.setattr(kodi_launch.Controller, "load_for_players", lambda *_: [])
     monkeypatch.setattr(kodi_launch.kodiConfig, "kodi_userdata", lambda: userdata)
     monkeypatch.setattr(
@@ -97,23 +96,6 @@ def test_declining_the_install_goes_back(calls: _Calls, monkeypatch: pytest.Monk
     monkeypatch.setattr(kodi_launch, "ensure_emulator", lambda *_, **__: False)
     assert kodi_launch.run(_args()) == 0  # type: ignore[arg-type]
     assert not calls.events
-
-
-@pytest.mark.parametrize("held", [False, True])
-def test_the_update_chord_is_read_first(
-    calls: _Calls, monkeypatch: pytest.MonkeyPatch, held: bool
-) -> None:
-    """L1+R1 held asks for the install screen to update Kodi."""
-    asked: list[tuple[str, bool]] = []
-    monkeypatch.setattr(kodi_launch, "reinstall_requested", lambda: held)
-    monkeypatch.setattr(
-        kodi_launch,
-        "ensure_emulator",
-        lambda emulator, reinstall=False: asked.append((emulator, reinstall)) or True,
-    )
-    kodi_launch.run(_args())  # type: ignore[arg-type]
-    assert asked == [("kodi", held)]
-    assert calls.events[-1] == "run"
 
 
 def test_the_command_line_has_no_game() -> None:

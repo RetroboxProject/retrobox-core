@@ -43,7 +43,6 @@ from retrobox.launcher.emulator_setup import ensure_emulator
 from retrobox.launcher.launch_phase import end_frontend, start_frontend
 from retrobox.launcher.process import install_interrupt_handler, normalize_exit_code, run_command
 from retrobox.paths import LOGS
-from retrobox.utils.task_screen import reinstall_requested
 
 if TYPE_CHECKING:
     import argparse
@@ -56,7 +55,7 @@ _EMULATOR = "kodi"
 
 
 def run(args: argparse.Namespace) -> int:
-    """Install or update Kodi if asked, configure it and run it.
+    """Install Kodi if it is missing, configure it and run it.
 
     Args:
         args: The parsed command line (only the ``-p<N>...`` options matter).
@@ -64,11 +63,9 @@ def run(args: argparse.Namespace) -> int:
     Returns:
         Kodi's exit code; 0 when the installation was declined.
     """
-    # read right away: the chord that asks for an update is held while Kodi starts
-    reinstall = reinstall_requested()
     controllers = Controller.load_for_players(MAX_PLAYERS, args)
 
-    if not ensure_emulator(_EMULATOR, reinstall=reinstall):
+    if not ensure_emulator(_EMULATOR):
         return 0
 
     # raises RetroboxException when no Kodi is installed, before anything is written

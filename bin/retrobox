@@ -64,6 +64,11 @@ Actions (one per call; each runs and exits):
                                 the installers and how each installs)
   --remove-emulator NAME...     uninstall emulators (their configuration
                                 and saves are kept)
+  --update-emulator NAME        install an emulator again in a separate folder
+                                and swap it in once it works (what the
+                                frontend runs when L1+R1 are held on a game)
+  --update-emulator-info NAME   print the name and log file the frontend shows
+                                for that update; fails if there is no installer
   --install-bezels [NAME...]    install or update bezel packs (no name: list)
   --remove-bezels NAME...       remove bezel packs
   --download [WHAT...]          download the default theme, bezels or shaders
@@ -137,6 +142,14 @@ case "${action}" in
         ;;
     --install-emulator) each_installer emulators -i "${action}" "$@" ;;
     --remove-emulator) each_installer emulators -u "${action}" "$@" ;;
+    --update-emulator)
+        [[ $# -eq 1 && "$1" != -* ]] || usage_error "${action} takes one emulator name."
+        exec "${RETROBOX_PYTHON}" -m retrobox.launcher.emulator_update "$1"
+        ;;
+    --update-emulator-info)
+        [[ $# -eq 1 && "$1" != -* ]] || usage_error "${action} takes one emulator name."
+        exec "${RETROBOX_PYTHON}" -m retrobox.launcher.emulator_update --info "$1"
+        ;;
     --install-bezels) each_installer decorations -i "${action}" "$@" ;;
     --remove-bezels) each_installer decorations -u "${action}" "$@" ;;
     --download)

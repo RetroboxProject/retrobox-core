@@ -29,7 +29,6 @@ from retrobox.paths import (
     configure_emulator,
     mkdir_if_not_exists,
 )
-from retrobox.utils.task_screen import reinstall_requested
 
 from . import control as control_channel
 from .controller_monitor import ControllerMonitor
@@ -121,9 +120,6 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     mkdir_if_not_exists(RUNTIME_DIR)
 
     player_controllers = Controller.load_for_players(max_players, args)
-    # EmulationStation saw the chord (L1+R1, Ctrl+Shift) held as the game started, if it was,
-    # and says so in the environment: it asks for the emulator to be installed again
-    args.reinstall_emulator = reinstall_requested()
     monitor = ControllerMonitor(player_controllers)
 
     # find the system to run
@@ -134,12 +130,8 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     # find the generator
     generator = get_generator(system.config.emulator, system.config.core)
 
-    # a missing emulator: offer to install it, or go back to the frontend;
-    # L1 and R1 held: offer to install it again (to update it)
-    if not ensure_emulator(
-        system.config.emulator,
-        reinstall=getattr(args, "reinstall_emulator", False),
-    ):
+    # a missing emulator: offer to install it, or go back to the frontend
+    if not ensure_emulator(system.config.emulator):
         return 0
 
     # a BIOS the emulator can't run without: stop here and say which one

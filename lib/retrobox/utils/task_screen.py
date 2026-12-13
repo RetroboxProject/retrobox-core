@@ -37,7 +37,6 @@ EXIT_DECLINED: Final = 10
 EXIT_FAILED: Final = 11
 EXIT_UNAVAILABLE: Final = 12
 
-_FORCE_REINSTALL: Final = "RETROBOX_REINSTALL_EMULATOR"
 _HELP_TIMEOUT_S: Final = 5
 
 
@@ -77,7 +76,6 @@ def run_task(  # pylint: disable=too-many-arguments
     *,
     check: Path | None = None,
     download: bool = False,
-    reinstall: bool = False,
 ) -> int:
     """Show the task screen running ``command`` and wait for it.
 
@@ -88,7 +86,6 @@ def run_task(  # pylint: disable=too-many-arguments
         check: A file that must exist once ``command`` has worked.
         download: ``command`` downloads ``label``: run it right away and close
             when it works, instead of asking first.
-        reinstall: ``label`` is installed: offer to install it again.
 
     Returns:
         The screen's exit status (see the module docstring); EXIT_UNAVAILABLE
@@ -106,8 +103,6 @@ def run_task(  # pylint: disable=too-many-arguments
         screen += ["--check", str(check)]
     if download:
         screen.append("--download")
-    if reinstall:
-        screen.append("--reinstall")
     screen += ["--", *command]
     # Controllers through the kernel's evdev devices, as for the frontend itself
     env = {**os.environ, "SDL_VIDEODRIVER": "wayland,x11", "SDL_JOYSTICK_HIDAPI": "0"}
@@ -121,16 +116,3 @@ def run_task(  # pylint: disable=too-many-arguments
         # 12, or a crash
         return EXIT_UNAVAILABLE
     return status
-
-
-def reinstall_requested() -> bool:
-    """True when EmulationStation saw L1 and R1 (or Ctrl and Shift) held as the game started.
-
-    EmulationStation is what the user is pressing when a game starts, so it is
-    the one to tell: it sets ``RETROBOX_REINSTALL_EMULATOR`` in the environment
-    of what it launches (the variable can also be set by hand).
-    """
-    if os.environ.get(_FORCE_REINSTALL, "") in ("", "0"):
-        return False
-    _logger.info("%s is set: asking for a reinstall", _FORCE_REINSTALL)
-    return True

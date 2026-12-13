@@ -9,8 +9,9 @@ Each module owns one concern of launching a game:
 * ``power``: power profiles and ``nvidia-powerd``.
 * ``hooks``: the ``retrohook`` script runner.
 * ``emulator_setup``: offering to install a missing emulator on the frontend's task
-  screen, or to install it again when L1 and R1 are held (``retrobox.utils.task_screen``).
-* ``emulator_update``: that reinstall, built aside and swapped in only if it works.
+  screen (``retrobox.utils.task_screen``).
+* ``emulator_update``: installing an emulator again, built aside and swapped in only if it
+  works; EmulationStation runs it on its task screen when L1 and R1 are held on a game.
 * ``controller_monitor``: controller hot-plug watching.
 * ``hud``: the MangoHud overlay (HUD text and environment).
 * ``hud_bezel``: building the bezel image MangoHud draws as background.

@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from retrobox.paths import BIN_DIR, EMULATORS
+from retrobox.paths import BIN_DIR, EMULATORS, LOGS
 
 from .emulator_setup import detector_of, installable
 
@@ -47,6 +47,9 @@ if TYPE_CHECKING:
 _SHARED_CACHES: Final = ("_qt6",)
 
 _STAGING_PREFIX: Final = ".update-"
+
+EXIT_NO_INSTALLER: Final = 3
+"""``--info`` status for an emulator Retrobox cannot install."""
 
 
 class _Interrupted(Exception):
@@ -195,11 +198,28 @@ def update(emulator: str) -> int:
     return 0
 
 
+def info(emulator: str) -> int:
+    """Print what the task screen shows for ``emulator``: its name, then its log file.
+
+    Returns:
+        0 when Retrobox can install ``emulator`` again; 3 when it has no installer.
+    """
+    entry = installable(emulator)
+    if entry is None or detector_of(entry) is None:
+        return EXIT_NO_INSTALLER
+    print(entry.label)
+    print(LOGS / f"emusetup-{entry.installer}.log")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    """``python3 -m retrobox.launcher.emulator_update <emulator>``."""
+    """``python3 -m retrobox.launcher.emulator_update [--info] <emulator>``."""
     arguments = sys.argv[1:] if argv is None else argv
-    if len(arguments) != 1:
-        print("usage: python3 -m retrobox.launcher.emulator_update <emulator>", file=sys.stderr)
+    if len(arguments) == 2 and arguments[0] == "--info":
+        return info(arguments[1])
+    if len(arguments) != 1 or arguments[0].startswith("-"):
+        print("usage: python3 -m retrobox.launcher.emulator_update [--info] <emulator>",
+              file=sys.stderr)
         return 2
     return update(arguments[0])
 

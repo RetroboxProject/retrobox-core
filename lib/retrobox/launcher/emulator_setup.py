@@ -10,17 +10,14 @@ the launcher just waits for its verdict. Without the frontend nothing is
 offered or installed (the emulators are then installed and updated by hand,
 ``retrobox --install-emulator``) and the game is launched anyway.
 
-When EmulationStation asks for a reinstall (L1 and R1, or Ctrl and Shift, held as the game starts),
-the screen offers to install the emulator again even though it is there, to
-update it. That install goes through ``emulator_update``, which builds the
-new version in a separate folder and only replaces the installed one once it
-works; whatever the answer or the outcome, the game is launched afterwards.
+Updating an installed emulator (L1 and R1 held as the game starts) is not part of
+the launch: EmulationStation sees the chord and runs ``emulator_update`` on its
+own task screen instead of launching anything.
 """
 
 from __future__ import annotations
 
 import logging
-import sys
 from importlib import import_module
 from typing import Final, NamedTuple
 
@@ -125,30 +122,11 @@ def _missing(emulator: str) -> Installable | None:
     return entry
 
 
-def _reinstall(emulator: str) -> None:
-    """Offer to install ``emulator`` again (Retrobox's own copy), safely."""
-    entry = _INSTALLABLE.get(emulator)
-    if entry is None or not _installer_available(entry):
-        _logger.info("reinstall requested, but %s has no installer in Retrobox", emulator)
-        return
-    _logger.info("reinstall of %s requested (chord held)", entry.label)
-    status = run_task(
-        entry.label,
-        LOGS / f"emusetup-{entry.installer}.log",
-        [sys.executable, "-m", "retrobox.launcher.emulator_update", emulator],
-        reinstall=True,
-    )
-    _logger.info("emulator reinstall screen exited with status %s", status)
-
-
-def ensure_emulator(emulator: str, reinstall: bool = False) -> bool:
-    """Offer to install ``emulator`` if it is missing, or again if asked to.
+def ensure_emulator(emulator: str) -> bool:
+    """Offer to install ``emulator`` if it is missing.
 
     Args:
         emulator: The emulator of the game (``system.config.emulator``).
-        reinstall: Offer to install it again even if it is installed (L1 and
-            R1 were held). A reinstall never stops the launch: when it is
-            declined or fails, the installed version is still there.
 
     Returns:
         False when the game must not be launched (the user said no, or the
@@ -158,8 +136,6 @@ def ensure_emulator(emulator: str, reinstall: bool = False) -> bool:
     """
     entry = _missing(emulator)
     if entry is None:
-        if reinstall:
-            _reinstall(emulator)
         return True
     _logger.info("%s is not installed: offering to install it", entry.label)
 
