@@ -174,6 +174,9 @@ _LANGUAGE_FONTS = {
 # must be freely editable, remove it from here.
 _FIXED_RETROARCH_SETTINGS: dict[str, str] = {
     "menu_driver": '"ozone"',
+    # RetroArch's menu ignores the mouse and the touch screen unless asked to
+    "menu_mouse_enable": '"true"',
+    "menu_pointer_enable": '"true"',
     "menu_show_load_content_animation": '"false"',
     "content_show_favorites": '"false"',
     "content_show_images": '"false"',
