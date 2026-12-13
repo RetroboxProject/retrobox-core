@@ -212,7 +212,7 @@
  },
  "lib/retrobox/configgen/generators/flycast/flycastGenerator.py": {
   "broad-exception-caught": 1,
-  "invalid-name": 3,
+  "invalid-name": 1,
   "line-too-long": 14,
   "missing-class-docstring": 1,
   "missing-module-docstring": 1,

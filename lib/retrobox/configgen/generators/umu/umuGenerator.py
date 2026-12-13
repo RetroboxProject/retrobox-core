@@ -31,7 +31,7 @@ from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators.Generator import Generator
 from retrobox.configgen.utils.pc_launchers import launcher_environment
 from retrobox.paths import LOGS
-from retrobox.utils.overlay_task import EXIT_DECLINED, EXIT_FAILED, EXIT_INSTALLED, run_task
+from retrobox.utils.task_screen import EXIT_DECLINED, EXIT_FAILED, EXIT_INSTALLED, run_task
 
 from . import umu_autorun, umu_dxvk, umu_paths
 from .umu_options import option_environment
