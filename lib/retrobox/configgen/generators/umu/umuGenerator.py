@@ -33,7 +33,7 @@ from retrobox.configgen.utils.pc_launchers import launcher_environment
 from retrobox.paths import LOGS
 from retrobox.utils.overlay_task import EXIT_DECLINED, EXIT_FAILED, EXIT_INSTALLED, run_task
 
-from . import umu_autorun, umu_paths
+from . import umu_autorun, umu_dxvk, umu_paths
 from .umu_options import option_environment
 
 if TYPE_CHECKING:
@@ -115,6 +115,11 @@ class UmuGenerator(Generator):
             _unpack_wtgz(rom, prefix)
         # Steam's runtime container does not show every disk: add the game's
         environment["PRESSURE_VESSEL_FILESYSTEMS_RW"] = f"{rom.parent}:{prefix}"
+        if installing:
+            # an installer needs no DXVK, and must run on any machine
+            environment["PROTON_USE_WINED3D"] = "1"
+        elif system.config.get_str("dxvk", "auto") != "0":
+            self._use_dxvk(umu, prefix, environment)
         self._prepare_prefix(umu, prefix, environment)
 
         arguments, directory, extra = (self._installer if installing else self._game)(rom, prefix)
@@ -148,11 +153,34 @@ class UmuGenerator(Generator):
             return rom
         return umu_paths.PREFIXES / system.name / rom.name
 
+    def _use_dxvk(self, umu: str, prefix: Path, environment: dict) -> None:
+        """Check that DXVK works here, and switch to a forced build if there is one.
+
+        Raises:
+            RetroboxException: No DXVK works on this GPU.
+        """
+        runner = proton.local_build(environment["PROTONPATH"])
+        build, device = umu_dxvk.select(runner)
+        environment.update(umu_dxvk.environment_for(build, device))
+        if build is None:
+            return
+        if runner is None:
+            # Proton has to be on disk to replace its DXVK: have umu download it
+            self._prepare_prefix(
+                umu, prefix, {**environment, "PROTON_USE_WINED3D": "1"}, always=True
+            )
+            runner = proton.local_build(environment["PROTONPATH"])
+            if runner is None:
+                raise RetroboxException("Proton was not downloaded: pick an installed version")
+        environment["PROTONPATH"] = str(umu_dxvk.shadow(runner, build))
+
     @staticmethod
-    def _prepare_prefix(umu: str, prefix: Path, environment: Mapping[str, object]) -> None:
+    def _prepare_prefix(
+        umu: str, prefix: Path, environment: Mapping[str, object], always: bool = False
+    ) -> None:
         """Create a missing prefix, which also downloads Proton and Steam's runtime."""
         registry = prefix / "system.reg"
-        if registry.exists():
+        if registry.exists() and not always:
             return
         prefix.mkdir(parents=True, exist_ok=True)
         variables = [f"{name}={value}" for name, value in environment.items() if value is not None]

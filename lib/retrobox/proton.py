@@ -50,7 +50,7 @@ def is_proton(folder: Path) -> bool:
     return (folder / "proton").is_file() and (folder / "toolmanifest.vdf").is_file()
 
 
-def _version_key(name: str) -> list[tuple[int, int | str]]:
+def version_key(name: str) -> list[tuple[int, int | str]]:
     """Sort key that compares the numbers of a name as numbers."""
     return [(1, int(part)) if part.isdigit() else (0, part.lower())
             for part in re.split(r"(\d+)", name) if part]
@@ -75,7 +75,7 @@ def newest(builds: dict[str, Path]) -> Path | None:
     if not builds:
         return None
     preferred = [name for name in builds if name.startswith("GE-Proton")] or list(builds)
-    return builds[max(preferred, key=_version_key)]
+    return builds[max(preferred, key=version_key)]
 
 
 def resolve(runner: str) -> str:
@@ -96,9 +96,18 @@ def resolve(runner: str) -> str:
     return str(path) if path else CODENAMES[0]
 
 
+def local_build(value: str) -> Path | None:
+    """The folder of an installed build for a ``PROTONPATH``; None if there is none."""
+    if value == "GE-Proton":
+        return newest({k: v for k, v in installed().items() if k.startswith(value)})
+    folders = (folder / value for folder in search_dirs()) if value in CODENAMES else ()
+    return next((path for path in (*folders, Path(value)) if path.is_absolute()
+                 and is_proton(path)), None)
+
+
 def choices() -> list[str]:
     """What the PROTON VERSION option offers, after AUTO."""
-    return [*CODENAMES, *sorted(installed(), key=_version_key, reverse=True)]
+    return [*CODENAMES, *sorted(installed(), key=version_key, reverse=True)]
 
 
 def main() -> int:

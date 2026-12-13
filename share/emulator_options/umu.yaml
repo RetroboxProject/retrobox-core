@@ -13,7 +13,7 @@ groups:
         preset: runners
       - name: DXVK
         value: dxvk
-        description: "Translate Direct3D 8-11 to Vulkan. Off uses WineD3D (OpenGL), always used without Vulkan."
+        description: "Translate Direct3D 8-11 to Vulkan. Off uses WineD3D (OpenGL)."
         choices:
           - name: Off
             value: 0

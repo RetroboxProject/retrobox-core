@@ -11,7 +11,7 @@ from retrobox import proton
 from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators import get_generator
-from retrobox.configgen.generators.umu import umu_autorun, umu_options, umu_paths, umuGenerator
+from retrobox.configgen.generators.umu import umu_autorun, umu_dxvk, umu_paths, umuGenerator
 from retrobox.configgen.generators.umu.umu_options import option_environment
 
 RESOLUTION = {"width": 1920, "height": 1080}
@@ -24,10 +24,12 @@ def _file(path: Path, text: str = "") -> Path:
 
 
 @pytest.fixture(autouse=True)
-def _vulkan(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A machine with a Vulkan GPU, whatever runs the tests."""
-    monkeypatch.setattr(umu_options.shutil, "which", lambda _: "/usr/bin/vulkaninfo")
-    monkeypatch.setattr(umu_options.vulkan, "is_available", lambda: True)
+def _vulkan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A machine with a Vulkan 1.3 GPU and no forced DXVK, whatever runs the tests."""
+    monkeypatch.setattr(umu_dxvk.shutil, "which", lambda _: "/usr/bin/vulkaninfo")
+    monkeypatch.setattr(umu_dxvk.vulkan, "get_version", lambda: "1.3.0")
+    monkeypatch.setattr(umu_dxvk, "DXVK_DIR", tmp_path / "dxvk")
+    monkeypatch.setattr(umu_dxvk, "SHADOWS", tmp_path / "shadows")
 
 
 def _build(folder: Path, name: str) -> Path:
@@ -72,20 +74,6 @@ def test_options_become_proton_variables() -> None:
     assert environment == {
         "PROTON_USE_WINED3D": "1", "PROTON_FORCE_NVAPI": "1", "DXVK_NVAPI_VKREFLEX": "1",
     }
-
-
-@pytest.mark.parametrize("dxvk", ["auto", "1", "0"])
-def test_without_vulkan_wined3d_is_forced(monkeypatch: pytest.MonkeyPatch, dxvk: str) -> None:
-    """Even with DXVK turned on."""
-    monkeypatch.setattr(umu_options.vulkan, "is_available", lambda: False)
-    assert option_environment(SystemConfig({"dxvk": dxvk}))["PROTON_USE_WINED3D"] == "1"
-
-
-def test_without_vulkaninfo_dxvk_is_left_alone(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A missing tool does not mean a missing driver."""
-    monkeypatch.setattr(umu_options.shutil, "which", lambda _: None)
-    monkeypatch.setattr(umu_options.vulkan, "is_available", lambda: False)
-    assert not option_environment(SystemConfig({"dxvk": "1"}))
 
 
 def test_autorun(tmp_path: Path) -> None:
@@ -184,3 +172,62 @@ def test_an_installer_installs_into_the_windows_roms(tmp_path: Path, launch) -> 
     _, command = launch(rom, system="windows_installers")
     assert command.array[1:] == ["msiexec", "-i", str(rom)]
     assert command.env["WINEPREFIX"] == str(tmp_path / "roms" / "windows" / "Game.wine")
+
+
+def _dxvk(folder: Path, *dlls: str) -> Path:
+    for arch in ("x32", "x64"):
+        for dll in dlls or ("d3d9", "d3d10core", "d3d11", "dxgi"):
+            _file(folder / arch / f"{dll}.dll", "forced")
+    return folder
+
+
+def test_without_vulkan_a_game_does_not_start(
+    tmp_path: Path, launch, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Unless DXVK is off."""
+    monkeypatch.setattr(umu_dxvk.vulkan, "get_version", lambda: "")
+    rom = _file(tmp_path / "game.exe")
+    with pytest.raises(RetroboxException, match="Vulkan"):
+        launch(rom)
+    _, command = launch(rom, dxvk="0")
+    assert command.env["PROTON_USE_WINED3D"] == "1"
+
+
+def test_an_old_vulkan_is_refused_without_a_forced_dxvk(
+    tmp_path: Path, launch, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Proton's DXVK 2 needs 1.3."""
+    monkeypatch.setattr(umu_dxvk.vulkan, "get_version", lambda: "1.2.0")
+    with pytest.raises(RetroboxException, match="1.3"):
+        launch(_file(tmp_path / "game.exe"))
+
+
+def test_the_newest_compatible_dxvk_is_forced(
+    tmp_path: Path, runners: Path, launch, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A shadow of Proton gets its DLLs; the real one is not touched."""
+    monkeypatch.setattr(umu_dxvk.vulkan, "get_version", lambda: "1.2.0")
+    _dxvk(tmp_path / "dxvk" / "1.10.3")
+    _dxvk(tmp_path / "dxvk" / "2.6")
+    real = _build(runners, "GE-Proton10-2")
+    library = real / "files" / "lib" / "wine"
+    _file(library / "dxvk" / "x86_64-windows" / "d3d9.dll", "proton")
+    _file(library / "other.so")
+
+    _, command = launch(_file(tmp_path / "game.exe"))
+
+    shadow = Path(command.env["PROTONPATH"])
+    assert shadow == tmp_path / "shadows" / "GE-Proton10-2+1.10.3"
+    copied = shadow / "files" / "lib" / "wine" / "dxvk" / "x86_64-windows" / "d3d9.dll"
+    assert copied.read_text(encoding="utf-8") == "forced" and not copied.is_symlink()
+    assert (library / "dxvk" / "x86_64-windows" / "d3d9.dll").read_text("utf-8") == "proton"
+    assert (shadow / "proton").is_symlink()
+    assert (shadow / "files" / "lib" / "wine" / "other.so").is_symlink()
+    assert command.env["PROTON_NO_D8VK"] == "1"
+    assert command.env["PROTON_NO_D7VK"] == "1"
+
+
+def test_a_half_dxvk_is_ignored(tmp_path: Path) -> None:
+    """Mixing it with Proton's DLLs would not work."""
+    _dxvk(tmp_path / "dxvk" / "1.10.3", "d3d9")
+    assert not umu_dxvk.forced_builds()

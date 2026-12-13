@@ -310,7 +310,9 @@ CMD="Example Game.exe" -windowed
 
 To install a game, put its installer (`.exe`, `.msi` or `.iso`) in `roms/windows_installers` and run it: it installs into `roms/windows/<installer name>.wine`. Update the game list afterwards. The first launch of the new entry writes its `autorun.cmd`; with several programs found, uncomment the right one.
 
-**Without Vulkan** (no GPU with a Vulkan driver, such as Intel HD 2000/3000) games always run on WineD3D (OpenGL), whatever the *DXVK* option says. It is detected with `vulkaninfo` (`vulkan-tools`); without it the option is followed.
+**DXVK and Vulkan.** Unless *DXVK* is off, a game does not start, with an error saying why, when no GPU has a Vulkan driver or the GPU's Vulkan is older than the DXVK needs (1.3 for DXVK 2). It is checked with `vulkaninfo` (`vulkan-tools`); without it nothing is checked. Installers always run on WineD3D.
+
+For older GPUs, put DXVK builds in `share/dxvk`: see [share/dxvk/README.md](share/dxvk/README.md).
 
 **Proton version** (per system or per game, *PROTON VERSION*): `AUTO` uses the newest GE-Proton installed, else the newest Proton, else downloads GE-Proton. `GE-Proton` and `UMU-Latest` follow the latest release. Every other entry is a build found in `<data folder>/wine-runners`, Steam's `compatibilitytools.d` and `steamapps/common`, umu's or Heroic's folders. umu only runs Proton builds, not plain Wine. Proton upgrades a prefix on its own, but going back to an older version may break it.
 
