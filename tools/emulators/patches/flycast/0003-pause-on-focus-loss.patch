@@ -1,0 +1,111 @@
+diff --git a/core/cfg/option.cpp b/core/cfg/option.cpp
+index 575622c..30e1afc 100644
+--- a/core/cfg/option.cpp
++++ b/core/cfg/option.cpp
+@@ -154,6 +154,7 @@ Option<std::vector<std::string>, false> CheatPath("Dreamcast.CheatPath");
+ Option<bool, false> HideLegacyNaomiRoms("Dreamcast.HideLegacyNaomiRoms", true);
+ Option<bool, false> UploadCrashLogs("UploadCrashLogs", true);
+ Option<bool, false> DiscordPresence("DiscordPresence", true);
++Option<bool, false> PauseOnFocusLoss("PauseOnFocusLoss", false);
+ #if defined(__ANDROID__) && !defined(LIBRETRO)
+ Option<bool, false> UseSafFilePicker("UseSafFilePicker", true);
+ #endif
+diff --git a/core/cfg/option.h b/core/cfg/option.h
+index 05f9489..fe0c4df 100644
+--- a/core/cfg/option.h
++++ b/core/cfg/option.h
+@@ -510,6 +510,7 @@ extern Option<std::vector<std::string>, false> CheatPath;
+ extern Option<bool, false> HideLegacyNaomiRoms;
+ extern Option<bool, false> UploadCrashLogs;
+ extern Option<bool, false> DiscordPresence;
++extern Option<bool, false> PauseOnFocusLoss;	// pause the game while the window is not focused
+ #if defined(__ANDROID__) && !defined(LIBRETRO)
+ extern Option<bool, false> UseSafFilePicker;
+ #endif
+diff --git a/core/sdl/sdl.cpp b/core/sdl/sdl.cpp
+index 04e6a60..b18623b 100644
+--- a/core/sdl/sdl.cpp
++++ b/core/sdl/sdl.cpp
+@@ -463,11 +463,14 @@ void input_sdl_handle()
+ 				{
+ 					if (window_fullscreen && gameRunning)
+ 						SDL_ShowCursor(SDL_DISABLE);
++					gui_resumeAfterFocusLoss();
+ 				}
+ 				else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
+ 				{
+ 					if (window_fullscreen)
+ 						SDL_ShowCursor(SDL_ENABLE);
++					if (config::PauseOnFocusLoss && gameRunning)
++						gui_pauseForFocusLoss();
+ 				}
+ 				break;
+ 			}
+diff --git a/core/ui/gui.cpp b/core/ui/gui.cpp
+index 53c84d8..b17893b 100644
+--- a/core/ui/gui.cpp
++++ b/core/ui/gui.cpp
+@@ -1639,6 +1639,48 @@ void gui_togglePause()
+ 	}
+ }
+ 
++// The game stopped because the window lost the focus (not by the user)
++static bool pausedByFocusLoss;
++
++void gui_pauseForFocusLoss()
++{
++	const LockGuard lock(guiMutex);
++	if (gui_state != GuiState::Closed || !emu.running() || pausedByFocusLoss)
++		return;
++	if (settings.network.online || settings.naomi.multiboard || !achievements::canPause())
++		return;
++
++	try {
++		vgamepad::hide();
++		emu.stop();
++		gui_setState(GuiState::Pause);
++		pausedByFocusLoss = true;
++	} catch (const FlycastException& e) {
++		gui_stop_game(e.what());
++	}
++}
++
++void gui_resumeAfterFocusLoss()
++{
++	const LockGuard lock(guiMutex);
++	if (!pausedByFocusLoss)
++		return;
++	pausedByFocusLoss = false;
++
++	// the user paused or opened the menu in the meantime (a pad can reach the window with no
++	// focus): the game stays as they left it
++	if (gui_state != GuiState::Pause)
++		return;
++
++	try {
++		GamepadDevice::load_system_mappings();
++		gui_setState(GuiState::Closed);
++		emu.start();
++	} catch (const FlycastException& e) {
++		gui_stop_game(e.what());
++	}
++}
++
+ void gui_setState(GuiState newState)
+ {
+ 	gui_state = newState;
+diff --git a/core/ui/gui.h b/core/ui/gui.h
+index e5b897f..f44bbc5 100644
+--- a/core/ui/gui.h
++++ b/core/ui/gui.h
+@@ -52,6 +52,10 @@ void gui_loadState(bool inRam = false);
+ void gui_saveState(bool stopRestart = true, bool inRam = false);
+ void gui_cycleSaveStateSlot(int step);
+ void gui_togglePause();
++// Pause the running game while the window is not focused (config::PauseOnFocusLoss), and resume it
++// when the focus is back, unless the user opened a menu or paused meanwhile
++void gui_pauseForFocusLoss();
++void gui_resumeAfterFocusLoss();
+ std::string gui_getCurGameBoxartUrl();
+ void gui_takeScreenshot();
+ void gui_runOnUiThread(std::function<void()> function);

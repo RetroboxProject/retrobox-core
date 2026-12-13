@@ -2,7 +2,8 @@
 # Flycast (Dreamcast, Naomi, Atomiswave), standalone: the official AppImage
 # (x86_64), or a build from source for any architecture. A source build gets
 # Retrobox's patches (patches/flycast: Vulkan and per-pixel sorting speed-ups
-# for weak GPUs, NVK and the Tegra X1 among them); the AppImage is upstream's.
+# for weak GPUs, NVK and the Tegra X1 among them, and pausing the game while its window is not
+# focused); the AppImage is upstream's, so it keeps running behind the frontend.
 #
 #   FLYCAST_CFLAGS   optimization flags of a source build (default:
 #                    -O3 -march=native -pipe, for the machine it is built on)

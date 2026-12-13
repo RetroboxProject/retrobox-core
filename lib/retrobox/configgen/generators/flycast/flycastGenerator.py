@@ -37,6 +37,10 @@ class FlycastGenerator(Generator):
         the game and Tab again closes it, which is what going Home needs."""
         return {HotkeyAction.PAUSE: keys_of(["Tab"])}
 
+    def pauses_when_unfocused(self, system):
+        """Retrobox's build of Flycast pauses on focus loss (see PauseOnFocusLoss)."""
+        return True
+
     # Main entry of the module
     # Configure fba and return a command
     def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
@@ -92,6 +96,8 @@ class FlycastGenerator(Generator):
             Config.add_section("window")
         # ensure we are always fullscreen
         Config.set("window", "fullscreen", "yes")
+        # Retrobox's build pauses the game while its window is not focused (Home, the overlay)
+        Config.set("config", "PauseOnFocusLoss", "yes")
         # set video resolution
         Config.set("window", "width", str(gameResolution["width"]))
         Config.set("window", "height", str(gameResolution["height"]))
