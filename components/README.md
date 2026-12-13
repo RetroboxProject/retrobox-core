@@ -6,7 +6,7 @@ project of its own that plugs into it and says what it is in a manifest, `compon
 
 | Component | Repository | What it is responsible for |
 |---|---|---|
-| `emulationstation` | retrobox-emulationstation | the frontend: its binary, resources and themes |
+| `emulationstation` | retrostation | the frontend: its binary, resources and themes |
 | `mangohud` | retrobox-mangohud | bezels, HUD and tattoos outside RetroArch |
 | `overlay` | retrobox-overlay | the in-game overlay, the on-screen keyboard, the task screen, and the input daemon (hotkeys, pad-to-keyboard) |
 | `system-settings` | retrobox-system-settings | turning a machine into a console: its sessions (labwc, Openbox), the machine's settings, `retrobox-update` |

@@ -50,14 +50,14 @@ def test_every_section_reports(tmp_path: Path) -> None:
 
 def test_errors_set_the_exit_status(tmp_path: Path) -> None:
     """No EmulationStation in the sandbox: an error, and exit status 1."""
-    # an empty PATH: a retrobox-emulationstation installed on this machine doesn't count
+    # an empty PATH: a retrostation installed on this machine doesn't count
     empty = tmp_path / "empty-path"
     empty.mkdir()
     result = run_retrobox_module(tmp_path, "retrobox.doctor", env={"PATH": str(empty)},
                                  check=False)
     assert result.returncode == 1
     assert "[ERR ] EmulationStation" in result.stdout
-    assert "-> install retrobox-emulationstation" in result.stdout
+    assert "-> install retrostation" in result.stdout
 
 
 def test_missing_roms_folder_is_an_error(tmp_path: Path) -> None:

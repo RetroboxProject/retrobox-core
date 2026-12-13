@@ -17,7 +17,7 @@ from ._components import component_root
 # themes installed by theme packages (retrobox-core ships none). It is the
 # root of the `emulationstation` component when one is installed from its
 # tarball (components/emulationstation), else <install dir>/frontend, where
-# the retrobox-emulationstation package puts it.
+# the retrostation package puts it.
 # FRONTEND_SEED_DIR: retrobox-core's own seed of EmulationStation's home
 # (collections...), copied into FRONTEND_HOME; it is not the frontend's.
 # FRONTEND_HOME: EmulationStation's writable home (settings, generated
@@ -54,8 +54,8 @@ RETROARCH_COMMANDS: Final = RUNTIME_DIR / "retroarch.cmd"
 CONTROL_SOCKET: Final = RUNTIME_DIR / "control.sock"
 # The game being launched, written by EmulationStation (%GAMEINFOXML%).
 ES_GAME_INFO: Final = Path("/tmp/game.xml")
-# The retrobox-emulationstation package installs it in FRONTEND_DIR and links it
-# as `retrobox-emulationstation` in the PATH; the PATH name is the fallback when
+# The retrostation package installs it in FRONTEND_DIR and links it as `retrostation`
+# (and `retrobox-emulationstation`, the old name) in the PATH; the PATH name is the fallback when
 # it lives elsewhere (e.g. a distro package with another prefix).
 ES_EXECUTABLE: Final = (
     FRONTEND_DIR / "emulationstation"

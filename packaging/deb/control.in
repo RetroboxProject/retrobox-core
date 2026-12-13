@@ -10,7 +10,7 @@ Installed-Size: @INSTALLED_SIZE@
 Maintainer: Manu Romero <manu4.2012@gmail.com>
 Homepage: https://github.com/RetroboxProject/retrobox-core
 Depends: @DEPENDS@
-Recommends: retrobox-emulationstation, retrobox-overlay (>= 0.5.5), retrobox-mangohud, @RECOMMENDS@
+Recommends: retrostation, retrobox-overlay (>= 0.5.5), retrobox-mangohud, @RECOMMENDS@
 Suggests: kscreen
 Description: Retrobox core: batocera-style backend for a Linux desktop
  Port of the batocera backend stack (batocera-configgen) to a standard
@@ -23,7 +23,7 @@ Description: Retrobox core: batocera-style backend for a Linux desktop
  (ROMs, saves, BIOS) lives in ~/.local/share/retrobox and user settings in
  ~/.config/retrobox, never in /opt/retrobox.
  .
- The EmulationStation frontend (retrobox-emulationstation), the patched
+ The EmulationStation frontend (retrostation), the patched
  MangoHud build (retrobox-mangohud), the in-game overlay with its input daemon
  and pad-to-keyboard mapper (retrobox-overlay) and the emulators are separate
  packages.

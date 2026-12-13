@@ -16,7 +16,7 @@ Conflicts:      retrobox
 Conflicts:      retrobox-overlay < 0.5.5
 Requires(post): shadow-utils
 @REQUIRES@
-Recommends:     retrobox-emulationstation
+Recommends:     retrostation
 Recommends:     retrobox-overlay >= 0.5.5
 Recommends:     retrobox-mangohud
 @RECOMMENDS@
@@ -25,14 +25,14 @@ Recommends:     retrobox-mangohud
 Port of the batocera backend stack (batocera-configgen) to a standard Linux
 desktop. Writes emulator configuration automatically on game launch and
 handles bezels, shaders and gamepad auto-configuration, to be used with the
-retrobox-emulationstation frontend.
+retrostation frontend.
 
 The project is installed under /opt/retrobox (read-only) with an optional
 system-wide configuration layer in /etc/retrobox. User data (ROMs, saves,
 BIOS) lives in ~/.local/share/retrobox and user settings in
 ~/.config/retrobox, never in /opt/retrobox.
 
-The EmulationStation frontend (retrobox-emulationstation), the patched
+The EmulationStation frontend (retrostation), the patched
 MangoHud build (retrobox-mangohud) and the emulators are separate packages.
 
 %install

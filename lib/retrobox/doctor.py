@@ -132,7 +132,7 @@ def startup_warnings() -> list[str]:
                         "Run 'retrobox --doctor' to see what to install.")
     if not os.access(paths.ES_EXECUTABLE, os.X_OK):
         warnings.append(f"EmulationStation not found at {paths.ES_EXECUTABLE}: "
-                        "install the retrobox-emulationstation package.")
+                        "install the retrostation package.")
     if not components.providers("input-daemon"):
         warnings.append("No component provides an input daemon: no overlay and no gamepad "
                         "hotkeys. Install retrobox-overlay "
@@ -216,7 +216,7 @@ def check_components() -> Iterator[Check]:
         yield Check(section, "EmulationStation", Status.OK, str(executable))
     else:
         yield Check(section, "EmulationStation", Status.ERROR, f"not found at {executable}",
-                    "install retrobox-emulationstation")
+                    "install retrostation")
 
     yield _overlay_check(section)
 
