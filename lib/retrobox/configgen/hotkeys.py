@@ -51,14 +51,17 @@ class HotkeyAction(enum.StrEnum):
     ``OSK`` opens retrobox-overlay's on-screen keyboard; only emulators whose
     feature file lists ``osk`` bind it (see ``osk_enabled``).
 
-    ``HOME`` brings EmulationStation back to the front (``retrobox-home``),
-    for the frontend's Home mode; every emulator gets it.
+    ``HOME`` brings EmulationStation back to the front, on its Home screen
+    (``retrobox-home --section home``), and ``NOW_PLAYING`` on the screen of
+    the game that runs (``--section now-playing``), for the frontend's Home
+    mode; every emulator gets both.
     """
 
     OVERLAY = "overlay"
     OSK = "osk"
     EXIT = "exit"
     HOME = "home"
+    NOW_PLAYING = "now_playing"
     MENU = "menu"
     PAUSE = "pause"
     RESET = "reset"
@@ -167,7 +170,7 @@ def keys_of(names: list[str]) -> Keys:
 
 
 def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Binding | None]:
-    """What every emulator gets: leaving the game, going home and screenshots.
+    """What every emulator gets: leaving the game, going home or to its screen, screenshots.
 
     ``system`` is accepted for the generators' sake; nothing here depends on
     it any more (the overlay is opened by its own daemon, see
@@ -175,7 +178,10 @@ def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Bindin
     """
     bindings: dict[HotkeyAction, Binding | None] = {
         HotkeyAction.EXIT: Exec((str(BIN_DIR / "retrobox-emukill"),)),
-        HotkeyAction.HOME: Exec((str(BIN_DIR / "retrobox-home"),)),
+        HotkeyAction.HOME: Exec((str(BIN_DIR / "retrobox-home"), "--section", "home")),
+        HotkeyAction.NOW_PLAYING: Exec(
+            (str(BIN_DIR / "retrobox-home"), "--section", "now-playing")
+        ),
         HotkeyAction.SCREENSHOT: Exec((str(BIN_DIR / "retrobox-screenshot"),)),
     }
     if system is not None and osk_enabled(system):
@@ -184,7 +190,13 @@ def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Bindin
 
 
 UNIVERSAL_ACTIONS: frozenset[HotkeyAction] = frozenset(
-    {HotkeyAction.EXIT, HotkeyAction.HOME, HotkeyAction.SCREENSHOT, HotkeyAction.OSK}
+    {
+        HotkeyAction.EXIT,
+        HotkeyAction.HOME,
+        HotkeyAction.NOW_PLAYING,
+        HotkeyAction.SCREENSHOT,
+        HotkeyAction.OSK,
+    }
 )
 """The commands that mean the same everywhere: they take their combination from
 a gamepad profile that maps it to something else (an app's Alt+F4, say)."""

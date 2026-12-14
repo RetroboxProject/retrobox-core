@@ -48,11 +48,15 @@ def test_a_line_can_be_kept_to_some_emulators(tmp_path: Path) -> None:
     assert actions(None) == ["exit", "menu", "pause"]
 
 
-def test_hotkey_b_goes_home_and_no_emulator_menu_has_a_combination() -> None:
-    """Hotkey+B brings EmulationStation back for every emulator; the menus of RetroArch
-    and Redream open from the overlay, so the table has no line for them."""
-    home = [entry for entry in load_table() if entry.action is HotkeyAction.HOME]
-    assert [(entry.trigger, entry.emulators) for entry in home] == [(("hotkey", "b"), ())]
+def test_hotkeys_a_and_b_go_to_the_frontend_and_no_emulator_menu_has_a_combination() -> None:
+    """Hotkey+A brings EmulationStation back on its Home screen and Hotkey+B on the game's,
+    for every emulator; the menus of RetroArch and Redream open from the overlay, so the
+    table has no line for them. Hotkey+X is no longer a screenshot."""
+    table = load_table()
+    for action, button in ((HotkeyAction.HOME, "a"), (HotkeyAction.NOW_PLAYING, "b")):
+        found = [entry for entry in table if entry.action is action]
+        assert [(entry.trigger, entry.emulators) for entry in found] == [(("hotkey", button), ())]
+    assert not [entry for entry in table if entry.trigger == ("hotkey", "x")]
     for emulator in ("libretro", "redream", None):
         assert not [entry for entry in load_table(emulator=emulator)
                     if entry.action is HotkeyAction.MENU]
@@ -60,7 +64,9 @@ def test_hotkey_b_goes_home_and_no_emulator_menu_has_a_combination() -> None:
 
 def test_every_emulator_can_go_home() -> None:
     """The binding is common: ``retrobox-home``, and a gamepad profile cannot take it over."""
-    binding = common_bindings()[HotkeyAction.HOME]
-    assert isinstance(binding, Exec)
-    assert binding.argv[0].endswith("retrobox-home")
-    assert HotkeyAction.HOME in UNIVERSAL_ACTIONS
+    for action, section in ((HotkeyAction.HOME, "home"), (HotkeyAction.NOW_PLAYING, "now-playing")):
+        binding = common_bindings()[action]
+        assert isinstance(binding, Exec)
+        assert binding.argv[0].endswith("retrobox-home")
+        assert binding.argv[1:] == ("--section", section)
+        assert action in UNIVERSAL_ACTIONS
