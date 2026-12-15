@@ -23,6 +23,11 @@ _logger = logging.getLogger(__name__)
 
 _ENV_DUMP_FILE = RUNTIME_DIR / "env-launcher.txt"
 
+# EmulationStation names its window through these (see retrobox.startup.run); a game
+# started from it must not inherit them, or its window gets EmulationStation's app_id
+# and "bring EmulationStation to the front" cannot tell the two windows apart
+_FRONTEND_WINDOW_VARS = ("SDL_VIDEO_X11_WMCLASS", "SDL_VIDEO_WAYLAND_WMCLASS")
+
 _KILL_AFTER_SECONDS = 10
 """Seconds the emulator has to quit once the launcher is asked to stop."""
 
@@ -42,12 +47,16 @@ def _build_environment(command: Command) -> dict[str, str | Path]:
 
     A None value in command.env means "unset this variable, even if it's
     currently inherited from the parent environment" -- e.g. to defeat a
-    login-session default such as RETROBOX_MANGOHUD_DISABLE=1. The result is
+    login-session default such as RETROBOX_MANGOHUD_DISABLE=1. The window class
+    EmulationStation gives its own window is never inherited (see
+    ``_FRONTEND_WINDOW_VARS``), unless the command sets it. The result is
     a fresh dict rather than something stored back on `command`, since
     subprocess.Popen (and Command itself) only understand str/Path values,
     never None.
     """
     envvars: dict[str, str | Path] = dict(os.environ)
+    for key in _FRONTEND_WINDOW_VARS:
+        envvars.pop(key, None)
     for key, value in command.env.items():
         if value is None:
             envvars.pop(key, None)
