@@ -178,7 +178,7 @@ def _configure_system_param(settings: CaseSensitiveConfigParser, config: SystemC
 
 
 def _configure_general(settings: CaseSensitiveConfigParser, config: SystemConfig) -> None:
-    """Write [General]: first run, rewind, cheats, save state slot and Discord."""
+    """Write [General]: first run, rewind, cheats, save slot, pause on focus loss, Discord."""
     settings.set("General", "FirstRun", "False")
     settings.set(
         "General",
@@ -187,6 +187,8 @@ def _configure_general(settings: CaseSensitiveConfigParser, config: SystemConfig
     )
     settings.set("General", "EnableCheats", _bool(config, "enable_cheats"))
     settings.set("General", "CheckForNewVersion", "False")
+    # the game waits while the frontend or the overlay has the focus (Home)
+    settings.set("General", "PauseOnLostFocus", "True")
     settings.set("General", "StateSlot", config.get_str("state_slot", "0"))
     settings.set(
         "General",

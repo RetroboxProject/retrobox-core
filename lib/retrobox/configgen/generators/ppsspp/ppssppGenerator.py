@@ -33,6 +33,10 @@ class PPSSPPGenerator(Generator):
     # the method names are fixed by the Generator interface
     # pylint: disable=invalid-name
 
+    def pauses_when_unfocused(self, system) -> bool:
+        """The generator turns on PPSSPP's "pause when not focused" (PauseOnLostFocus)."""
+        return True
+
     def hotkey_bindings(self, system):
         """PPSSPP's own keyboard hotkeys (controls.ini)."""
         return ppssppControllers.hotkey_bindings()
