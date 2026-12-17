@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # retrobox-kodi: start the right Kodi. It only launches it: the controller
-# configuration is written beforehand by retrobox-kodi-launch (the command of
-# EmulationStation's Kodi entry), which also asks this script which Kodi is
+# configuration is written beforehand by the Kodi generator (retrobox-launch runs it for
+# EmulationStation's Kodi app), which also asks this script which Kodi is
 # installed.
 #
 #   retrobox-kodi [kodi args...]   start Kodi (the Flatpak first, then a native one)

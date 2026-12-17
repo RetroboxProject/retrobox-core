@@ -69,7 +69,7 @@ _INSTALLABLE: Final[dict[str, Installable]] = {
     "ryujinx": _RYUJINX,
     "ryujinx-emu": _RYUJINX,
     "keisho": Installable("keisho", "Keisho", "keisho.keisho_paths", "KEISHO"),
-    # EmulationStation's Kodi entry (retrobox-kodi-launch asks for it): the Flatpak
+    # EmulationStation's Kodi app (Kodi.kodi) asks for it: the Flatpak
     # on x86_64, a build elsewhere; its data is in ~/.kodi or the Flatpak's, not app/
     "kodi": Installable("kodi", "Kodi", "kodi.kodi_paths", "KODI", keep=()),
     "supermodel": Installable(
