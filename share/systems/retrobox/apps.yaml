@@ -7,6 +7,8 @@ apps:
   extension:
   - .webapp
   - .steam
+  # Kodi, as one more app: Kodi.kodi, which EmulationStation makes (it cannot be deleted, only hidden)
+  - .kodi
   platform:
   - apps
   theme: apps
@@ -17,13 +19,27 @@ apps:
           default: true
           incompatible_extensions:
           - .steam
+          - .kodi
     firefox:
       cores:
         firefox:
           incompatible_extensions:
           - .steam
+          - .kodi
     steam:
       cores:
         steam:
           incompatible_extensions:
           - .webapp
+          - .kodi
+    kodi:
+      cores:
+        kodi:
+          # only for Kodi.kodi: the other apps are not Kodi's
+          incompatible_extensions:
+          - .webapp
+          - .steam
+          options:
+            # Kodi has menus of its own: no in-game menu or pad hotkeys unless turned on
+            overlay: false
+            hud_support: false

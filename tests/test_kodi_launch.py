@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from retrobox.configgen.exceptions import RetroboxException
-from retrobox.configgen.generators import get_generator
 from retrobox.launcher import kodi_launch, launch_phase
 from retrobox.launcher.cli import build_argument_parser
 
@@ -116,9 +115,3 @@ def test_a_frontend_file_of_another_process_stays(tmp_path: Path) -> None:
     path.write_text('{"version": 1, "pid": 1}', encoding="utf-8")
     launch_phase.end_frontend(path)
     assert path.exists()
-
-
-def test_kodi_is_not_a_game_any_more() -> None:
-    """No generator for Kodi: it is not started by retrobox-launch."""
-    with pytest.raises(RetroboxException):
-        get_generator("kodi", "kodi")
