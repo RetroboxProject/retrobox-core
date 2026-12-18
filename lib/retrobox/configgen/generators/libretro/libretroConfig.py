@@ -215,8 +215,9 @@ _FIXED_RETROARCH_SETTINGS: dict[str, str] = {
     # commands on the standard input (the launcher's pipe): retrobox-overlay
     "stdin_cmd_enable": '"true"',
     "video_fullscreen": '"true"',
-    # plain yellow notifications (no graphics widgets), top left (see libretro_bezel)
-    "menu_enable_widgets": '"false"',
+    # graphics widgets: the notifications (achievements with their badge too) are
+    # drawn by RetroArch itself; video_message_* only count for the plain ones
+    "menu_enable_widgets": '"true"',
     "video_message_color": '"ffff00"',
     "video_font_size": '"16.000000"',
     "video_windowed_fullscreen": '"true"',

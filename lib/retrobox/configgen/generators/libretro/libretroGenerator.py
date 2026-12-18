@@ -14,6 +14,7 @@ from retrobox.configgen.Emulator import generate_bash_wrapper
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators.Generator import Generator
 from retrobox.configgen.generators.libretro import (
+    libretro_achievements,
     libretro_backend,
     libretro_hotkeys,
     libretro_netplay,
@@ -267,6 +268,7 @@ class LibretroGenerator(Generator):
     def _write_retroarch_cfg(launch: libretroConfig.LibretroLaunch) -> None:
         """Write retroarch.cfg: controllers, fixed paths and the game settings."""
         system = launch.system
+        libretro_achievements.forget_stored_login()
         retroconfig = libretroConfig.open_unix_settings(RETROARCH_CFG)
 
         lightgun = True

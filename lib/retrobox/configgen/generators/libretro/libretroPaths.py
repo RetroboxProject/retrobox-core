@@ -20,6 +20,13 @@ RETROARCH_CFG: Final = _RETROARCH_CFGDIR / 'retroarch.cfg'
 RETROARCH_CORE_CUSTOM: Final = _RETROARCH_CFGDIR / 'cores' / 'retroarch-core-options.cfg'
 RETROARCH_OVERLAY_CONFIG: Final = _RETROARCH_CFGDIR / 'overlay.cfg'
 
+# Where recent RetroArch keeps the passwords and tokens it saves (encrypted, and
+# taken out of retroarch.cfg); read back after retroarch.cfg, it wins over it.
+RETROARCH_KEYCHAIN: Final = (
+    _RETROARCH_CFGDIR / 'retroarch-keychain.cfg',
+    _RETROARCH_CFGDIR / 'retroarch-keychain.key',
+)
+
 # "Core" settings forced on EVERY launch through --appendconfig, always last
 # in the list, so they win over whatever RetroArch saved in retroarch.cfg
 # (e.g. through config_save_on_exit) and whatever the user changed from

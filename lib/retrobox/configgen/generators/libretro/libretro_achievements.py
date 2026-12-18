@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Final
 from retrobox.paths import DATA_DIR
 
 from ...utils import achievements
+from .libretroPaths import RETROARCH_KEYCHAIN
 
 if TYPE_CHECKING:
     from ...config import SystemConfig
@@ -110,6 +111,22 @@ def unlock_sound(name: str) -> Path | None:
             return candidate
     _logger.warning("RetroAchievements unlock sound '%s' not found, no sound", name)
     return None
+
+
+def forget_stored_login() -> None:
+    """Delete RetroArch's own copy of the login, so that retroarch.cfg's one is used.
+
+    On exit RetroArch moves the account's password and token into its keychain
+    and out of retroarch.cfg; on the next start the keychain wins over what
+    configgen wrote, so a changed or refreshed login never got there ("Missing
+    RetroAchievements account information"). The account is EmulationStation's
+    (see the table above), so RetroArch's copy is never the one to keep.
+    """
+    for path in RETROARCH_KEYCHAIN:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as error:
+            _logger.warning("Cannot remove RetroArch's keychain %s: %s", path, error)
 
 
 def _credentials(config: SystemConfig) -> dict[str, str] | None:

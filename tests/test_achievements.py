@@ -232,3 +232,18 @@ def test_retroarch_settings() -> None:
     assert settings[libretro_achievements.HARDCORE_SETTING] == "true"
     assert settings["cheevos_leaderboards_enable"] == "true"
     assert libretro_achievements.settings(_config())["cheevos_enable"] == "false"
+
+
+def test_forget_stored_login(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """RetroArch's keychain is removed (it wins over retroarch.cfg), the rest stays."""
+    keychain = (tmp_path / "retroarch-keychain.cfg", tmp_path / "retroarch-keychain.key")
+    other = tmp_path / "retroarch.cfg"
+    for path in (*keychain, other):
+        path.write_text("x", encoding="utf-8")
+    monkeypatch.setattr(libretro_achievements, "RETROARCH_KEYCHAIN", keychain)
+
+    libretro_achievements.forget_stored_login()
+    libretro_achievements.forget_stored_login()  # nothing left: no error
+
+    assert not any(path.exists() for path in keychain)
+    assert other.exists()
