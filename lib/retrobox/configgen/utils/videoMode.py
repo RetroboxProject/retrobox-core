@@ -2,14 +2,11 @@ from __future__ import annotations
 
 import csv
 import logging
-import re
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 from retrobox.paths import ROTATION_FILE, DEFAULTS_DIR, LIBEXEC_DIR
-
-from . import opengl
 
 if TYPE_CHECKING:
     from ..config import SystemConfig
@@ -120,37 +117,6 @@ def getCurrentOutput() -> str:
     (out, _) = proc.communicate()
     return out.decode().strip()
 
-
-def checkModeExists(videomode: str) -> bool:
-    # max resolution given
-    if videomode[0:4] == "max-":
-        matches = re.match(r"^max-[0-9]*x[0-9]*$", videomode)
-        if matches is not None:
-            return True
-
-    # specific resolution given
-    proc = subprocess.Popen([f"{LIBEXEC_DIR}/stubs/batocera-resolution listModes"], stdout=subprocess.PIPE, shell=True)
-    (out, _) = proc.communicate()
-    for valmod in out.decode().splitlines():
-        vals = valmod.split(":")
-        if(videomode == vals[0]):
-            return True
-
-    _logger.error("invalid video mode %s", videomode)
-    return False
-
-
-def getGLVersion() -> float:
-    """Version of the OpenGL core profile (0 when unknown), e.g. 4.6."""
-    info = opengl.probe()
-    if info is None or info.core_version is None:
-        return 0
-    return float(f"{info.core_version[0]}.{info.core_version[1]}")
-
-def getGLVendor() -> str:
-    """Lower-case vendor string of the OpenGL driver, \"unknown\" when it can't be told."""
-    info = opengl.probe()
-    return info.vendor if info else "unknown"
 
 def get_alt_decoration(systemName: str, rom: str | Path, emulator: str) -> str:
     # Returns an ID for games that need rotated bezels/shaders or have special art

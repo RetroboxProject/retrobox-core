@@ -142,18 +142,6 @@ def to_text(root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode", xml_declaration=False)
 
 
-def render_packages(
-    catalog: Mapping[str, Package],
-    installed: Mapping[str, Installed],
-    repository_name: str,
-    repository_url: str,
-) -> str:
-    """The catalog of one repository as ``<packages>`` (see add_packages)."""
-    root = new_listing()
-    add_packages(root, catalog, installed, repository_name, repository_url)
-    return to_text(root)
-
-
 def render_repositories(name: str, url: str) -> str:
     """The repositories as ``<repositories>``."""
     root = ET.Element("repositories")

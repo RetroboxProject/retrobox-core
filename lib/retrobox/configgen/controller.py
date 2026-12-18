@@ -124,7 +124,7 @@ def evdev_to_hidraw():
         hid_dev = os.path.realpath(os.path.join(hid_path, "device"))
 
         events = []
-        for root, dirs, files in os.walk(hid_dev):
+        for root, dirs, _files in os.walk(hid_dev):
             for dir in dirs:
                 if dir.startswith("event"):
                     event_path = os.path.join(root, dir)
@@ -538,6 +538,35 @@ class Controller:
 
 def generate_sdl_game_controller_config(controllers: Controllers, /, ignore_buttons: list[str] | None = None) -> str:
     return "\n".join(controller.generate_sdl_game_db_line(ignore_buttons = ignore_buttons) for controller in controllers)
+
+
+def sdl_controller_env(controllers: Controllers) -> dict[str, str]:
+    """The environment that gives an SDL program the pads' mappings (SDL_GAMECONTROLLERCONFIG)."""
+    return {"SDL_GAMECONTROLLERCONFIG": generate_sdl_game_controller_config(controllers)}
+
+
+# The GUIDs of Sony's pads, by generation: the emulators that have a mode of their own for them.
+SONY_DS3_GUIDS: Final = (
+    "030000004c0500006802000011010000",
+    "030000004c0500006802000011810000",
+    "050000004c0500006802000000800000",
+    "050000004c0500006802000000000000",
+)
+SONY_DS4_GUIDS: Final = (
+    "030000004c050000c405000011810000",
+    "050000004c050000c405000000810000",
+    "030000004c050000cc09000011010000",
+    "050000004c050000cc09000000010000",
+    "030000004c050000cc09000011810000",
+    "050000004c050000cc09000000810000",
+    "030000004c050000a00b000011010000",
+    "030000004c050000a00b000011810000",
+)
+SONY_DS5_GUIDS: Final = (
+    "030000004c050000e60c000011810000",
+    "050000004c050000e60c000000810000",
+)
+SONY_GUIDS: Final = SONY_DS3_GUIDS + SONY_DS4_GUIDS + SONY_DS5_GUIDS
 
 def write_sdl_controller_db(
     controllers: Controllers, outputFile: str | Path = RUNTIME_DIR / "gamecontrollerdb.txt", /,

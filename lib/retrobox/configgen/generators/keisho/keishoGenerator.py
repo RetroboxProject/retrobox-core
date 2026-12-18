@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from retrobox.paths import configure_emulator, mkdir_if_not_exists
 
 from ... import Command
-from ...controller import generate_sdl_game_controller_config
+from ...controller import sdl_controller_env
 from ..Generator import Generator
 from . import keisho_config
 from .keisho_games import game_set
@@ -83,9 +83,7 @@ class KeishoGenerator(Generator):
         return Command.Command(
             array=command,
             env={
-                "SDL_GAMECONTROLLERCONFIG": generate_sdl_game_controller_config(
-                    playersControllers
-                ),
+                **sdl_controller_env(playersControllers),
                 # with HIDAPI off SDL reports the /dev/input/eventN nodes pad1/2_device name
                 "SDL_JOYSTICK_HIDAPI": "0",
             },

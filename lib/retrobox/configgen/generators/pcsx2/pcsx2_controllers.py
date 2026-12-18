@@ -7,31 +7,11 @@ from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
 
 from ...Emulator import Emulator
 from ...typedefs import DeviceInfoMapping
-from ...controller import Controllers
+from ...controller import SONY_GUIDS, Controllers
 from ...gun import Guns
 
 
 _logger = logging.getLogger(__name__)
-
-VALID_SONY_GUIDS = [
-    # ds3
-    "030000004c0500006802000011010000",
-    "030000004c0500006802000011810000",
-    "050000004c0500006802000000800000",
-    "050000004c0500006802000000000000",
-    # ds4
-    "030000004c050000c405000011810000",
-    "050000004c050000c405000000810000",
-    "030000004c050000cc09000011010000",
-    "050000004c050000cc09000000010000",
-    "030000004c050000cc09000011810000",
-    "050000004c050000cc09000000810000",
-    "030000004c050000a00b000011010000",
-    "030000004c050000a00b000011810000",
-    # ds5
-    "030000004c050000e60c000011810000",
-    "050000004c050000e60c000000810000",
-]
 
 wheelTypeMapping = {
     "DrivingForce": "0",
@@ -243,7 +223,7 @@ def _pcsx2_gen_controllers_config(
     if controllers:
         # Now add Controllers
         for nplayer, pad in enumerate(controllers, start=1):
-            ini_config.set("InputSources", "SDLControllerEnhancedMode", "true" if pad.guid in VALID_SONY_GUIDS else "false")
+            ini_config.set("InputSources", "SDLControllerEnhancedMode", "true" if pad.guid in SONY_GUIDS else "false")
 
             # only configure the number of controllers set
             if nplayer > multiTap:

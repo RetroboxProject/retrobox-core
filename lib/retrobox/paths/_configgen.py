@@ -20,8 +20,6 @@ from ._base import (
 )
 from ._components import component_root
 
-EMULATOR_OPTIONS_DIR: Final = SHARE_DIR / "emulator_options"
-SYSTEMS_DIR: Final = SHARE_DIR / "systems"
 
 # Directories for emulator content
 #

@@ -122,29 +122,11 @@ class SystemConfig(Config):
     def emulator(self) -> str:
         return self.data['emulator']
 
-    @property
-    def emulator_forced(self) -> bool:
-        return self.data['emulator-forced']
 
     @property
     def core(self) -> str:
         return self.data['core']
 
-    @property
-    def core_forced(self) -> bool:
-        return self.data['core-forced']
-
-    @property
-    def ui_mode(self) -> Literal['Full', 'Kiosk', 'Kid']:
-        return self.data['uimode']
-
-    @property
-    def show_fps(self) -> bool:
-        return self.get_bool('display_fps')
-
-    @property
-    def video_mode(self) -> str:
-        return self.data.get('videomode', 'default')
 
     @property
     def use_guns(self) -> bool:

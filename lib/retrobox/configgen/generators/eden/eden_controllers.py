@@ -41,24 +41,6 @@ edenAxisMapping = {
         "rstick":    "joystick2"
 }
 
-def hidraw_get_guid(devpath) -> str:
-    try:
-        vid = pid = None
-        p = devpath
-        while p != "/" and p:
-            if os.path.exists(os.path.join(p, "idVendor")):
-                with open(os.path.join(p, "idVendor")) as f:
-                    vid = f.read().strip()
-                with open(os.path.join(p, "idProduct")) as f:
-                    pid = f.read().strip()
-                break
-            p = os.path.dirname(p)
-        if not vid or not pid:
-            return "00000000000000000000000000000000"
-        return f"{vid}{pid}000000000000000000000000"
-    except Exception:
-        return "00000000000000000000000000000000"
-
 
 def apply_rare_dpad_fix(inputs: dict, guid: str) -> None:
     """Some controllers (EDEN_RARE_DPAD_GUIDS) do not expose the D-pad as a
@@ -237,7 +219,7 @@ def _eden_write_controller_config(system, playersControllers: Controllers, emula
             elif pad.device_path in sdl_gamepads:
                 matched = sdl_gamepads[pad.device_path]
             else:
-                for path, gamepad in sdl_gamepads.items():
+                for gamepad in sdl_gamepads.values():
                     if gamepad['guid'] == pad.guid:
                         matched = gamepad
                         break

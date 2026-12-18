@@ -106,7 +106,6 @@ class Native:
     keys: tuple[str, ...] = ()
 
 
-CLOSE_WINDOW = Keys(("KEY_LEFTALT", "KEY_F4"))
 """Alt+F4: emulators that quit cleanly when their window is closed."""
 
 type Binding = Keys | Exec | Native

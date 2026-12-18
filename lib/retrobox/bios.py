@@ -207,16 +207,6 @@ def parse(system: str, content: Mapping[str, Any]) -> list[Requirement]:
     return [_requirement(entry, system) for entry in block]
 
 
-def emulator_refs(content: Mapping[str, Any]) -> list[str]:
-    """Every ``emulator`` and ``emulator/core`` a system's settings offer."""
-    refs = []
-    for emulator, data in (content.get("emulators") or {}).items():
-        refs.append(emulator)
-        cores = data.get("cores") if isinstance(data, dict) else None
-        refs.extend(f"{emulator}/{core}" for core in (cores or {}))
-    return refs
-
-
 def default_emulator(content: Mapping[str, Any]) -> tuple[str, str]:
     """The emulator and core a system runs with, unless the user picks another."""
     first: tuple[str, str] | None = None

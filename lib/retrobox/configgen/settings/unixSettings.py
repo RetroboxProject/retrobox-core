@@ -107,7 +107,7 @@ class UnixSettings:
                 for key, value in self.config.items('DEFAULT'):
                     fp.write(f"{key}{self.separator}={self.separator}{value!s}\n")
             except Exception:
-                _logger.error("Wrong value detected (after % char maybe?), ignoring.")
+                _logger.error("Wrong value detected (after a percent sign maybe?), ignoring.")
 
     def save(self, name: str, value: object) -> None:
         if "password" in name.lower():

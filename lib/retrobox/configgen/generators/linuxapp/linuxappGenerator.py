@@ -9,7 +9,7 @@ import os
 from typing import TYPE_CHECKING
 
 from retrobox.configgen import Command
-from retrobox.configgen.controller import generate_sdl_game_controller_config
+from retrobox.configgen.controller import sdl_controller_env
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators.Generator import Generator
 
@@ -62,11 +62,7 @@ class LinuxappGenerator(Generator):
 
         return Command.Command(
             array=command,
-            env={
-                "SDL_GAMECONTROLLERCONFIG": generate_sdl_game_controller_config(
-                    playersControllers
-                ),
-            },
+            env=sdl_controller_env(playersControllers),
         )
 
     def executionDirectory(self, config: SystemConfig, rom: Path) -> Path | None:

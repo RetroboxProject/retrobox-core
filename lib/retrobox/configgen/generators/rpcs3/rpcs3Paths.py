@@ -10,6 +10,4 @@ _RPCS3_XDG: Final = EMULATORS_CONFIG / 'rpcs3'
 _RPCS3_CFGDIR: Final = _RPCS3_XDG / 'rpcs3'
 RPCS3_CONFIG: Final = _RPCS3_CFGDIR / 'config.yml'
 RPCS3_CURRENT_CONFIG: Final = _RPCS3_CFGDIR / 'GuiConfigs' / 'CurrentSettings.ini'
-RPCS3_CONFIG_INPUT: Final = _RPCS3_CFGDIR / 'config_input.yml'
-RPCS3_CONFIG_EVDEV: Final = _RPCS3_CFGDIR / 'InputConfigs' / 'Evdev' / 'Default Profile.yml'
 RPCS3: Final = EmulatorBinary("rpcs3", ("rpcs3",), installer="rpcs3")

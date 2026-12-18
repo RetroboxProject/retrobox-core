@@ -43,7 +43,6 @@ _logger = logging.getLogger(__name__)
 # values of the Renderer option
 RENDERER_AUTOMATIC = "-1"
 RENDERER_OPENGL = "12"
-RENDERER_SOFTWARE = "13"
 RENDERER_VULKAN = "14"
 _AUTO_VALUES = ("", "auto")
 

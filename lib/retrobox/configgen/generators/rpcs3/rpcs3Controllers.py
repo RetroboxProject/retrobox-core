@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, TypedDict
 
 from retrobox.paths import mkdir_if_not_exists
+
+from ...controller import SONY_DS3_GUIDS, SONY_DS4_GUIDS, SONY_GUIDS
 from .rpcs3Paths import _RPCS3_CFGDIR
 
 if TYPE_CHECKING:
@@ -42,26 +44,6 @@ def _get_kernel_evdev_name(device_path: str) -> str | None:
 def generateControllerConfig(system: Emulator, controllers: Controllers, rom: Path):
 
     mkdir_if_not_exists(_RPCS3_INPUT_DIR)
-
-    valid_sony_guids = [
-        # ds3
-        "030000004c0500006802000011010000",
-        "030000004c0500006802000011810000",
-        "050000004c0500006802000000800000",
-        "050000004c0500006802000000000000",
-        # ds4
-        "030000004c050000c405000011810000",
-        "050000004c050000c405000000810000",
-        "030000004c050000cc09000011010000",
-        "050000004c050000cc09000000010000",
-        "030000004c050000cc09000011810000",
-        "050000004c050000cc09000000810000",
-        "030000004c050000a00b000011010000",
-        "030000004c050000a00b000011810000",
-        # ds5
-        "030000004c050000e60c000011810000",
-        "050000004c050000e60c000000810000"
-    ]
 
     # may need to expand this to support more controllers
     # from evdev_joystick_handler.h
@@ -100,16 +82,16 @@ def generateControllerConfig(system: Emulator, controllers: Controllers, rom: Pa
             # check for DualShock / DualSense
             controller_type = system.config.get(f"rpcs3_controller{nplayer}")
             rumble = system.config.get_bool(f"rpcs3_rumble{nplayer}", True, return_values=("true", "false"))
-            if pad.guid in valid_sony_guids and controller_type == "Sony":
+            if pad.guid in SONY_GUIDS and controller_type == "Sony":
                 _logger.debug("*** Using DualShock / DualSense configuration ***")
                 # dualshock 3
-                if pad.guid in valid_sony_guids[:4]:
+                if pad.guid in SONY_DS3_GUIDS:
                     f.write(f'Player {nplayer} Input:\n')
                     f.write('  Handler: DualShock 3\n')
                     f.write(f'  Device: "DS3 Pad #{ds3player}"\n')
                     ds3player += 1
                 # dualshock 4
-                elif pad.guid in valid_sony_guids[4:12]:
+                elif pad.guid in SONY_DS4_GUIDS:
                     f.write(f'Player {nplayer} Input:\n')
                     f.write('  Handler: DualShock 4\n')
                     f.write(f'  Device: "DS4 Pad #{ds4player}"\n')

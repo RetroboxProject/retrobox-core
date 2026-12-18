@@ -65,55 +65,6 @@ _flycast_input_mappings: Final = {
     },
 }
 
-flycastMapping = { # Directions
-                   # The DPAD can be an axis (for gpio sticks for example) or a hat
-                   # We don't map DPad2
-                   'up' :            {'button': 'btn_dpad1_up', 'hat': 'btn_dpad1_up', 'axis': 'btn_dpad1_up'},
-                   'down' :          {'button': 'btn_dpad1_down', 'hat': 'btn_dpad1_down'},
-                   'left' :          {'button': 'btn_dpad1_left', 'hat': 'btn_dpad1_left', 'axis': 'btn_dpad1_left'},
-                   'right' :         {'button': 'btn_dpad1_right', 'hat': 'btn_dpad1_right'},
-                   'joystick1left' : {'axis': 'btn_analog_left'},
-                   'joystick1up' :   {'axis': 'btn_analog_up'},
-                   'joystick2left' : {'axis': 'axis2_left'},
-                   'joystick2up' :   {'axis': 'axis2_up'},
-                   # Buttons
-                   'b' :             {'button': 'btn_a'},
-                   'a' :             {'button': 'btn_b'},
-                   'y' :             {'button': 'btn_x'},
-                   'x' :             {'button': 'btn_y'},
-                   # Triggers
-                   'l2' :            {'axis': 'axis_trigger_left', 'button': 'btn_trigger_left'},
-                   'r2' :            {'axis': 'axis_trigger_right', 'button': 'btn_trigger_right'},
-                   # System Buttons
-                   'start' :         {'button': 'btn_start'}
-}
-
-flycastArcadeMapping = { # Directions
-                         'up' :            {'button': 'btn_dpad1_up', 'hat': 'btn_dpad1_up', 'axis': 'btn_dpad1_up'},
-                         'down' :          {'button': 'btn_dpad1_down', 'hat': 'btn_dpad1_down'},
-                         'left' :          {'button': 'btn_dpad1_left', 'hat': 'btn_dpad1_left', 'axis': 'btn_dpad1_left'},
-                         'right' :         {'button': 'btn_dpad1_right', 'hat': 'btn_dpad1_right'},
-                         'joystick1left' : {'axis': 'btn_analog_left'},
-                         'joystick1up' :   {'axis': 'btn_analog_up'},
-                         'joystick2left' : {'axis': 'axis2_left'},
-                         'joystick2up' :   {'axis': 'axis2_up'},
-                         # Buttons
-                         'b' :             {'button': 'btn_a'},
-                         'a' :             {'button': 'btn_b'},
-                         'y':              {'button': 'btn_c'},
-                         'x' :             {'button': 'btn_x'},
-                         'pageup' :        {'button': 'btn_y'},
-                         'pagedown':       {'button': 'btn_z'},
-                         'l3':             {'button': 'btn_dpad2_up'},
-                         'r3':             {'button': 'btn_dpad2_down'},
-                         # Triggers
-                         'l2' :            {'axis': 'axis_trigger_left', 'button': 'btn_trigger_left'},
-                         'r2' :            {'axis': 'axis_trigger_right', 'button': 'btn_trigger_right'},
-                         # System Buttons
-                         'start' :         {'button': 'btn_start'},
-                         # coin
-                         'select':         {'button': 'btn_d'}
-}
 
 _sections: Final = ( 'analog', 'digital', 'emulator' )
 

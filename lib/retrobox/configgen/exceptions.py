@@ -27,5 +27,3 @@ class BadCommandLineArguments(BaseRetroboxException):
 class MissingEmulator(BaseRetroboxException):
     EXIT_CODE = 204
 
-class MissingCore(BaseRetroboxException):
-    EXIT_CODE = 205

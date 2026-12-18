@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Final
 from retrobox.configgen.utils.emulator_binary import EmulatorBinary
-from retrobox.paths import BIOS, EMULATORS_CONFIG, SAVES
+from retrobox.paths import EMULATORS_CONFIG, SAVES
 
 _DOLPHIN_XDG:  Final = EMULATORS_CONFIG / 'dolphin-emu'
 _DOLPHIN_CFGDIR:  Final = _DOLPHIN_XDG / 'dolphin-emu'
@@ -12,11 +12,9 @@ DOLPHIN_NOGUI: Final = EmulatorBinary("dolphin-emu", ("dolphin-emu-nogui",),
 
 DOLPHIN_INI:     Final = _DOLPHIN_CFGDIR / 'Dolphin.ini'
 DOLPHIN_GFX_INI: Final = _DOLPHIN_CFGDIR / 'GFX.ini'
-DOLPHIN_QT_INI:  Final = _DOLPHIN_CFGDIR / 'Qt.ini'
 DOLPHIN_ACHIEVEMENTS_INI: Final = _DOLPHIN_CFGDIR / 'RetroAchievements.ini'
 
 DOLPHIN_SAVES:   Final = SAVES / 'dolphin-emu'
-DOLPHIN_BIOS:    Final = BIOS / 'GC'
 
 _DOLPHIN_WII_NAND = SAVES / "wii" / "nand"
 # the Wii settings, in the NAND Dolphin.ini points it at (NANDRootPath)

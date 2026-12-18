@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -17,13 +19,23 @@ def _md5(data: bytes) -> str:
     return hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
+def _emulator_refs(content: Mapping[str, Any]) -> list[str]:
+    """Every ``emulator`` and ``emulator/core`` a system's settings offer."""
+    refs = []
+    for emulator, data in (content.get("emulators") or {}).items():
+        refs.append(emulator)
+        cores = data.get("cores") if isinstance(data, dict) else None
+        refs.extend(f"{emulator}/{core}" for core in (cores or {}))
+    return refs
+
+
 def test_shipped_declarations_are_valid() -> None:
     """Every bios block parses, and its required_for names emulators the system offers."""
     declared = 0
     for name, content in load_systems():
         requirements = bios.parse(name, content)  # raises on a malformed block
         declared += bool(requirements)
-        refs = set(bios.emulator_refs(content))
+        refs = set(_emulator_refs(content))
         for requirement in requirements:
             unknown = set(requirement.required_for or ()) - refs
             assert not unknown, f"{name}: {requirement.name} is required for {unknown}"

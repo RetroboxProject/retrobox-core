@@ -84,7 +84,7 @@ def _sdl_mapping_to_input_lookup(mapping_str: str) -> dict[tuple[str, str], str]
 
 
 
-def list_sdl_gamepads(sdlversion):
+def list_sdl_gamepads():
 
     # the same devices and GUIDs the emulator sees: the button numbers of es_input.cfg are evdev's (see startup/run.py)
     os.environ["SDL_JOYSTICK_HIDAPI"] = "0"
@@ -165,7 +165,7 @@ def _ryujinx_gen_gamepad_config(system: Emulator, playersControllers):
     # get the evdev->hidraw mapping
     evdev_hidraw = evdev_to_hidraw()
     # get sdllib hidapi/hidraw + evdev guid
-    sdl_gamepads = list_sdl_gamepads(2)
+    sdl_gamepads = list_sdl_gamepads()
 
     input_config = []
 
@@ -211,7 +211,7 @@ def _ryujinx_gen_gamepad_config(system: Emulator, playersControllers):
         guid_groups[pad_pure_guid[id(controller)]].append(controller)
 
     controller_idx_map = {}
-    for guid, group in guid_groups.items():
+    for group in guid_groups.values():
         for idx, controller in enumerate(group):
             controller_idx_map[id(controller)] = idx
 

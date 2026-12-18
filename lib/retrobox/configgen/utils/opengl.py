@@ -38,7 +38,6 @@ class GLInfo:
     vendor: str
     renderer: str
     core_version: tuple[int, int] | None  # None: the driver offers no core profile
-    compat_version: tuple[int, int] | None
 
 
 def parse(output: str) -> GLInfo | None:
@@ -57,7 +56,6 @@ def parse(output: str) -> GLInfo | None:
         vendor=vendor.group(1).casefold() if vendor else "unknown",
         renderer=renderer.group(1) if renderer else "unknown",
         core_version=(int(core.group(1)), int(core.group(2))) if core else None,
-        compat_version=(int(compat.group(1)), int(compat.group(2))) if compat else None,
     )
 
 

@@ -117,14 +117,6 @@ def _content_dir(key: str) -> Setting:
     return Setting("paths", key, Kind.DIRECTORY, missing=Missing.AUTOCORRECT)
 
 
-def _integer(section: str, key: str, default: str, limits: Limits) -> Setting:
-    return Setting(section, key, Kind.INTEGER, default=default, limits=limits)
-
-
-def _decimal(section: str, key: str, default: str, limits: Limits) -> Setting:
-    return Setting(section, key, Kind.DECIMAL, default=default, limits=limits)
-
-
 def _environ_dir(key: str) -> Setting:
     """A folder moved through an [environ] variable."""
     return Setting("environ", key, Kind.DIRECTORY, missing=Missing.DEFAULT)
@@ -215,11 +207,6 @@ def known_environ() -> frozenset[str]:
         for setting in group.settings
         if setting.section == "environ"
     )
-
-
-def ini_files() -> tuple[str, ...]:
-    """The files the pages edit, retrobox.ini first."""
-    return tuple(dict.fromkeys(page.ini for page in PAGES))
 
 
 def setting_by_id(setting_id: str) -> Setting:

@@ -27,11 +27,6 @@ RETROARCH_KEYCHAIN: Final = (
     _RETROARCH_CFGDIR / 'retroarch-keychain.key',
 )
 
-# "Core" settings forced on EVERY launch through --appendconfig, always last
-# in the list, so they win over whatever RetroArch saved in retroarch.cfg
-# (e.g. through config_save_on_exit) and whatever the user changed from
-# RetroArch's own menu.
-RETROARCH_FORCED_CFG: Final = _RETROARCH_CFGDIR / 'retroarch-forced.cfg'
 
 # the cores and their .info files: next to app/, not in it, so that installing
 # RetroArch again keeps the cores downloaded one by one (retrobox.cores)
@@ -42,7 +37,6 @@ RETROARCH_LEGACY_CORES: Final = _RETROARCH_SHARE / 'cores'
 
 # assets de retroarch
 RETROARCH_ASSETS:    Final = _RETROARCH_SHARE / 'assets'
-RETROARCH_AUTOCONFIG: Final = _RETROARCH_SHARE / 'autoconfig'
 RETROARCH_SHADERS: Final = _RETROARCH_SHARE / 'shaders'
 
 _RETROARCH_VIDEO_FILTERS: Final = _RETROARCH_SHARE / 'filters' / 'video'

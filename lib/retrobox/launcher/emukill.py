@@ -111,11 +111,6 @@ def ask_windows_to_close(state: GameState) -> int:
     return asked
 
 
-def _game_gone(state: GameState) -> bool:
-    """Whether no process of the game is left."""
-    return not find_env_processes(state.exit_env) and not group_exists(state.pgid)
-
-
 def _wait(gone: Callable[[], bool], deadline: float) -> bool:
     """Poll until ``gone()`` is true or the deadline passes; return ``gone()``."""
     while not gone():

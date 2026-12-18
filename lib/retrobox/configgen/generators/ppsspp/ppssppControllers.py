@@ -16,10 +16,6 @@ _logger = logging.getLogger(__name__)
 ppssppControlsIni: Final  = _PPSSPP_SYSDIR / 'controls.ini'
 ppssppControlsInit: Final = PPSSPP_CONFIG_INIT / 'controls.ini'
 
-PPSSPP_NINTENDO_CONTROLLERS = {
-    "030000007e0500000920000000006803",  # Switch Pro Controller
-    "0500d71f7e0500000920000001800000"
-}
 
 # This configgen is based on PPSSPP 1.5.4.
 # Therefore, all code/github references are valid at this version, and may not be valid with later updates
@@ -74,21 +70,10 @@ NKCODE_BUTTON_3 = 190
 NKCODE_BUTTON_4 = 191
 NKCODE_BUTTON_5 = 192
 NKCODE_BUTTON_6 = 193
-NKCODE_BUTTON_7 = 194
-NKCODE_BUTTON_8 = 195
 NKCODE_BUTTON_9 = 196
 NKCODE_BUTTON_10 = 197
-NKCODE_BUTTON_11 = 198
-NKCODE_BUTTON_12 = 199
-NKCODE_BUTTON_13 = 200
-NKCODE_BUTTON_14 = 201
-NKCODE_BUTTON_15 = 202
-NKCODE_BUTTON_16 = 203
-NKCODE_BACK = 4
 JOYSTICK_AXIS_X = 0
 JOYSTICK_AXIS_Y = 1
-JOYSTICK_AXIS_HAT_X = 15
-JOYSTICK_AXIS_HAT_Y = 16
 JOYSTICK_AXIS_Z = 11
 JOYSTICK_AXIS_RZ = 14
 JOYSTICK_AXIS_LTRIGGER = 17
@@ -119,20 +104,6 @@ sdlNameToNKCode = {
     "right" : NKCODE_DPAD_RIGHT
 }
 
-nintendo_sdl_name_to_nk_code = {
-    "a" : NKCODE_BUTTON_2, # A
-    "b" : NKCODE_BUTTON_3, # B
-    "x" : NKCODE_BUTTON_4, # X
-    "y" : NKCODE_BUTTON_1, # Y
-    "select" : NKCODE_BUTTON_9, # SELECT/BACK
-    "start" : NKCODE_BUTTON_10, # START
-    "pageup" : NKCODE_BUTTON_6, # L
-    "pagedown" : NKCODE_BUTTON_5, # R
-    "up" : NKCODE_DPAD_UP,
-    "down" : NKCODE_DPAD_DOWN,
-    "left" : NKCODE_DPAD_LEFT,
-    "right" : NKCODE_DPAD_RIGHT
-}
 
 SDLHatMap = {
     "up" : NKCODE_DPAD_UP,

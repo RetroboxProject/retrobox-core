@@ -607,9 +607,9 @@ def generateControllerConfig_wheel(f: codecs.StreamReaderWriter, pad: Controller
     for x in pad.inputs:
         input = pad.inputs[x]
         if input.name in wheelMapping:
-            write_key(f, wheelMapping[input.name], input.type, input.id, input.value, pad.axis_count, False, None)
+            write_key(f, wheelMapping[input.name], input.type, input.id, input.value, False, None)
             if input.name == "joystick1left" and "joystick1right" in wheelMapping:
-                write_key(f, wheelMapping["joystick1right"], input.type, input.id, input.value, pad.axis_count, True, None)
+                write_key(f, wheelMapping["joystick1right"], input.type, input.id, input.value, True, None)
 
 def generateControllerConfig_nintendo_pro(
     f: codecs.StreamReaderWriter,
@@ -701,12 +701,12 @@ def generateControllerConfig_any_auto(f: codecs.StreamReaderWriter, pad: Control
 
         # Write the configuration for this key
         if keyname is not None:
-            write_key(f, keyname, input.type, input.id, input.value, pad.axis_count, False, None)
+            write_key(f, keyname, input.type, input.id, input.value, False, None)
             if 'Triggers' in keyname and input.type == 'axis':
-                write_key(f, f'{keyname}-Analog', input.type, input.id, input.value, pad.axis_count, False, None)
+                write_key(f, f'{keyname}-Analog', input.type, input.id, input.value, False, None)
         # Write the 2nd part
         if input.name in { "joystick1up", "joystick1left", "joystick2up", "joystick2left"} and keyname is not None:
-            write_key(f, anyReverseAxes[keyname], input.type, input.id, input.value, pad.axis_count, True, None)
+            write_key(f, anyReverseAxes[keyname], input.type, input.id, input.value, True, None)
         
         # DualShock / Nintendo Pro Controller Motion control
         if system.config.get_bool("dsmotion"):
@@ -791,7 +791,7 @@ def generateControllerConfig_any_from_profiles(f: codecs.StreamReaderWriter, pad
 
     return False
 
-def write_key(f: codecs.StreamReaderWriter, keyname: str, input_type: str, input_id: str, input_value: str, input_global_id: int, reverse: bool, hotkey_id: str | None) -> None:
+def write_key(f: codecs.StreamReaderWriter, keyname: str, input_type: str, input_id: str, input_value: str, reverse: bool, hotkey_id: str | None) -> None:
     f.write(f"{keyname} = ")
     if hotkey_id is not None:
         f.write(f"`Button {hotkey_id}` & ")
