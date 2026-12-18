@@ -7,7 +7,7 @@ apps:
   extension:
   - .webapp
   - .steam
-  # Kodi, as one more app: Kodi.kodi, which EmulationStation makes (it cannot be deleted, only hidden)
+  # Kodi, as one more app: Kodi.kodi, which EmulationStation makes while its Kodi integration is on
   - .kodi
   platform:
   - apps
