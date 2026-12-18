@@ -13,8 +13,8 @@ from retrobox.configgen.generators.Generator import Generator
 
 
 def _generate(rom: Path) -> list[str]:
-    generator = get_generator("linuxapp", "linuxapp")
-    command = generator.generate(None, rom, {}, {}, None, {}, None)  # type: ignore[arg-type]
+    generator = get_generator("linuxapp")
+    command = generator.generate(None, rom, {}, {}, {}, None)  # type: ignore[arg-type]
     return [str(part) for part in command.array]
 
 
@@ -27,7 +27,7 @@ def _script(folder: Path, name: str, text: str, mode: int) -> Path:
 
 def test_the_generator_is_found() -> None:
     """The emulator name resolves to the generator."""
-    assert isinstance(get_generator("linuxapp", "linuxapp"), LinuxappGenerator)
+    assert isinstance(get_generator("linuxapp"), LinuxappGenerator)
 
 
 def test_an_executable_script_runs_as_it_is(tmp_path: Path) -> None:
@@ -64,5 +64,5 @@ def test_it_runs_from_its_own_folder(tmp_path: Path) -> None:
 def test_hotkeys_are_opt_in_only_for_linux_apps() -> None:
     """Every other generator keeps its hotkeys."""
     assert LinuxappGenerator().hotkeys_opt_in()
-    assert not get_generator("sh", "sh").hotkeys_opt_in()
-    assert not Generator.hotkeys_opt_in(get_generator("chrome", "chrome"))
+    assert not get_generator("sh").hotkeys_opt_in()
+    assert not Generator.hotkeys_opt_in(get_generator("chrome"))

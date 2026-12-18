@@ -114,7 +114,6 @@ class MameGenerator(Generator):
         rom,
         playersControllers,  # name fixed by the Generator interface
         metadata,
-        guns,
         wheels,
         gameResolution,  # name fixed by the Generator interface
     ):
@@ -134,8 +133,6 @@ class MameGenerator(Generator):
             system.config.get_bool("customcfg"),
             game.special_controller,
             _decorations_option(system.config),
-            system.config.use_guns,
-            guns,
             system.config.use_wheels,
             wheels,
             input_options.use_mouse,

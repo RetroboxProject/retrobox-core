@@ -35,7 +35,6 @@ if TYPE_CHECKING:
     from ...config import SystemConfig
     from ...controller import Controllers
     from ...Emulator import Emulator
-    from ...gun import Guns
     from ...hotkeys import Keys
 
 _logger = logging.getLogger(__name__)
@@ -334,7 +333,6 @@ def configure_ini(
     system: Emulator,
     controllers: Controllers,
     metadata: Mapping[str, str],
-    guns: Guns,
     wheels: DeviceInfoMapping,
     playing_with_wheel: bool,
 ) -> None:
@@ -370,7 +368,7 @@ def configure_ini(
     _clear_usb_wheels(settings)
 
     settings = _pcsx2_gen_controllers_config(
-        settings, system, controllers, metadata, guns, wheels, playing_with_wheel
+        settings, system, controllers, metadata, wheels, playing_with_wheel
     )
 
     _ensure_sections(settings, "GameList")

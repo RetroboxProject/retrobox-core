@@ -15,14 +15,13 @@ if TYPE_CHECKING:
 
     from ...controller import Controller, Controllers
     from ...Emulator import Emulator
-    from ...gun import Guns
     from ...input import Input
     from ...typedefs import DeviceInfoMapping
     from .mameTypes import MameControlScheme
 
 _logger = logging.getLogger(__name__)
 
-def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: str, altButtons: MameControlScheme, customCfg: bool, specialController: str, decorations: str | None, useGuns: bool, guns: Guns, useWheels: bool, wheels: DeviceInfoMapping, useMouse: bool, multiMouse: bool, system: Emulator) -> None:
+def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: str, altButtons: MameControlScheme, customCfg: bool, specialController: str, decorations: str | None, useWheels: bool, wheels: DeviceInfoMapping, useMouse: bool, multiMouse: bool, system: Emulator) -> None:
     # config file
     config = minidom.Document()
     configFile = cfgPath / "default.cfg"
@@ -52,12 +51,6 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
     for controlDef in controlDict['default']:
         mappings[controlDef] = controlDict['default'][controlDef]
 
-    # Only use gun buttons if lightguns are enabled to prevent conflicts with mouse
-    gunmappings: dict[str, str] = {}
-    if useGuns:
-        for controlDef in controlDict['gunbuttons']:
-            gunmappings[controlDef] = controlDict['gunbuttons'][controlDef]
-
     # Only define mouse buttons if mouse is enabled, to prevent unwanted inputs
     # For a standard mouse, left, right, scroll wheel should be mapped to action buttons, and if side buttons are available, they will be coin & start
     mousemappings: dict[str, str] = {}
@@ -76,7 +69,7 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
     xml_system.setAttribute("name", "default")
 
     # crosshairs
-    removeSection(config, xml_system, "crosshairs")
+    removeSection(xml_system, "crosshairs")
     xml_crosshairs = config.createElement("crosshairs")
     for p in range(4):
         xml_crosshair = config.createElement("crosshair")
@@ -91,7 +84,7 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
         xml_crosshairs.appendChild(xml_crosshair)
     xml_system.appendChild(xml_crosshairs)
 
-    removeSection(config, xml_system, "input")
+    removeSection(xml_system, "input")
     xml_input = config.createElement("input")
     xml_system.appendChild(xml_input)
 
@@ -137,7 +130,6 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
                 if currentEntry['type'] in [ 'special', 'main' ]:
                     currentEntry['mapping'] = row[6]
                     currentEntry['useMapping'] = row[7]
-                    currentEntry['reversed'] = row[8]
                     currentEntry['mask'] = row[9]
                     currentEntry['default'] = row[10]
                 elif currentEntry['type'] == 'analog':
@@ -145,7 +137,6 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
                     currentEntry['decMapping'] = row[7]
                     currentEntry['useMapping1'] = row[8]
                     currentEntry['useMapping2'] = row[9]
-                    currentEntry['reversed'] = row[10]
                     currentEntry['mask'] = row[11]
                     currentEntry['default'] = row[12]
                     currentEntry['delta'] = row[13]
@@ -154,13 +145,8 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
                     currentEntry['kbMapping'] = row[6]
                     currentEntry['mapping'] = row[7]
                     currentEntry['useMapping'] = row[8]
-                    currentEntry['reversed'] = row[9]
                     currentEntry['mask'] = row[10]
                     currentEntry['default'] = row[11]
-                if currentEntry['reversed'] == 'False':
-                    currentEntry['reversed'] = False
-                else:
-                    currentEntry['reversed'] = True
 
         config_alt = minidom.Document()
         configFile_alt = cfgPath / f"{sysName}.cfg"
@@ -182,13 +168,13 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
         xml_system_alt = getSection(config_alt, xml_mameconfig_alt, "system")
         xml_system_alt.setAttribute("name", sysName)
 
-        removeSection(config_alt, xml_system_alt, "input")
+        removeSection(xml_system_alt, "input")
         xml_input_alt = config_alt.createElement("input")
         xml_system_alt.appendChild(xml_input_alt)
 
         # Hide the LCD display on CD-i
         if useControls == "cdimono1":
-            removeSection(config_alt, xml_system_alt, "video")
+            removeSection(xml_system_alt, "video")
             xml_video_alt = config_alt.createElement("video")
             xml_system_alt.appendChild(xml_video_alt)
 
@@ -233,79 +219,48 @@ def generatePadsConfig(cfgPath: Path, playersControllers: Controllers, sysName: 
 
         addCommonPlayerPorts(config, xml_input, nplayer)
 
-        ### find a keyboard key to simulate the action of the player (always like button 2) ; search in batocera.conf, else default config
-        pedalsKeys = {1: "c", 2: "v", 3: "b", 4: "n"}
-        pedalkey: str | None = None
-        pedalcname = f"controllers.pedals{nplayer}"
-        if pedalcname in system.config:
-            pedalkey = system.config[pedalcname]
-        else:
-            if nplayer in pedalsKeys:
-                pedalkey = pedalsKeys[nplayer]
-        ###
-
         for mapping in mappings_use:
             if mappings_use[mapping] in pad.inputs:
                 if mapping in [ 'START', 'COIN' ]:
-                    xml_input.appendChild(generateSpecialPortElementPlayer(pad, config, 'standard', nplayer, pad.index, mapping, mappings_use[mapping], pad.inputs[mappings_use[mapping]], False, "", "", gunmappings, mousemappings, multiMouse, pedalkey))
+                    xml_input.appendChild(generateSpecialPortElementPlayer(pad, config, 'standard', nplayer, pad.index, mapping, mappings_use[mapping], pad.inputs[mappings_use[mapping]], "", "", mousemappings, multiMouse))
                 else:
-                    xml_input.appendChild(generatePortElement(pad, config, nplayer, pad.index, mapping, mappings_use[mapping], pad.inputs[mappings_use[mapping]], False, altButtons, gunmappings, isWheel, mousemappings, multiMouse, pedalkey))
+                    xml_input.appendChild(generatePortElement(pad, config, nplayer, pad.index, mapping, mappings_use[mapping], pad.inputs[mappings_use[mapping]], altButtons, isWheel, mousemappings, multiMouse))
             else:
                 rmapping = reverseMapping(mappings_use[mapping])
                 if rmapping in pad.inputs:
-                        xml_input.appendChild(generatePortElement(pad, config, nplayer, pad.index, mapping, mappings_use[mapping], pad.inputs[rmapping], True, altButtons, gunmappings, isWheel, mousemappings, multiMouse, pedalkey))
+                        xml_input.appendChild(generatePortElement(pad, config, nplayer, pad.index, mapping, mappings_use[mapping], pad.inputs[rmapping], altButtons, isWheel, mousemappings, multiMouse))
 
         #UI Mappings
         if nplayer == 1:
             if hasStick(pad):
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_DOWN", "DOWN", mappings_use["JOYSTICK_DOWN"], pad.inputs[mappings_use["JOYSTICK_UP"]], False, "", ""))      # Down
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_LEFT", "LEFT", mappings_use["JOYSTICK_LEFT"], pad.inputs[mappings_use["JOYSTICK_LEFT"]], False, "", ""))    # Left
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_UP", "UP", mappings_use["JOYSTICK_UP"], pad.inputs[mappings_use["JOYSTICK_UP"]], False, "", ""))            # Up
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_RIGHT", "RIGHT", mappings_use["JOYSTICK_RIGHT"], pad.inputs[mappings_use["JOYSTICK_LEFT"]], False, "", "")) # Right
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_SELECT", "ENTER", 'b', pad.inputs['b'], False, "", ""))                                                     # Select
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_DOWN", "DOWN", mappings_use["JOYSTICK_DOWN"], pad.inputs[mappings_use["JOYSTICK_UP"]], "", ""))      # Down
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_LEFT", "LEFT", mappings_use["JOYSTICK_LEFT"], pad.inputs[mappings_use["JOYSTICK_LEFT"]], "", ""))    # Left
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_UP", "UP", mappings_use["JOYSTICK_UP"], pad.inputs[mappings_use["JOYSTICK_UP"]], "", ""))            # Up
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_RIGHT", "RIGHT", mappings_use["JOYSTICK_RIGHT"], pad.inputs[mappings_use["JOYSTICK_LEFT"]], "", "")) # Right
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_SELECT", "ENTER", 'b', pad.inputs['b'], "", ""))                                                     # Select
             else:
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_DOWN", "DOWN", mappings_use["JOYSTICK_DOWN"], pad.inputs[mappings_use["JOYSTICK_DOWN"]], False, "", ""))      # Down
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_LEFT", "LEFT", mappings_use["JOYSTICK_LEFT"], pad.inputs[mappings_use["JOYSTICK_LEFT"]], False, "", ""))    # Left
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_UP", "UP", mappings_use["JOYSTICK_UP"], pad.inputs[mappings_use["JOYSTICK_UP"]], False, "", ""))            # Up
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_RIGHT", "RIGHT", mappings_use["JOYSTICK_RIGHT"], pad.inputs[mappings_use["JOYSTICK_RIGHT"]], False, "", "")) # Right
-                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_SELECT", "ENTER", 'b', pad.inputs['b'], False, "", ""))                                                     # Select
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_DOWN", "DOWN", mappings_use["JOYSTICK_DOWN"], pad.inputs[mappings_use["JOYSTICK_DOWN"]], "", ""))      # Down
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_LEFT", "LEFT", mappings_use["JOYSTICK_LEFT"], pad.inputs[mappings_use["JOYSTICK_LEFT"]], "", ""))    # Left
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_UP", "UP", mappings_use["JOYSTICK_UP"], pad.inputs[mappings_use["JOYSTICK_UP"]], "", ""))            # Up
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_RIGHT", "RIGHT", mappings_use["JOYSTICK_RIGHT"], pad.inputs[mappings_use["JOYSTICK_RIGHT"]], "", "")) # Right
+                xml_input.appendChild(generateComboPortElement(pad, config, 'standard', pad.index, "UI_SELECT", "ENTER", 'b', pad.inputs['b'], "", ""))                                                     # Select
 
         if useControls in messControlDict:
             for controlDef in messControlDict[useControls]:
                 thisControl = messControlDict[useControls][controlDef]
                 if nplayer == thisControl['player'] and xml_input_alt is not None and config_alt is not None:
                     if thisControl['type'] == 'special':
-                        xml_input_alt.appendChild(generateSpecialPortElement(pad, config_alt, thisControl['tag'], nplayer, pad.index, thisControl['key'], thisControl['mapping'], \
-                            pad.inputs[mappings_use[thisControl['useMapping']]], thisControl['reversed'], thisControl['mask'], thisControl['default'], pedalkey))
+                        xml_input_alt.appendChild(generateSpecialPortElement(pad, config_alt, thisControl['tag'], pad.index, thisControl['key'], thisControl['mapping'], \
+                            pad.inputs[mappings_use[thisControl['useMapping']]], thisControl['mask'], thisControl['default']))
                     elif thisControl['type'] == 'main':
-                        xml_input.appendChild(generateSpecialPortElement(pad, config_alt, thisControl['tag'], nplayer, pad.index, thisControl['key'], thisControl['mapping'], \
-                            pad.inputs[mappings_use[thisControl['useMapping']]], thisControl['reversed'], thisControl['mask'], thisControl['default'], pedalkey))
+                        xml_input.appendChild(generateSpecialPortElement(pad, config_alt, thisControl['tag'], pad.index, thisControl['key'], thisControl['mapping'], \
+                            pad.inputs[mappings_use[thisControl['useMapping']]], thisControl['mask'], thisControl['default']))
                     elif thisControl['type'] == 'analog':
-                        xml_input_alt.appendChild(generateAnalogPortElement(pad, config_alt, thisControl['tag'], nplayer, pad.index, thisControl['key'], mappings_use[thisControl['incMapping']], \
-                            mappings_use[thisControl['decMapping']], pad.inputs[mappings_use[thisControl['useMapping1']]], pad.inputs[mappings_use[thisControl['useMapping2']]], thisControl['reversed'], \
-                            thisControl['mask'], thisControl['default'], thisControl['delta'], thisControl['axis']))
+                        xml_input_alt.appendChild(generateAnalogPortElement(pad, config_alt, thisControl['tag'], pad.index, thisControl['key'], mappings_use[thisControl['incMapping']], \
+                            mappings_use[thisControl['decMapping']], pad.inputs[mappings_use[thisControl['useMapping1']]], pad.inputs[mappings_use[thisControl['useMapping2']]], thisControl['mask'], thisControl['default'], thisControl['delta'], thisControl['axis']))
                     elif thisControl['type'] == 'combo':
                         xml_input_alt.appendChild(generateComboPortElement(pad, config_alt, thisControl['tag'], pad.index, thisControl['key'], thisControl['kbMapping'], thisControl['mapping'], \
-                            pad.inputs[mappings_use[thisControl['useMapping']]], thisControl['reversed'], thisControl['mask'], thisControl['default']))
-
-    # in case there are more guns than pads, configure them
-    if useGuns and len(guns) > len(playersControllers):
-        for gunnum in range(len(playersControllers)+1, len(guns)+1):
-            ### find a keyboard key to simulate the action of the player (always like button 2) ; search in batocera.conf, else default config
-            pedalsKeys = {1: "c", 2: "v", 3: "b", 4: "n"}
-            pedalkey = None
-            pedalcname = f"controllers.pedals{gunnum}"
-            if pedalcname in system.config:
-                pedalkey = system.config[pedalcname]
-            else:
-                if gunnum in pedalsKeys:
-                    pedalkey = pedalsKeys[gunnum]
-            ###
-            addCommonPlayerPorts(config, xml_input, gunnum)
-            for mapping in gunmappings:
-                gun_port_element = generateGunPortElement(config, gunnum, mapping, gunmappings, pedalkey)
-                if gun_port_element is not None:
-                    xml_input.appendChild(gun_port_element)
+                            pad.inputs[mappings_use[thisControl['useMapping']]], thisControl['mask'], thisControl['default']))
 
     # save the config file
     #mameXml = open(configFile, "w")
@@ -334,18 +289,14 @@ def reverseMapping(key: str) -> str | None:
         return "joystick2left"
     return None
 
-def generatePortElement(pad: Controller, config: minidom.Document, nplayer: int, padindex: int, mapping: str, key: str, input: Input, reversed: bool, altButtons: MameControlScheme, gunmappings: Mapping[str, str], isWheel: bool, mousemappings: Mapping[str, str], multiMouse: bool, pedalkey: str | None):
+def generatePortElement(pad: Controller, config: minidom.Document, nplayer: int, padindex: int, mapping: str, key: str, input: Input, altButtons: MameControlScheme, isWheel: bool, mousemappings: Mapping[str, str], multiMouse: bool):
     # Generic input
     xml_port = config.createElement("port")
     xml_port.setAttribute("type", f"P{nplayer}_{mapping}")
     xml_newseq = config.createElement("newseq")
     xml_newseq.setAttribute("type", "standard")
     xml_port.appendChild(xml_newseq)
-    keyval = input2definition(pad, key, input, padindex + 1, reversed, altButtons, False, isWheel)
-    if mapping in gunmappings:
-        keyval = keyval + f" OR GUNCODE_{nplayer}_{gunmappings[mapping]}"
-        if gunmappings[mapping] == "BUTTON2" and pedalkey is not None:
-            keyval += f" OR KEYCODE_{pedalkey.upper()}"
+    keyval = input2definition(pad, key, input, padindex + 1, altButtons, False, isWheel)
     if mapping in mousemappings:
         if multiMouse:
             keyval = keyval + f" OR MOUSECODE_{nplayer}_{mousemappings[mapping]}"
@@ -355,28 +306,8 @@ def generatePortElement(pad: Controller, config: minidom.Document, nplayer: int,
     xml_newseq.appendChild(value)
     return xml_port
 
-def generateGunPortElement(config: minidom.Document, nplayer: int, mapping: str, gunmappings: Mapping[str, str], pedalkey: str | None):
-    # Generic input
-    xml_port = config.createElement("port")
-    if mapping in ["START", "COIN"]:
-        xml_port.setAttribute("type", mapping+str(nplayer))
-    else:
-        xml_port.setAttribute("type", f"P{nplayer}_{mapping}")
-    xml_newseq = config.createElement("newseq")
-    xml_newseq.setAttribute("type", "standard")
-    xml_port.appendChild(xml_newseq)
-    keyval = None
-    if mapping in gunmappings:
-        keyval = f"GUNCODE_{nplayer}_{gunmappings[mapping]}"
-        if gunmappings[mapping] == "BUTTON2" and pedalkey is not None:
-            keyval += f" OR KEYCODE_{pedalkey.upper()}"
-    if keyval is None:
-        return None
-    value = config.createTextNode(keyval)
-    xml_newseq.appendChild(value)
-    return xml_port
 
-def generateSpecialPortElementPlayer(pad: Controller, config: minidom.Document, tag: str, nplayer: int, padindex: int, mapping: str, key: str, input: Input, reversed: bool, mask: str, default: str, gunmappings: Mapping[str, str], mousemappings: Mapping[str, str], multiMouse: bool, pedalkey: str | None):
+def generateSpecialPortElementPlayer(pad: Controller, config: minidom.Document, tag: str, nplayer: int, padindex: int, mapping: str, key: str, input: Input, mask: str, default: str, mousemappings: Mapping[str, str], multiMouse: bool):
     # Special button input (ie mouse button to gamepad)
     xml_port = config.createElement("port")
     xml_port.setAttribute("tag", tag)
@@ -386,13 +317,9 @@ def generateSpecialPortElementPlayer(pad: Controller, config: minidom.Document, 
     xml_newseq = config.createElement("newseq")
     xml_newseq.setAttribute("type", "standard")
     xml_port.appendChild(xml_newseq)
-    keyval = input2definition(pad, key, input, padindex + 1, reversed, None)
+    keyval = input2definition(pad, key, input, padindex + 1, None)
     if mapping == "COIN" and nplayer <= 4:
         keyval = keyval + f" OR KEYCODE_{nplayer}_{nplayer + 4}" # 5 for player 1, 6 for player 2, 7 for player 3 and 8 for player 4
-    if mapping in gunmappings:
-        keyval = keyval + f" OR GUNCODE_{nplayer}_{gunmappings[mapping]}"
-        if gunmappings[mapping] == "BUTTON2" and pedalkey is not None:
-            keyval += f" OR KEYCODE_{pedalkey.upper()}"
     if mapping in mousemappings:
         if multiMouse:
             keyval = keyval + f" OR MOUSECODE_{nplayer}_{mousemappings[mapping]}"
@@ -402,7 +329,7 @@ def generateSpecialPortElementPlayer(pad: Controller, config: minidom.Document, 
     xml_newseq.appendChild(value)
     return xml_port
 
-def generateSpecialPortElement(pad: Controller, config: minidom.Document, tag: str, nplayer: int, padindex: int, mapping: str, key: str, input: Input, reversed: bool, mask: str, default: str, pedalkey: str | None):
+def generateSpecialPortElement(pad: Controller, config: minidom.Document, tag: str, padindex: int, mapping: str, key: str, input: Input, mask: str, default: str):
     # Special button input (ie mouse button to gamepad)
     xml_port = config.createElement("port")
     xml_port.setAttribute("tag", tag)
@@ -412,11 +339,11 @@ def generateSpecialPortElement(pad: Controller, config: minidom.Document, tag: s
     xml_newseq = config.createElement("newseq")
     xml_newseq.setAttribute("type", "standard")
     xml_port.appendChild(xml_newseq)
-    value = config.createTextNode(input2definition(pad, key, input, padindex + 1, reversed, None))
+    value = config.createTextNode(input2definition(pad, key, input, padindex + 1, None))
     xml_newseq.appendChild(value)
     return xml_port
 
-def generateComboPortElement(pad: Controller, config: minidom.Document, tag: str, padindex: int, mapping: str, kbkey: str, key: str, input: Input, reversed: bool, mask: str, default: str):
+def generateComboPortElement(pad: Controller, config: minidom.Document, tag: str, padindex: int, mapping: str, kbkey: str, key: str, input: Input, mask: str, default: str):
     # Maps a keycode + button - for important keyboard keys when available
     xml_port = config.createElement("port")
     xml_port.setAttribute("tag", tag)
@@ -426,11 +353,11 @@ def generateComboPortElement(pad: Controller, config: minidom.Document, tag: str
     xml_newseq = config.createElement("newseq")
     xml_newseq.setAttribute("type", "standard")
     xml_port.appendChild(xml_newseq)
-    value = config.createTextNode(f"KEYCODE_{kbkey} OR {input2definition(pad, key, input, padindex + 1, reversed, None)}")
+    value = config.createTextNode(f"KEYCODE_{kbkey} OR {input2definition(pad, key, input, padindex + 1, None)}")
     xml_newseq.appendChild(value)
     return xml_port
 
-def generateAnalogPortElement(pad: Controller, config: minidom.Document, tag: str, nplayer: int, padindex: int, mapping: str, inckey: str, deckey: str, mappedinput: Input, mappedinput2: Input, reversed: bool, mask: str, default: str, delta: str, axis: str = ''):
+def generateAnalogPortElement(pad: Controller, config: minidom.Document, tag: str, padindex: int, mapping: str, inckey: str, deckey: str, mappedinput: Input, mappedinput2: Input, mask: str, default: str, delta: str, axis: str = ''):
     # Mapping analog to digital (mouse, etc)
     xml_port = config.createElement("port")
     xml_port.setAttribute("tag", tag)
@@ -441,12 +368,12 @@ def generateAnalogPortElement(pad: Controller, config: minidom.Document, tag: st
     xml_newseq_inc = config.createElement("newseq")
     xml_newseq_inc.setAttribute("type", "increment")
     xml_port.appendChild(xml_newseq_inc)
-    incvalue = config.createTextNode(input2definition(pad, inckey, mappedinput, padindex + 1, reversed, None, True))
+    incvalue = config.createTextNode(input2definition(pad, inckey, mappedinput, padindex + 1, None, True))
     xml_newseq_inc.appendChild(incvalue)
     xml_newseq_dec = config.createElement("newseq")
     xml_port.appendChild(xml_newseq_dec)
     xml_newseq_dec.setAttribute("type", "decrement")
-    decvalue = config.createTextNode(input2definition(pad, deckey, mappedinput2, padindex + 1, reversed, None, True))
+    decvalue = config.createTextNode(input2definition(pad, deckey, mappedinput2, padindex + 1, None, True))
     xml_newseq_dec.appendChild(decvalue)
     xml_newseq_std = config.createElement("newseq")
     xml_port.appendChild(xml_newseq_std)
@@ -458,7 +385,7 @@ def generateAnalogPortElement(pad: Controller, config: minidom.Document, tag: st
     xml_newseq_std.appendChild(stdvalue)
     return xml_port
 
-def input2definition(pad: Controller, key: str, input: Input, joycode: int, reversed: bool, altButtons: MameControlScheme | None, ignoreAxis: bool = False, isWheel: bool = False):
+def input2definition(pad: Controller, key: str, input: Input, joycode: int, altButtons: MameControlScheme | None, ignoreAxis: bool = False, isWheel: bool = False):
 
     mameAxisMappingNames = {0: "XAXIS", 1: "YAXIS", 2: "ZAXIS", 3: "RXAXIS", 4: "RYAXIS", 5: "RZAXIS"}
 
@@ -579,7 +506,7 @@ def getSection(config: minidom.Document, xml_root: minidom.Element, name: str):
 
     return xml_section
 
-def removeSection(config: minidom.Document, xml_root: minidom.Element, name: str):
+def removeSection(xml_root: minidom.Element, name: str):
     xml_section = xml_root.getElementsByTagName(name)
 
     for i in range(len(xml_section)):

@@ -103,7 +103,7 @@ class UmuGenerator(Generator):
 
     # the signature is fixed by the Generator interface
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         """Return the ``umu-run`` command of the game."""
         umu = str(umu_paths.UMU.require())
         installing = system.name == INSTALLERS_SYSTEM

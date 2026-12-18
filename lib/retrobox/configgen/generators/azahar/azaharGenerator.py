@@ -40,7 +40,7 @@ class AzaharGenerator(Generator):
         }
 
     # Main entry of the module
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         AzaharGenerator.writeAZAHARConfig(AZAHAR_INI, system, playersControllers)
 
         commandArray = [AZAHAR.require(), rom]

@@ -13,7 +13,6 @@ from retrobox.configgen import profiler
 from retrobox.configgen.controller import Controller
 from retrobox.configgen.Emulator import Emulator
 from retrobox.configgen.generators import get_generator
-from retrobox.configgen.gun import Guns
 from retrobox.configgen.hotkeys import osk_enabled, overlay_enabled
 from retrobox.configgen.utils import achievements, metadata, videoMode, wheelsUtils
 from retrobox.configgen.utils.overlayfs import mount_overlayfs
@@ -127,7 +126,7 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     _log_system_settings(system)
 
     # find the generator
-    generator = get_generator(system.config.emulator, system.config.core)
+    generator = get_generator(system.config.emulator)
 
     # a BIOS the emulator can't run without: stop here and say which one
     if not configure_emulator(original_rom):
@@ -137,7 +136,6 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     previous_power_profile = apply_power_profile(system.config.get("power_profile", "balanced"))
 
     game_metadata = metadata.get_games_meta_data(ES_GAMES_METADATA, args.system, rom)
-    guns: Guns = []  # light guns are unsupported
 
     exit_code = 0
     with wheelsUtils.configure_wheels(
@@ -154,7 +152,7 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
                     resolution=videoMode.getCurrentResolution(),
                     metadata=game_metadata,
                     inputs=GameInputs(
-                        controllers=controllers, guns=guns, wheels=wheels, monitor=monitor
+                        controllers=controllers, wheels=wheels, monitor=monitor
                     ),
                 ),
                 previous_power_profile,
@@ -293,7 +291,7 @@ def _control(session: GameSession, cmd: Command) -> control_channel.Control:
 
 
 def _run_emulator(session: GameSession) -> int:
-    """Generate the emulator command, set up HUD and gun helpers, and run it."""
+    """Generate the emulator command, set up the HUD, and run it."""
     system = session.system
 
     pad_profile = _session_pad_profile(session)
@@ -308,7 +306,6 @@ def _run_emulator(session: GameSession) -> int:
         session.rom,
         session.inputs.controllers,
         session.metadata,
-        session.inputs.guns,
         session.inputs.wheels,
         session.resolution,
     )

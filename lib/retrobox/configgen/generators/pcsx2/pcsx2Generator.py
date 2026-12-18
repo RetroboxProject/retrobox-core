@@ -85,7 +85,6 @@ class Pcsx2Generator(Generator):
         rom,
         playersControllers,  # name fixed by the Generator interface
         metadata,
-        guns,
         wheels,
         gameResolution,  # name fixed by the Generator interface
     ):
@@ -94,7 +93,7 @@ class Pcsx2Generator(Generator):
 
         playing_with_wheel = is_playing_with_wheel(system, wheels)
         pcsx2_config.configure_ini(
-            system, playersControllers, metadata, guns, wheels, playing_with_wheel
+            system, playersControllers, metadata, wheels, playing_with_wheel
         )
 
         # write our own game_controller_db.txt file before launching the game

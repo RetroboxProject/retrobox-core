@@ -52,7 +52,7 @@ class HeroicGenerator(Generator):
 
     # the signature is fixed by the Generator interface
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         """Run ``heroic --no-gui <link>``."""
         command = ["heroic", "--no-gui", _read_link(rom)]
         return Command.Command(

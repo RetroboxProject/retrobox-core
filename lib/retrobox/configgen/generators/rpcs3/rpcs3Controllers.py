@@ -41,7 +41,7 @@ def _get_kernel_evdev_name(device_path: str) -> str | None:
         _logger.warning("Could not read evdev device name from sysfs for %s", device_path)
         return None
 
-def generateControllerConfig(system: Emulator, controllers: Controllers, rom: Path):
+def generateControllerConfig(system: Emulator, controllers: Controllers):
 
     mkdir_if_not_exists(_RPCS3_INPUT_DIR)
 

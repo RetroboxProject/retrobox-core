@@ -122,7 +122,7 @@ class RedreamGenerator(Generator):
         return dcx.first_disc(rom) if dcx.is_dcx(rom) else rom
 
     def generate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        self, system, rom, playersControllers, metadata, guns, wheels, gameResolution
+        self, system, rom, playersControllers, metadata, wheels, gameResolution
     ):
         mkdir_if_not_exists(REDREAM_DIR)
         config = system.config

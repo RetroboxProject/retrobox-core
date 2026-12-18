@@ -129,10 +129,5 @@ class SystemConfig(Config):
 
 
     @property
-    def use_guns(self) -> bool:
-        """Light guns are unsupported: always False."""
-        return False
-
-    @property
     def use_wheels(self) -> bool:
         return self.get_bool('use_wheels')

@@ -30,7 +30,7 @@ _GENERATOR_MAP: Final[dict[str, tuple[str, str]]] = {
     'firefox': ('firefox.firefoxGenerator', 'FirefoxGenerator'),
 }
 
-def get_generator(emulator: str, core: str) -> Generator:
+def get_generator(emulator: str) -> Generator:
     if emulator in _GENERATOR_MAP:
         module_path, cls_name = _GENERATOR_MAP[emulator]
     else:

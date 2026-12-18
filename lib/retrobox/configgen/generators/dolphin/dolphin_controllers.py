@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
     from ...controller import Controller, Controllers
     from ...Emulator import Emulator
-    from ...gun import Guns
     from ...typedefs import DeviceInfoMapping
 
 _logger = logging.getLogger(__name__)
@@ -41,13 +40,10 @@ _DOLPHIN_SYMBOLIC_TARGETS: Final[dict[str, str]] = {
 }
 
 # Create the controller configuration file
-def generateControllerConfig(system: Emulator, playersControllers: Controllers, metadata: Mapping[str, str], wheels: DeviceInfoMapping, rom: Path, guns: Guns) -> None:
+def generateControllerConfig(system: Emulator, playersControllers: Controllers, metadata: Mapping[str, str], wheels: DeviceInfoMapping, rom: Path) -> None:
 
     if system.name == "wii":
-        if system.config.use_guns and guns:
-            generateControllerConfig_guns("WiimoteNew.ini", "Wiimote", metadata, guns)
-            generateControllerConfig_gamecube(system, playersControllers, {}, rom)           # You can use the gamecube pads on the wii together with wiimotes
-        elif not system.config.get_bool('emulatedwiimotes', True):
+        if not system.config.get_bool('emulatedwiimotes', True):
             # Generate if hardcoded
             generateControllerConfig_realwiimotes("WiimoteNew.ini", "Wiimote")
             generateControllerConfig_gamecube(system, playersControllers, {}, rom)           # You can use the gamecube pads on the wii together with wiimotes
@@ -366,149 +362,6 @@ def generateControllerConfig_realwiimotes(filename: str, anyDefKey: str) -> None
             nplayer += 1
         f.write("[BalanceBoard]\nSource = 2\n")
 
-def generateControllerConfig_guns(filename: str, anyDefKey: str, metadata: Mapping[str, str], guns: Guns) -> None:
-    configFileName = _DOLPHIN_CFGDIR / filename
-
-    with codecs.open(str(configFileName), "w", encoding="utf_8_sig") as f:
-        # In case of two pads having the same name, dolphin wants a number to handle this
-        double_pads: dict[str, int] = {}
-
-        nplayer = 1
-        while nplayer <= 4:
-            if len(guns) >= nplayer:
-                f.write(f"[{anyDefKey}{nplayer}]\n")
-                f.write("Source = 1\n")
-                f.write("Extension = Nunchuk\n")
-
-                dolphinMappingNames = {
-                    "a":             "Buttons/A",
-                    "b":             "Buttons/B",
-                    "home":          "Buttons/Home",
-                    "-":             "Buttons/-",
-                    "1":             "Buttons/1",
-                    "2":             "Buttons/2",
-                    "+":             "Buttons/+",
-                    "up":            "D-Pad/Up",
-                    "down":          "D-Pad/Down",
-                    "left":          "D-Pad/Left",
-                    "right":         "D-Pad/Right",
-                    "tiltforward":   "Tilt/Forward",
-                    "tiltbackward":  "Tilt/Backward",
-                    "tiltleft":      "Tilt/Left",
-                    "tiltright":     "Tilt/Right",
-                    "shake":         "Shake/Z",
-                    "c":             "Nunchuk/Buttons/C",
-                    "z":             "Nunchuk/Buttons/Z"
-                }
-
-                gunMapping = {
-                    "a":            "action",
-                    "b":            "trigger",
-                    "home":         "sub3",
-                    "-":            "select",
-                    "1":            "sub1",
-                    "2":            "sub2",
-                    "+":            "start",
-                    "up":           "up",
-                    "down":         "down",
-                    "left":         "left",
-                    "right":        "right",
-                    "tiltforward":  "",
-                    "tiltbackward": "",
-                    "tiltleft":     "",
-                    "tiltright":    "",
-                    "shake":        "",
-                    "c":            "",
-                    "z":            ""
-                }
-
-                gunButtons = {
-                    "trigger": { "code": "BTN_LEFT",   "button": "left"   },
-                    "action":  { "code": "BTN_RIGHT",  "button": "right"  },
-                    "start":   { "code": "BTN_MIDDLE", "button": "middle" },
-                    "select":  { "code": "BTN_1",      "button": "1"      },
-                    "sub1":    { "code": "BTN_2",      "button": "2"      },
-                    "sub2":    { "code": "BTN_3",      "button": "3"      },
-                    "sub3":    { "code": "BTN_4",      "button": "4"      },
-                    "up":      { "code": "BTN_5",      "button": "5"      },
-                    "down":    { "code": "BTN_6",      "button": "6"      },
-                    "left":    { "code": "BTN_7",      "button": "7"      },
-                    "right":   { "code": "BTN_8",      "button": "8"      }
-                }
-
-                gundevname = guns[nplayer-1].name
-
-                # Handle x pads having the same name
-                nsamepad = 0
-                if gundevname.strip() in double_pads:
-                    nsamepad = double_pads[gundevname.strip()]
-                else:
-                    nsamepad = 0
-                    double_pads[gundevname.strip()] = nsamepad+1
-
-                f.write(f"[{anyDefKey}{nplayer}]\n")
-                f.write(f"Device = SDL/{str(nsamepad).strip()}/{gundevname.strip()}\n")
-
-                buttons = guns[nplayer-1].buttons
-                _logger.debug("Gun : %s", buttons)
-
-                # custom remapping
-                # erase values
-                for btn in gunButtons:
-                    if f"gun_{btn}" in metadata:
-                        for mval in metadata[f"gun_{btn}"].split(","):
-                            if mval in gunMapping:
-                                for x in gunMapping:
-                                    if gunMapping[x] == btn:
-                                        _logger.info("erasing %s", x)
-                                        gunMapping[x] = ""
-                            else:
-                                _logger.info("custom gun mapping ignored for %s => %s (invalid value)", btn, mval)
-                # setting values
-                for btn in gunButtons:
-                    if f"gun_{btn}" in metadata:
-                        for mval in metadata[f"gun_{btn}"].split(","):
-                            if mval in gunMapping:
-                                gunMapping[mval] = btn
-                                _logger.info("setting %s to %s", mval, btn)
-
-                # write buttons
-                for btn in dolphinMappingNames:
-                    val = ""
-                    if btn in gunMapping and gunMapping[btn] != "":
-                        if gunMapping[btn] in gunButtons:
-                            if gunButtons[gunMapping[btn]]["button"] in buttons:
-                                val = gunButtons[gunMapping[btn]]["code"]
-                            else:
-                                _logger.debug("gun has not the button %s", gunButtons[gunMapping[btn]]["button"])
-                        else:
-                            _logger.debug("cannot map the button %s", gunMapping[btn])
-                    f.write(f"{dolphinMappingNames[btn]} = `{val}`\n")
-
-                # map ir
-                if "gun_ir_up" not in metadata:
-                    f.write("IR/Up = `Axis 1-`\n")
-                if "gun_ir_down" not in metadata:
-                    f.write("IR/Down = `Axis 1+`\n")
-                if "gun_ir_left" not in metadata:
-                    f.write("IR/Left = `Axis 0-`\n")
-                if "gun_ir_right" not in metadata:
-                    f.write("IR/Right = `Axis 0+`\n")
-
-                # specific games configurations
-                specifics = {
-                    "vertical_offset": "IR/Vertical Offset",
-                    "yaw":             "IR/Total Yaw",
-                    "pitch":           "IR/Total Pitch",
-                    "ir_up":           "IR/Up",
-                    "ir_down":         "IR/Down",
-                    "ir_left":         "IR/Left",
-                    "ir_right":        "IR/Right",
-                }
-                for spe in specifics:
-                    if f"gun_{spe}" in metadata:
-                        f.write(f"{specifics[spe]} = {metadata[f'gun_{spe}']}\n")
-            nplayer += 1
 
 def get_AltMapping(system: Emulator, nplayer: int, anyMapping: Mapping[str, str | None]) -> dict[str, str | None]:
     mapping = dict(anyMapping)
@@ -572,13 +425,13 @@ def generateControllerConfig_any(system: Emulator, playersControllers: Controlle
                 if pad.device_path in wheels and wheelMapping is not None:
                     generateControllerConfig_any_auto(f, pad, wheelMapping, wheelReverseAxes or {}, None, wheelExtraOptions, system, nplayer, nsamepad)
                 elif pad.device_path in wheels:
-                    generateControllerConfig_wheel(f, pad, nplayer)
+                    generateControllerConfig_wheel(f, pad)
                 elif pad.real_name.strip() in NINTENDO_PRO_NAMES:   # ← nuevo
-                    generateControllerConfig_nintendo_pro(f, system, nplayer, nsamepad)
+                    generateControllerConfig_nintendo_pro(f, system, nplayer)
                 else:
                     generateControllerConfig_any_auto(f, pad, anyMapping, anyReverseAxes, anyReplacements, extraOptions, system, nplayer, nsamepad)
 
-def generateControllerConfig_wheel(f: codecs.StreamReaderWriter, pad: Controller, nplayer: int) -> None:
+def generateControllerConfig_wheel(f: codecs.StreamReaderWriter, pad: Controller) -> None:
     wheelMapping = {
         "select":         "Buttons/Z",
         "start":          "Buttons/Start",
@@ -615,7 +468,6 @@ def generateControllerConfig_nintendo_pro(
     f: codecs.StreamReaderWriter,
     system: Emulator,
     nplayer: int,
-    nsamepad: int
 ) -> None:
     deadzone = system.config.get(f"deadzone_{nplayer}", "16.0")
 

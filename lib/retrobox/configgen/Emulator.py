@@ -22,7 +22,6 @@ from .utils import shadersets
 if TYPE_CHECKING:
     from argparse import Namespace
     from pathlib import Path
-    from typing_extensions import deprecated
 
 
 _logger = logging.getLogger(__name__)
@@ -371,24 +370,3 @@ class Emulator:
             pass
 
         self.renderconfig = Config(render_data or {})
-
-    if TYPE_CHECKING:
-        @deprecated('Use "key" in config')
-        def isOptSet(self, key: str) -> bool: ...
-
-        @deprecated('Use config.get_bool()')
-        def getOptBoolean(self, key: str) -> bool: ...
-
-
-    else:
-        def isOptSet(self, key: str) -> bool:
-            return key in self.config
-
-        def getOptBoolean(self, key: str) -> bool:
-            true_values = {'1', 'true', 'on', 'enabled', True}
-            value = self.config.get(key)
-
-            if isinstance(value, str):
-                value = value.lower()
-
-            return value in true_values

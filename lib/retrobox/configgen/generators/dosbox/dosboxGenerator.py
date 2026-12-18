@@ -16,7 +16,7 @@ class DosBoxGenerator(Generator):
 
     # Main entry of the module
     # Return command
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         
         # Find rom path
         game_bat_file = rom / "dosbox.bat"

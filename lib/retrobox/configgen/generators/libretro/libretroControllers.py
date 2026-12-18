@@ -87,7 +87,7 @@ def writeControllersConfig(
     lightgun: bool,
     /,
 ) -> None:
-    cleanControllerConfig(retroconfig, controllers)
+    cleanControllerConfig(retroconfig)
 
     # hotkeys, forced to match with the hotkeys system
     retroconfig.save('input_enable_hotkey',       '"shift"')
@@ -156,7 +156,7 @@ def _hotkey_block_delay(controllers: Controllers, /) -> str:
 
 
 # Remove all controller configurations
-def cleanControllerConfig(retroconfig: UnixSettings, controllers: Controllers, /) -> None:
+def cleanControllerConfig(retroconfig: UnixSettings) -> None:
     retroconfig.disable_all('input_player')
     retroconfig.disable_all('input_hotkey')
     retroconfig.disable_all('input_enable_hotkey_btn')

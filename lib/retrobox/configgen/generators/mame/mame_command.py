@@ -39,7 +39,7 @@ _POINTER_OPTIONS = (
 
 @dataclass(frozen=True)
 class InputOptions:
-    """The mouse and gun options, and what mameControllers needs to know about them."""
+    """The mouse and pointer options, and what mameControllers needs to know about them."""
 
     arguments: CommandLine
     use_mouse: bool
@@ -215,7 +215,6 @@ def plugin_options(system: Emulator) -> CommandLine:
 def input_options(game: MameGame) -> InputOptions:
     """Mouse, joystick and lightgun device options."""
     system = game.system
-    use_guns = system.config.use_guns
     use_mouse = system.config.get_bool("use_mouse") or game.has_machine
     device = "mouse" if use_mouse else "joystick"
 
@@ -224,18 +223,13 @@ def input_options(game: MameGame) -> InputOptions:
         cmd += [option, device]
     if use_mouse:
         cmd.append("-ui_mouse")
-    if not use_guns:
-        cmd += ["-lightgun_device", device, "-adstick_device", device]
+    cmd += ["-lightgun_device", device, "-adstick_device", device]
 
     # Multimouse option currently hidden in ES, SDL only detects one mouse.
     # Leaving code intact for testing & possible ManyMouse integration
     multi_mouse = system.config.get_bool("multimouse")
     if multi_mouse:
         cmd.append("-multimouse")
-
-    if use_guns:
-        cmd += ["-lightgunprovider", "udev", "-lightgun_device", "lightgun"]
-        cmd += ["-adstick_device", "lightgun"]
 
     return InputOptions(cmd, use_mouse, multi_mouse)
 

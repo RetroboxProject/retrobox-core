@@ -21,7 +21,6 @@ if TYPE_CHECKING:
     from ..config import SystemConfig
     from ..controller import Controllers
     from ..Emulator import Emulator
-    from ..gun import Guns
     from ..hotkeys import Bindings
 
 # pylint: disable=unused-argument  # the defaults ignore what the overrides use
@@ -37,7 +36,6 @@ class Generator(metaclass=ABCMeta):
         rom: Path,
         playersControllers: Controllers,
         metadata: Mapping[str, str],
-        guns: Guns,
         wheels: DeviceInfoMapping,
         gameResolution: Resolution,
     ) -> Command:

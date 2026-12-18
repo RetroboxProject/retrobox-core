@@ -13,7 +13,7 @@ from retrobox.paths import BIOS, mkdir_if_not_exists
 
 class MelonDSGenerator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         # Verify paths
         mkdir_if_not_exists(_MELONDS_SAVES)
         mkdir_if_not_exists(_MELONDS_CHEATS)

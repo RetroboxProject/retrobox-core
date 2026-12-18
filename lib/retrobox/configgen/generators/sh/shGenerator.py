@@ -8,7 +8,7 @@ from retrobox.configgen.generators.Generator import Generator
 
 class ShGenerator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         # in case of squashfs, the root directory is passed
         runsh = rom / "run.sh"
         shrom = runsh if runsh.exists() else rom

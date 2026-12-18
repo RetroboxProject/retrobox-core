@@ -34,7 +34,7 @@ _logger = logging.getLogger(__name__)
 
 class shadPS4Generator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         mkdir_if_not_exists(_SHADPS4_USER_CFGDIR)
         mkdir_if_not_exists(SHADPS4_SAVES)
         mkdir_if_not_exists(SHADPS4_ROMS)

@@ -93,7 +93,7 @@ def sync_firmware(src: Path, registered: Path, checksum_file: Path):
 
 class RyujinxGenerator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         _logger.warning("DEBUG: generate() llamado, emulator=%s", system.config['emulator'])
         script = DEFAULTS_DIR / "data/switch/detectvideo.sh"
         st = script.stat()

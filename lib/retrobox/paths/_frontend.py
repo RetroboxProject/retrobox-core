@@ -1,7 +1,7 @@
 """retrobox.paths constants for the frontend (EmulationStation).
 
 Covers the binary's location, generated configuration files, and
-resource metadata (guns/wheels/gamesdb).
+resource metadata (wheels/gamesdb).
 """
 
 from __future__ import annotations

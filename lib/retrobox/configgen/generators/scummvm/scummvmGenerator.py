@@ -13,7 +13,7 @@ from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
 
 class ScummVMGenerator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         # create <bios dir>/scummvm/extra folder if it doesn't exist
         mkdir_if_not_exists(_SCUMMVM_EXTRA)
 

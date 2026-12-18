@@ -65,7 +65,6 @@ class AresGenerator(Generator):
         rom,
         playersControllers,  # name fixed by the Generator interface
         metadata,
-        guns,
         wheels,
         gameResolution,  # name fixed by the Generator interface
     ):

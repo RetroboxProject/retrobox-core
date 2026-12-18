@@ -176,7 +176,7 @@ exit 0
     return path
 
 class ChromeGenerator(Generator):
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         for old in glob.glob(str(RUNTIME_DIR / "chrome_wrapper_*.sh")):
             try:
                 os.remove(old)

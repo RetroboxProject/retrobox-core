@@ -52,7 +52,6 @@ if TYPE_CHECKING:
     from ...config import SystemConfig
     from ...controller import Controller, Controllers
     from ...Emulator import Emulator
-    from ...gun import Guns
     from ..Generator import Generator
 
 _logger = logging.getLogger(__name__)
@@ -66,7 +65,6 @@ class LibretroInputs:
     """The input devices of a game."""
 
     controllers: Controllers
-    guns: Guns
     wheels: DeviceInfoMapping
 
 

@@ -308,7 +308,7 @@ class LutrisGenerator(Generator):
 
     # the signature is fixed by the Generator interface
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         """Return ``lutris <link>``, or the wrapper for third-party launchers."""
         _remove_old_wrappers()
         lutris_link = _read_link(rom)

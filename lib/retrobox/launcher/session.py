@@ -13,7 +13,6 @@ if TYPE_CHECKING:
     from retrobox.configgen.controller import Controller
     from retrobox.configgen.Emulator import Emulator
     from retrobox.configgen.generators.Generator import Generator
-    from retrobox.configgen.gun import Guns
 
     from .controller_monitor import ControllerMonitor
 
@@ -23,7 +22,6 @@ class GameInputs:
     """The input devices of a game, and the watcher that follows them."""
 
     controllers: list[Controller]
-    guns: Guns
     wheels: Any
     monitor: ControllerMonitor
 

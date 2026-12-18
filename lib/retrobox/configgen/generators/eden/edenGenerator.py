@@ -12,9 +12,8 @@ _logger = logging.getLogger(__name__)
 
 
 class EdenGenerator(Generator):
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         _logger.warning("DEBUG: generate() llamado, emulator=%s", system.config['emulator'])
-        emulator = system.config['emulator']
 
         # Create the folders and symlinks Eden needs
         setup_eden_environments()
@@ -23,7 +22,7 @@ class EdenGenerator(Generator):
         
         # The template still comes from the shipped data folder
         edenConfigTemplate = f'{DEFAULTS_DIR}/data/switch/qt-config.ini.template'
-        _eden_write_config(edenConfig, edenConfigTemplate, system, playersControllers, emulator)
+        _eden_write_config(edenConfig, edenConfigTemplate, system, playersControllers)
 
         commandArray = [str(EDEN.require())]
 

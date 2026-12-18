@@ -23,7 +23,7 @@ def is_steamdeck():
         return True
     return False
 
-def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersControllers, emulator):
+def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersControllers):
     _logger.warning("DEBUG: writeYuzuConfig() llamado, nplayers=%d", len(playersControllers))        # pads
 
     # ini file
@@ -120,7 +120,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
     eden_config.set("UI", "Paths\\gamedirs\\size", "3")
 
     # Interface language (citron)
-    if system.isOptSet('eden_intlanguage'):
+    if 'eden_intlanguage' in system.config:
         eden_config.set("UI", "Paths\\language", system.config["eden_intlanguage"])
         eden_config.set("UI", "Paths\\language\\default", "false")
     else:
@@ -128,7 +128,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("UI", "Paths\\language\\default", "true")
 
     # Single Window Mode
-    if system.isOptSet('single_window'):
+    if 'single_window' in system.config:
         eden_config.set("UI", "singleWindowMode", system.config["single_window"])
         eden_config.set("UI", "singleWindowMode\\default", "false")
     else:
@@ -136,7 +136,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("UI", "singleWindowMode\\default", "true")
 
     # User Profile select on boot
-    if system.isOptSet('user_profile'):
+    if 'user_profile' in system.config:
         eden_config.set("UI", "select_user_on_boot", system.config["user_profile"])
         eden_config.set("UI", "select_user_on_boot\\default", "false")
     else:
@@ -158,7 +158,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.add_section("Core")
 
     # Multicore
-    if system.isOptSet('multicore'):
+    if 'multicore' in system.config:
         eden_config.set("Core", "use_multi_core", system.config["multicore"])
         eden_config.set("Core", "use_multi_core\\default", "false")
     else:
@@ -166,7 +166,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Core", "use_multi_core\\default", "true")
 
     # Memory layout
-    if system.isOptSet('eden_memory_layout'):
+    if 'eden_memory_layout' in system.config:
         eden_config.set("Core", "memory_layout_mode", system.config["eden_memory_layout"])
         eden_config.set("Core", "memory_layout_mode\\default", "false")
     else:
@@ -182,7 +182,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "extended_dynamic_state", "0")
         eden_config.set("Renderer", "extended_dynamic_state\\default", "false")
     # Aspect ratio
-    if system.isOptSet('eden_ratio'):
+    if 'eden_ratio' in system.config:
         eden_config.set("Renderer", "aspect_ratio", system.config["eden_ratio"])
         eden_config.set("Renderer", "aspect_ratio\\default", "false")
     else:
@@ -190,7 +190,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "aspect_ratio\\default", "true")
 
     # Graphical backend
-    if system.isOptSet('gfxbackend'):
+    if 'gfxbackend' in system.config:
         eden_config.set("Renderer", "backend", system.config.get("gfxbackend"))
         eden_config.set("Renderer", "backend\\default", "false")
     else:
@@ -198,7 +198,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "backend\\default", "true")
 
     # Async Shader compilation
-    if system.isOptSet('async_shaders'):
+    if 'async_shaders' in system.config:
         eden_config.set("Renderer", "use_asynchronous_shaders", system.config["async_shaders"])
         eden_config.set("Renderer", "use_asynchronous_shaders\\default", "false")
     else:
@@ -206,7 +206,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "use_asynchronous_shaders\\default", "true")
 
     # Assembly shaders
-    if system.isOptSet('shaderbackend'):
+    if 'shaderbackend' in system.config:
         eden_config.set("Renderer", "shader_backend", system.config["shaderbackend"])
         eden_config.set("Renderer", "shader_backend\\default", "false")
     else:
@@ -214,7 +214,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "shader_backend\\default", "true")
 
     # Async Gpu Emulation
-    if system.isOptSet('async_gpu'):
+    if 'async_gpu' in system.config:
         eden_config.set("Renderer", "use_asynchronous_gpu_emulation", system.config["async_gpu"])
         eden_config.set("Renderer", "use_asynchronous_gpu_emulation\\default", "false")
     else:
@@ -222,7 +222,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "use_asynchronous_gpu_emulation\\default", "true")
 
     # NVDEC Emulation
-    if system.isOptSet('nvdec_emu'):
+    if 'nvdec_emu' in system.config:
         eden_config.set("Renderer", "nvdec_emulation", system.config["nvdec_emu"])
         eden_config.set("Renderer", "nvdec_emulation\\default", "false")
     else:
@@ -230,14 +230,14 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "nvdec_emulation\\default", "true")
 
     # Gpu Accuracy
-    if system.isOptSet('gpuaccuracy'):
+    if 'gpuaccuracy' in system.config:
         eden_config.set("Renderer", "gpu_accuracy", system.config["gpuaccuracy"])
     else:
         eden_config.set("Renderer", "gpu_accuracy", "1")
     eden_config.set("Renderer", "gpu_accuracy\\default", "false")
 
     # Vsync
-    if system.isOptSet('vsync'):
+    if 'vsync' in system.config:
         eden_config.set("Renderer", "use_vsync", system.config["vsync"])
         eden_config.set("Renderer", "use_vsync\\default", "false")
         if system.config["vsync"] == "2":
@@ -247,14 +247,14 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "use_vsync\\default", "false")
 
     # Gpu cache garbage collection
-    if system.isOptSet('gpu_cache_gc'):
+    if 'gpu_cache_gc' in system.config:
         eden_config.set("Renderer", "use_caches_gc", system.config["gpu_cache_gc"])
     else:
         eden_config.set("Renderer", "use_caches_gc", "false")
     eden_config.set("Renderer", "use_caches_gc\\default", "false")
 
     # Max anisotropy
-    if system.isOptSet('anisotropy'):
+    if 'anisotropy' in system.config:
         eden_config.set("Renderer", "max_anisotropy", system.config["anisotropy"])
         eden_config.set("Renderer", "max_anisotropy\\default", "false")
     else:
@@ -262,7 +262,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "max_anisotropy\\default", "true")
 
     # Fullscreen mode
-    if system.isOptSet('fullscreen_mode'):
+    if 'fullscreen_mode' in system.config:
         eden_config.set("Renderer", "fullscreen_mode", system.config["fullscreen_mode"])
         eden_config.set("Renderer", "fullscreen_mode\\default", "false")
     else:
@@ -270,7 +270,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "fullscreen_mode\\default", "true")
 
     # Resolution scaler
-    if system.isOptSet('resolution_scale'):
+    if 'resolution_scale' in system.config:
         print ("Use Resolution Scale for Eden :",system.config["resolution_scale"], file=sys.stderr)
         eden_config.set("Renderer", "resolution_setup", system.config["resolution_scale"])
         eden_config.set("Renderer", "resolution_setup\\default", "false")
@@ -279,7 +279,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "resolution_setup\\default", "true")
 
     # Scaling filter
-    if system.isOptSet('scale_filter'):
+    if 'scale_filter' in system.config:
         eden_config.set("Renderer", "scaling_filter", system.config["scale_filter"])
         eden_config.set("Renderer", "scaling_filter\\default", "false")
     else:
@@ -287,7 +287,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "scaling_filter\\default", "true")
 
     # FSR Quality
-    if system.isOptSet('fsr_quality'):
+    if 'fsr_quality' in system.config:
         eden_config.set("Renderer", "fsr2_quality_mode", system.config["fsr_quality"])
         eden_config.set("Renderer", "fsr2_quality_mode\\default", "false")
     else:
@@ -295,7 +295,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "fsr2_quality_mode\\default", "true")
 
     # Anti aliasing method
-    if system.isOptSet('aliasing_method'):
+    if 'aliasing_method' in system.config:
         eden_config.set("Renderer", "anti_aliasing", system.config["aliasing_method"])
         eden_config.set("Renderer", "anti_aliasing\\default", "false")
     else:
@@ -303,7 +303,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "anti_aliasing\\default", "true")
 
     #ASTC Decoding Method
-    if system.isOptSet('accelerate_astc'):
+    if 'accelerate_astc' in system.config:
         eden_config.set("Renderer", "accelerate_astc", system.config["accelerate_astc"])
         eden_config.set("Renderer", "accelerate_astc\\default", "false")
     else:
@@ -311,7 +311,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("Renderer", "accelerate_astc\\default", "true")
 
     # ASTC Texture Recompression
-    if system.isOptSet('astc_recompression'):
+    if 'astc_recompression' in system.config:
 
         eden_config.set("Renderer", "astc_recompression", system.config["astc_recompression"])
         eden_config.set("Renderer", "astc_recompression\\default", "false")
@@ -330,7 +330,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.add_section("Cpu")
 
     # Cpu Accuracy
-    if system.isOptSet('cpuaccuracy'):
+    if 'cpuaccuracy' in system.config:
         eden_config.set("Cpu", "cpu_accuracy", system.config["cpuaccuracy"])
         eden_config.set("Cpu", "cpu_accuracy\\default", "false")
     else:
@@ -342,7 +342,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.add_section("System")
 
     # Language
-    if system.isOptSet('language'):
+    if 'language' in system.config:
         eden_config.set("System", "language_index", system.config["language"])
         eden_config.set("System", "language_index\\default", "false")
     else:
@@ -350,7 +350,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("System", "language_index\\default", "true")
 
     # Audio Mode
-    if system.isOptSet('audio_mode'):
+    if 'audio_mode' in system.config:
         eden_config.set("System", "sound_index", system.config["audio_mode"])
         eden_config.set("System", "sound_index\\default", "false")
     else:
@@ -358,7 +358,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("System", "sound_index\\default", "true")
 
     # Region
-    if system.isOptSet('region'):
+    if 'region' in system.config:
         eden_config.set("System", "region_index", system.config["region"])
         eden_config.set("System", "region_index\\default", "false")
     else:
@@ -366,7 +366,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("System", "region_index\\default", "true")
 
     # Dock Mode
-    if system.isOptSet('dock_mode'):
+    if 'dock_mode' in system.config:
         if system.config["dock_mode"] == "1":
             eden_config.set("System", "use_docked_mode", "1")
             eden_config.set("System", "use_docked_mode\\default", "true")
@@ -377,7 +377,7 @@ def _eden_write_config(edenConfigFile, edenConfigTemplateFile, system, playersCo
         eden_config.set("System", "use_docked_mode", "1")
         eden_config.set("System", "use_docked_mode\\default", "true")
 
-    eden_config = _eden_write_controller_config(system, playersControllers, emulator, eden_config)
+    eden_config = _eden_write_controller_config(system, playersControllers, eden_config)
 
 # telemetry section
     if not eden_config.has_section("WebService"):

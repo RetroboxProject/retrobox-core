@@ -41,7 +41,7 @@ def _find_firefox_binary() -> str:
 
 class FirefoxGenerator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         firefox_bin = _find_firefox_binary()
         url = "about:blank"
         user_agent = None

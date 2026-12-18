@@ -8,7 +8,6 @@ from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
 from ...Emulator import Emulator
 from ...typedefs import DeviceInfoMapping
 from ...controller import SONY_GUIDS, Controllers
-from ...gun import Guns
 
 
 _logger = logging.getLogger(__name__)
@@ -140,7 +139,6 @@ def _pcsx2_gen_controllers_config(
         system: Emulator,
         controllers: Controllers,
         metadata: Mapping[str, str],
-        guns: Guns,
         wheels: DeviceInfoMapping,
         playingWithWheel: bool
     ) -> CaseSensitiveConfigParser:

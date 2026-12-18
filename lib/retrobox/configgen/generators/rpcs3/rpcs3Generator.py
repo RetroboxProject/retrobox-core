@@ -24,9 +24,9 @@ _logger = logging.getLogger(__name__)
 
 class Rpcs3Generator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
 
-        rpcs3Controllers.generateControllerConfig(system, playersControllers, rom)
+        rpcs3Controllers.generateControllerConfig(system, playersControllers)
 
         # Taking care of the CurrentSettings.ini file
         mkdir_if_not_exists(RPCS3_CURRENT_CONFIG.parent)
@@ -210,13 +210,7 @@ class Rpcs3Generator(Generator):
         rpcs3ymlconfig["Audio"]["Time Stretching Threshold"] = system.config.get_int("rpcs3_timestretch_threshold", 75)
 
         # -= [Input/Output] =-
-        # gun stuff
-        if system.config.use_guns and guns:
-            rpcs3ymlconfig["Input/Output"]["Move"] = "Gun"
-            rpcs3ymlconfig["Input/Output"]["Camera"] = "Fake"
-            rpcs3ymlconfig["Input/Output"]["Camera type"] = "PS Eye"
-            self._generateGunConfig()
-        # Gun crosshairs
+        # Move crosshairs
         rpcs3ymlconfig["Input/Output"]["Show move cursor"] = system.config.get_bool("rpcs3_crosshairs")
 
         # -= [Miscellaneous] =-
@@ -275,24 +269,6 @@ class Rpcs3Generator(Generator):
                 "XDG_CACHE_HOME": CACHE
             }
         )
-
-    def _generateGunConfig(self):
-        # D-Pad mapping is face buttons of the PS Move △ =up ✕ =down □ =left ○ =right
-        gunMapping = {
-            "T": 1,
-            "Move": 2,
-            "Start": 3,
-            "Select": 4,
-            "Triangle": 8,
-            "Cross": 9,
-            "Square": 10,
-            "Circle": 11
-        }
-        with (_RPCS3_CFGDIR / "gem_gun.yml").open("w") as f:
-            for player in range(1, 5):
-                f.write(f"Player {player}:\n")
-                for psmove, gun_num in gunMapping.items():
-                    f.write(f"  {psmove}: Gun Button {gun_num}\n")
 
     @staticmethod
     def getClosestRatio(gameResolution: Resolution) -> str:

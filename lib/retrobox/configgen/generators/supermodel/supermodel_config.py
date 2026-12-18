@@ -2,8 +2,6 @@
 from pathlib import Path
 from retrobox.paths import ensure_parents_and_open
 
-from ...Emulator import Emulator
-from ...gun import Guns
 
 from ...utils.configparser import CaseSensitiveConfigParser
 from .supermodel_paths import _SUPERMODEL_CFG
@@ -443,7 +441,7 @@ InputJoy2XDeadZone=7
 InputJoy2YDeadZone=7
 """
 
-def configPadsIni(system: Emulator, rom: Path, guns: Guns) -> None:
+def configPadsIni(rom: Path) -> None:
     # template
     template_config = CaseSensitiveConfigParser(interpolation=None)
     template_config.read_string(SUPERMODEL_CFG_TEMPLATE)
@@ -456,7 +454,7 @@ def configPadsIni(system: Emulator, rom: Path, guns: Guns) -> None:
         for key, value in template_config.items(section):
             target_config.set(section, key, value)
 
-    # evdev for guns or sdlgamepad
+    # the pads are read through SDL
     for section in target_config.sections():
         if section.strip() in [ "Global", rom.stem ]:
             # for an input sytem
@@ -464,50 +462,7 @@ def configPadsIni(system: Emulator, rom: Path, guns: Guns) -> None:
                 target_config.set(section, "InputSystem", "to be defined")
             for key, _ in target_config.items(section):
                 if key == "InputSystem":
-                    if system.config.use_guns and guns:
-                        target_config.set(section, key, "evdev")
-                    else:
-                        target_config.set(section, key, "sdlgamepad")
-                elif system.config.use_guns and guns:
-                    # Player 1 gun bindings
-                    if key == "InputAnalogJoyX":
-                        target_config.set(section, key, "MOUSE1_XAXIS_INV")
-                    elif key == "InputAnalogJoyY":
-                        target_config.set(section, key, "MOUSE1_YAXIS_INV")
-                    elif key in ("InputGunX", "InputAnalogGunX"):
-                        target_config.set(section, key, "MOUSE1_XAXIS")
-                    elif key in ("InputGunY", "InputAnalogGunY"):
-                        target_config.set(section, key, "MOUSE1_YAXIS")
-                    elif key in ("InputTrigger", "InputAnalogTriggerLeft", "InputAnalogJoyTrigger"):
-                        target_config.set(section, key, "MOUSE1_LEFT_BUTTON")
-                    elif key in ("InputOffscreen", "InputAnalogTriggerRight"):
-                        target_config.set(section, key, "MOUSE1_RIGHT_BUTTON")
-                    elif key == "InputStart1":
-                        target_config.set(section, key, "MOUSE1_BUTTONX1,JOY1_BUTTON8")
-                    elif key == "InputCoin1":
-                        target_config.set(section, key, "MOUSE1_BUTTONX2,JOY1_BUTTON7")
-                    elif key == "InputAnalogJoyEvent":
-                        target_config.set(section, key, "KEY_S,MOUSE1_MIDDLE_BUTTON")
-                    # Player 2 gun bindings
-                    elif len(guns) >= 2:
-                        if key == "InputAnalogJoyX2":
-                            target_config.set(section, key, "MOUSE2_XAXIS_INV")
-                        elif key == "InputAnalogJoyY2":
-                            target_config.set(section, key, "MOUSE2_YAXIS_INV")
-                        elif key in ("InputGunX2", "InputAnalogGunX2"):
-                            target_config.set(section, key, "MOUSE2_XAXIS")
-                        elif key in ("InputGunY2", "InputAnalogGunY2"):
-                            target_config.set(section, key, "MOUSE2_YAXIS")
-                        elif key in ("InputTrigger2", "InputAnalogTriggerLeft2", "InputAnalogJoyTrigger2"):
-                            target_config.set(section, key, "MOUSE2_LEFT_BUTTON")
-                        elif key in ("InputOffscreen2", "InputAnalogTriggerRight2"):
-                            target_config.set(section, key, "MOUSE2_RIGHT_BUTTON")
-                        elif key == "InputStart2":
-                            target_config.set(section, key, "MOUSE2_BUTTONX1,JOY2_BUTTON8")
-                        elif key == "InputCoin2":
-                            target_config.set(section, key, "MOUSE2_BUTTONX2,JOY2_BUTTON7")
-                        elif key == "InputAnalogJoyEvent2":
-                            target_config.set(section, key, "MOUSE2_MIDDLE_BUTTON")
+                    target_config.set(section, key, "sdlgamepad")
 
     # save the ini file
     with ensure_parents_and_open(_SUPERMODEL_CFG, 'w') as configfile:

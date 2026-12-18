@@ -15,12 +15,12 @@ from retrobox.configgen.generators.kodi import kodiGenerator as module
 
 def _generate(rom: Path) -> Any:
     generator = module.KodiGenerator()
-    return generator.generate(None, rom, [], {}, [], {}, None)  # type: ignore[arg-type]
+    return generator.generate(None, rom, [], {}, {}, None)  # type: ignore[arg-type]
 
 
 def test_importer_finds_the_generator() -> None:
     """The emulator "kodi" of the apps system resolves to the Kodi generator."""
-    assert isinstance(get_generator("kodi", "kodi"), module.KodiGenerator)
+    assert isinstance(get_generator("kodi"), module.KodiGenerator)
 
 
 def test_generate_writes_the_config_and_runs_the_launcher(

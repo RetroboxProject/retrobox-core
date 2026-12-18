@@ -76,7 +76,7 @@ class SteamGenerator(Generator):
     """Runs steam_monitor, which launches the game and waits for its end."""
 
     def generate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        self, system, rom, playersControllers, metadata, guns, wheels, gameResolution
+        self, system, rom, playersControllers, metadata, wheels, gameResolution
     ):
         """The monitor command for this .steam launcher (or Big Picture)."""
         _remove_legacy_wrappers()

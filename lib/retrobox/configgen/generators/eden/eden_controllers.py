@@ -155,7 +155,7 @@ def eden_list_sdl_gamepads():
 
     
 @staticmethod
-def setButton(emulator, key, padGuid, padInputs, port):
+def setButton(key, padGuid, padInputs, port):
     if key in padInputs:
         input_data = padInputs[key]
         _logger.debug("setButton: key=%s type=%s id=%s value=%s",
@@ -191,7 +191,7 @@ def setAxis(key, padGuid, padInputs, port):
 
     return f"engine:sdl,port:{port},guid:{padGuid},axis_x:{inputx},axis_y:{inputy},offset_x:-0.000000,offset_y:0.000000,invert_x:+,invert_y:+,deadzone:0.150000"
 
-def _eden_write_controller_config(system, playersControllers: Controllers, emulator, eden_config):
+def _eden_write_controller_config(system, playersControllers: Controllers, eden_config):
     # controls section
     if not eden_config.has_section("Controls"):
         eden_config.add_section("Controls")
@@ -280,7 +280,7 @@ def _eden_write_controller_config(system, playersControllers: Controllers, emula
                     "Controls",
                     player_nb_str + "_" + x,
                     '"{}"'.format(
-                        setButton(emulator, current_buttons_mapping[x], eden_guid, pad.inputs, port)
+                        setButton(current_buttons_mapping[x], eden_guid, pad.inputs, port)
                     )
                 )
         

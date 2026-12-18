@@ -59,7 +59,6 @@ class DolphinGenerator(Generator):
         rom,
         playersControllers,  # name fixed by the Generator interface
         metadata,
-        guns,
         wheels,
         gameResolution,  # name fixed by the Generator interface
     ):
@@ -72,7 +71,7 @@ class DolphinGenerator(Generator):
 
         # Controller mapping (per-pad ini files: GCPadNew.ini / WiimoteNew.ini)
         dolphin_controllers.generateControllerConfig(
-            system, playersControllers, metadata, wheels, rom, guns
+            system, playersControllers, metadata, wheels, rom
         )
 
         # Dolphin.ini: custom paths, discord rpc, graphics API, audio gain, controller port types

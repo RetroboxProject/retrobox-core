@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from retrobox.configgen.config import SystemConfig
     from retrobox.configgen.controller import Controllers
     from retrobox.configgen.Emulator import Emulator
-    from retrobox.configgen.gun import Guns
     from retrobox.configgen.typedefs import DeviceInfoMapping, Resolution
 
 
@@ -32,7 +31,6 @@ class KodiGenerator(Generator):
         rom: Path,
         playersControllers: Controllers,
         metadata: Mapping[str, str],
-        guns: Guns,
         wheels: DeviceInfoMapping,
         gameResolution: Resolution,
     ) -> Command.Command:

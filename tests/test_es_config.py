@@ -85,7 +85,7 @@ def test_one_default_emulator_per_system() -> None:
 )
 def test_every_emulator_has_a_generator(emulator: str) -> None:
     """Each emulator a system offers can be built (its generator imports and is concrete)."""
-    assert get_generator(emulator, "") is not None
+    assert get_generator(emulator) is not None
 
 
 @pytest.mark.parametrize("path", OPTION_FILES, ids=lambda path: path.stem)

@@ -15,7 +15,7 @@ from retrobox.paths import CACHE, SAVES, mkdir_if_not_exists
 
 class Vita3kGenerator(Generator):
 
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
 
         # Create save folder
         mkdir_if_not_exists(_VITA3K_SAVES)

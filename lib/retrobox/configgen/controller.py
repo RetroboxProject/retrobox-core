@@ -315,7 +315,6 @@ class Controller:
         real_name: str,
         axis_count: int,
         button_count: int,
-        hat_count: int,
         index: int,
     ) -> str | None:
         try:
@@ -355,7 +354,6 @@ class Controller:
         real_name: str,
         axis_count: int,
         button_count: int,
-        hat_count: int,
     ) -> str | None:
         if (path := Controller.find_device_path_sdl(guid, index)) is not None:
             return path
@@ -364,7 +362,6 @@ class Controller:
             real_name,
             axis_count,
             button_count,
-            hat_count,
             index,
         )
 
@@ -451,7 +448,6 @@ class Controller:
                 real_name,
                 axis_count_calc,
                 button_count_calc,
-                hat_count_calc,
             )
 
         if device_path_calc is None:

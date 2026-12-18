@@ -162,7 +162,6 @@ class LibretroGenerator(Generator):
         rom,
         playersControllers,  # name fixed by the Generator interface
         metadata,
-        guns,
         wheels,
         gameResolution,  # name fixed by the Generator interface
     ):
@@ -177,7 +176,7 @@ class LibretroGenerator(Generator):
             rom=rom,
             resolution=gameResolution,
             metadata=metadata,
-            inputs=libretroConfig.LibretroInputs(playersControllers, guns, wheels),
+            inputs=libretroConfig.LibretroInputs(playersControllers, wheels),
             # force_no_bezel and the bezel option are resolved by bezel_policy
             display=libretroConfig.LibretroDisplay(
                 configured_bezel(system.config), shader_bezel, gfx_backend, video_shader

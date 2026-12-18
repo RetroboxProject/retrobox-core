@@ -13,7 +13,6 @@ from retrobox.paths import EMULATORS, LOGS
 
 from ... import Command
 from ...controller import generate_sdl_game_controller_config
-from ...gun import guns_need_crosses
 from ..Generator import Generator
 from .supermodel_config import configPadsIni
 from .supermodel_paths import SUPERMODEL
@@ -24,13 +23,9 @@ if TYPE_CHECKING:
 _WIDESCREEN_OPTION = "m3_wideScreen"
 
 
-def _crosshairs_option(system, guns) -> list[str]:
-    """Return the crosshairs option: the user's one, or one if the guns need it."""
-    if crosshairs := system.config.get("crosshairs"):
-        return [f"-crosshairs={crosshairs}"]
-    if guns_need_crosses(guns):
-        return ["-crosshairs=1" if len(guns) == 1 else "-crosshairs=3"]
-    return []
+def _crosshairs_option(system) -> list[str]:
+    """Return the crosshairs option: the user's one, or both players' (the mouse and the sticks aim)."""
+    return [f"-crosshairs={system.config.get('crosshairs') or 3}"]
 
 
 def _graphics_options(config: SystemConfig) -> list[str]:
@@ -81,20 +76,19 @@ class SupermodelGenerator(Generator):
         rom,
         playersControllers,  # name fixed by the Generator interface
         metadata,
-        guns,
         wheels,
         gameResolution,  # name fixed by the Generator interface
     ):
         supermodel = SUPERMODEL.require()
         command_array: list[str | Path] = [supermodel, "-fullscreen", "-channels=2"]
         command_array.extend(_graphics_options(system.config))
-        command_array.extend(_crosshairs_option(system, guns))
+        command_array.extend(_crosshairs_option(system))
         command_array.extend(_tuning_options(system.config))
         command_array.append(f"-res={gameResolution['width']},{gameResolution['height']}")
         command_array.extend([f"-log-output={LOGS}/Supermodel.log", rom])
 
         # controller config
-        configPadsIni(system, rom, guns)
+        configPadsIni(rom)
         # it reads Config/, NVRAM/ and Saves/ from the folder it runs in
         os.chdir(supermodel.parent)
         return Command.Command(

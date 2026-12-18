@@ -43,7 +43,7 @@ class FlycastGenerator(Generator):
 
     # Main entry of the module
     # Configure fba and return a command
-    def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
+    def generate(self, system, rom, playersControllers, metadata, wheels, gameResolution):
         # Write emu.cfg to map joysticks, init with the default emu.cfg
         Config = CaseSensitiveConfigParser(interpolation=None)
         if FLYCAST_CONFIG.exists():
@@ -55,21 +55,8 @@ class FlycastGenerator(Generator):
         if not Config.has_section("input"):
             Config.add_section("input")
 
-        # Lightguns - configure before controllers (guns take priority on ports)
-        gun_ports = set()
-        if system.config.use_guns and guns:
-            for nplayer, _ in enumerate(guns[:4], start=1):
-                Config.set("input", f'device{nplayer}', "7")   # MDT_LightGun
-                Config.set("input", f'device{nplayer}.1', "1") # VMU
-                Config.set("input", f'device{nplayer}.2', "10") # None
-                gun_ports.add(nplayer)
-
         # For each pad detected
         for controller in playersControllers:
-            # Skip ports already assigned to guns
-            if controller.player_number in gun_ports:
-                continue
-
             # Write the mapping files for Dreamcast
             if (system.name == "dreamcast"):
                 flycastControllers.generateControllerConfig(controller, "dreamcast")

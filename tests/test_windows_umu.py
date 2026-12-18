@@ -125,10 +125,10 @@ def fixture_launch(tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatc
     _build(runners, "GE-Proton10-1")
 
     def launch(rom: Path, system: str = "windows", **options: str):
-        generator = get_generator("umu", "umu")
+        generator = get_generator("umu")
         command = generator.generate(
             SimpleNamespace(name=system, config=SystemConfig(options)),  # type: ignore[arg-type]
-            rom, [], {}, [], {}, RESOLUTION,
+            rom, [], {}, {}, RESOLUTION,
         )
         return generator, command
 
