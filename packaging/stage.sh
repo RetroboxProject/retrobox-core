@@ -16,6 +16,7 @@
 #   /usr/lib/udev/rules.d/                 udev rules
 #   /usr/share/polkit-1/rules.d/           polkit rules
 #   /usr/share/applications/retrobox.desktop
+#   /usr/share/retrobox/fonts              symlink -> ${INSTALL_ROOT}/share/fonts
 #   /usr/share/icons/hicolor/<N>x<N>/apps/retrobox.png   (menu icon, see below)
 #   /usr/share/doc/retrobox-core/copyright
 #
@@ -154,6 +155,14 @@ done
 mkdir -p "${DESTDIR}/usr/share/icons/hicolor/512x512/apps"
 ln -s "${INSTALL_ROOT}/share/icons/retrobox_logo.png" \
     "${DESTDIR}/usr/share/icons/hicolor/512x512/apps/retrobox.png"
+
+# --- 4a. Fonts at a fixed path ----------------------------------------------
+# share/fonts (Nunito Sans, the font of Retrobox's own screens) is also
+# reachable at /usr/share/retrobox/fonts: the LightDM greeter runs as the
+# lightdm user, before any session, and cannot know where retrobox-core is
+# installed.
+mkdir -p "${DESTDIR}/usr/share/retrobox"
+ln -s "${INSTALL_ROOT}/share/fonts" "${DESTDIR}/usr/share/retrobox/fonts"
 
 # --- 5. Licence -------------------------------------------------------------
 mkdir -p "${DESTDIR}/usr/share/doc/retrobox-core"

@@ -409,6 +409,11 @@ done
 priv mkdir -p "${ICON_DIR}/512x512/apps"
 priv ln -sfn "${PREFIX}/share/icons/retrobox_logo.png" "${ICON_DIR}/512x512/apps/retrobox.png"
 record "${ICON_DIR}/512x512/apps/retrobox.png"
+# The fonts of Retrobox's screens at a fixed path (as the packages do), for
+# the components that run outside a Retrobox session.
+priv mkdir -p "${SHARE_DIR}/retrobox"
+priv ln -sfn "${PREFIX}/share/fonts" "${SHARE_DIR}/retrobox/fonts"
+record "${SHARE_DIR}/retrobox/fonts"
 # the SVG icon of older versions would win over the PNGs in some desktops
 priv rm -f "${ICON_DIR}/scalable/apps/retrobox.svg"
 refresh_desktop_caches

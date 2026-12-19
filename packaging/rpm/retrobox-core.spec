@@ -90,6 +90,7 @@ fi
 /usr/share/icons/hicolor/128x128/apps/retrobox.png
 /usr/share/icons/hicolor/256x256/apps/retrobox.png
 /usr/share/icons/hicolor/512x512/apps/retrobox.png
+/usr/share/retrobox/fonts
 %license /usr/share/doc/retrobox-core/copyright
 
 %changelog

@@ -40,6 +40,10 @@ for size in 16 22 24 32 48 64 96 128 256 512; do
         || fail "no ${size}x${size} icon"
 done
 
+echo "--- fonts at their fixed path"
+[[ -s /usr/share/retrobox/fonts/NunitoSans-Regular.ttf && -s /usr/share/retrobox/fonts/NunitoSans-Bold.ttf ]] \
+    || fail "the fonts are not reachable at /usr/share/retrobox/fonts"
+
 echo "--- startup as an unprivileged user"
 user_home="$(mktemp -d)"
 chown nobody "${user_home}"
