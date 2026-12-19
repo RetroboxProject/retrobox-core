@@ -20,8 +20,8 @@ devices, which the overlay grabs while it is open), how the emulator performs
 each standard hotkey action (``hotkeys``, see ``configgen.hotkeys``: keys to
 press, a command to run, or ``native`` when the emulator reads the
 combination itself), the game information EmulationStation exported
-(``game_info``), its resolved menu theme (``menu_theme``) and whether the
-overlay may open over the game at all (``overlay``).
+(``game_info``) and whether the overlay may open over the game at all
+(``overlay``).
 
 For the overlay's achievements page, ``achievements`` is the RetroAchievements
 account (``username``, and ``token`` or else ``password``; see
@@ -86,7 +86,6 @@ class GameState:  # pylint: disable=too-many-instance-attributes
     exit_env: dict[str, list[str]] = field(default_factory=dict)
     controllers: list[dict[str, object]] = field(default_factory=list)
     game_info: str = ""
-    menu_theme: str = ""
     control: dict[str, object] | None = None
     savestates: dict[str, object] | None = None
     overlay: bool = True

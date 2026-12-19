@@ -95,7 +95,6 @@ from ._configgen import (
 from ._frontend import (
     ES_EXECUTABLE,
     ES_GAME_INFO,
-    ES_MENU_THEME,
     RETROARCH_COMMANDS,
     CONTROL_SOCKET,
     ES_FEATURES_CFG,
@@ -209,7 +208,6 @@ __all__ = [
     "ES_WM_CLASS",
     "ES_EXECUTABLE",
     "ES_GAME_INFO",
-    "ES_MENU_THEME",
     "RETROARCH_COMMANDS",
     "CONTROL_SOCKET",
     "ES_FEATURES_CFG",

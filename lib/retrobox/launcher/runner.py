@@ -21,7 +21,6 @@ from retrobox.configgen.utils.wsquashfs import mount_wsquashfs
 from retrobox.paths import (
     ES_GAME_INFO,
     ES_GAMES_METADATA,
-    ES_MENU_THEME,
     RUNTIME_DIR,
     SAVES,
     SESSION_PAD_PROFILE,
@@ -256,7 +255,6 @@ def _publish_state(
                 exit_env=exit_env,
                 controllers=_controllers_json(session),
                 game_info=str(ES_GAME_INFO),
-                menu_theme=str(ES_MENU_THEME),
                 control=description,
                 savestates=savestates,
                 overlay=overlay_enabled(system),

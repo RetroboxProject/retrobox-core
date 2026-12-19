@@ -36,7 +36,6 @@ from ._components import components_dirs
 from ._configgen import _DECORATIONS_DEF_DIR, _DECORATIONS_DIR, BIOS, SAVES, SCREENSHOTS
 from ._frontend import (
     ES_EXECUTABLE,
-    ES_MENU_THEME,
     FRONTEND_DIR,
     FRONTEND_HOME,
     MUSIC_DIR,
@@ -73,8 +72,6 @@ def exported_environment() -> dict[str, Path]:
         "RETROBOX_ES_EXECUTABLE": ES_EXECUTABLE,
         # where the components installed from their tarball are (":"-separated)
         "RETROBOX_COMPONENTS_DIR": Path(":".join(map(str, components_dirs()))),
-        # read by EmulationStation itself (patch 0006 of retrobox-emulationstation)
-        "RETROBOX_ES_MENU_THEME": ES_MENU_THEME,
     }
 
 
