@@ -94,4 +94,3 @@ except ImportError:
         QVBoxLayout,
         QWidget,
     )
-

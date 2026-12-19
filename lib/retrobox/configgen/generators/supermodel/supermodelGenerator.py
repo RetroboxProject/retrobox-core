@@ -24,7 +24,7 @@ _WIDESCREEN_OPTION = "m3_wideScreen"
 
 
 def _crosshairs_option(system) -> list[str]:
-    """Return the crosshairs option: the user's one, or both players' (the mouse and the sticks aim)."""
+    """Return the crosshairs option: the user's, or both players' (mouse and sticks aim)."""
     return [f"-crosshairs={system.config.get('crosshairs') or 3}"]
 
 

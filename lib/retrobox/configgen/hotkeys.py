@@ -106,8 +106,6 @@ class Native:
     keys: tuple[str, ...] = ()
 
 
-"""Alt+F4: emulators that quit cleanly when their window is closed."""
-
 type Binding = Keys | Exec | Native
 type Bindings = Mapping[HotkeyAction, Binding | None]
 
