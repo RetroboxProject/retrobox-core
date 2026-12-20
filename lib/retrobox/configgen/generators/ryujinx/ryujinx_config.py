@@ -18,33 +18,33 @@ def writeRyujinxConfig(RyujinxConfigFile, RyujinxConfigFileBefore, RyujinxConfig
             data = json.load(read_file)
 
     # if manual controller configuration, keep current config
-    if system.isOptSet('ryu_auto_controller_config') and system.config["ryu_auto_controller_config"] == "0":
+    if 'ryu_auto_controller_config' in system.config and system.config["ryu_auto_controller_config"] == "0":
         if os.path.exists(f"{RYUJINX_CONFIG_FILE}"):
             with open(f"{RYUJINX_CONFIG_FILE}", "r+", encoding="utf-8") as read_file:
                 current_data = json.load(read_file)
                 data['input_config'] = current_data['input_config']
 
-    if system.isOptSet('res_scale'):
+    if 'res_scale' in system.config:
         data['res_scale'] = int(system.config["res_scale"])
     else:
         data['res_scale'] = 1
 
-    if system.isOptSet('max_anisotropy'):
+    if 'max_anisotropy' in system.config:
         data['max_anisotropy'] = int(system.config["max_anisotropy"])
     else:
         data['max_anisotropy'] = -1 
 
-    if system.isOptSet('aspect_ratio'):
+    if 'aspect_ratio' in system.config:
         data['aspect_ratio'] = system.config["aspect_ratio"]
     else:
         data['aspect_ratio'] = 'Fixed16x9'
 
-    if system.isOptSet('system_language'):
+    if 'system_language' in system.config:
         data['system_language'] = system.config["system_language"]
     else:
         data['system_language'] = 'AmericanEnglish'
 
-    if system.isOptSet('system_region'):
+    if 'system_region' in system.config:
         data['system_region'] = system.config["system_region"]
     else:
         data['system_region'] = 'USA'
@@ -59,7 +59,7 @@ def writeRyujinxConfig(RyujinxConfigFile, RyujinxConfigFileBefore, RyujinxConfig
     data['enable_vsync'] = system.config.get_bool("use_vsync", True, return_values=(True, False))
 
     # graphics backend
-    if system.isOptSet('ryu_backend'):
+    if 'ryu_backend' in system.config:
         data['graphics_backend'] = system.config["ryu_backend"]
     else:
         data['graphics_backend'] = 'Vulkan'
@@ -70,11 +70,11 @@ def writeRyujinxConfig(RyujinxConfigFile, RyujinxConfigFileBefore, RyujinxConfig
     data['input_config'] = _ryujinx_gen_gamepad_config(system, playersControllers)
     sdl_mapping = generate_sdl_game_controller_config(playersControllers)
 
-    if not system.isOptSet('ryu_auto_controller_config') or system.config["ryu_auto_controller_config"] != "0":
+    if not 'ryu_auto_controller_config' in system.config or system.config["ryu_auto_controller_config"] != "0":
         sdl_mapping = ""
 
     # Resolution Scale
-    if system.isOptSet('ryu_resolution_scale'):
+    if 'ryu_resolution_scale' in system.config:
         if system.config["ryu_resolution_scale"] in {'1.0', '2.0', '3.0', '4.0', 1.0, 2.0, 3.0, 4.0}:
             data['res_scale_custom'] = 1
             if system.config["ryu_resolution_scale"] in {'1.0', 1.0}:
@@ -93,7 +93,7 @@ def writeRyujinxConfig(RyujinxConfigFile, RyujinxConfigFileBefore, RyujinxConfig
         data['res_scale'] = 1
 
     # Texture Recompression
-    if system.isOptSet('ryu_texture_recompression'):
+    if 'ryu_texture_recompression' in system.config:
         if system.config["ryu_texture_recompression"] in {"true", "1", 1}:
             data['enable_texture_recompression'] = True
         elif system.config["ryu_texture_recompression"] in {"false", "0", 0}:

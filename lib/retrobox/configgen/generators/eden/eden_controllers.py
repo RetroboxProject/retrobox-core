@@ -258,7 +258,7 @@ def _eden_write_controller_config(system, playersControllers: Controllers, eden_
             current_buttons_mapping = dict(eden_buttons_mapping)
 
             eden_config.set("Controls", player_nb_str + "_type\\default", "false")
-            if system.isOptSet('p{}_pad'.format(real_player_index)):
+            if 'p{}_pad'.format(real_player_index) in system.config:
                 eden_config.set("Controls", player_nb_str + "_type", system.config["p{}_pad".format(real_player_index)])
             else:
                 eden_config.set("Controls", player_nb_str + "_type", "0")
@@ -308,7 +308,7 @@ def _eden_write_controller_config(system, playersControllers: Controllers, eden_
             eden_config.set("Controls", player_nb_str + "_connected", "true")
             eden_config.set("Controls", player_nb_str + "_connected\\default", "false")
 
-            if system.isOptSet('eden_rumble'):
+            if 'eden_rumble' in system.config:
                 eden_config.set("Controls", player_nb_str + "_vibration_enabled", system.config["eden_rumble"])
                 eden_config.set("Controls", player_nb_str + "_vibration_enabled\\default", "false")
             else:
