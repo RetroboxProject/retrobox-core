@@ -157,7 +157,7 @@ ln -s "${INSTALL_ROOT}/share/icons/retrobox_logo.png" \
     "${DESTDIR}/usr/share/icons/hicolor/512x512/apps/retrobox.png"
 
 # --- 4a. Fonts at a fixed path ----------------------------------------------
-# share/fonts (Nunito Sans, the font of Retrobox's own screens) is also
+# share/fonts (Nunito, the font of Retrobox's own screens) is also
 # reachable at /usr/share/retrobox/fonts: the LightDM greeter runs as the
 # lightdm user, before any session, and cannot know where retrobox-core is
 # installed.
