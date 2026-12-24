@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from retrobox.configgen.exceptions import MissingCore
+from retrobox.configgen.utils.emulator_binary import EmulatorBinary
 from retrobox.launcher import emulator_update
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     import pytest
 
 
@@ -48,11 +52,30 @@ def test_a_missing_emulator_says_how_to_install_it(
 def test_an_installed_or_unknown_emulator_offers_nothing(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Exit 1 and no output: the game goes on."""
+    """A status of its own (1 is a failure) and no output: the game goes on."""
     from retrobox.launcher import emulator_setup  # pylint: disable=import-outside-toplevel
 
     monkeypatch.setattr(emulator_setup, "_missing", lambda _emulator: None)
-    assert emulator_setup.main(["flycast"]) == 1
-    assert emulator_setup.main(["no-such-emulator"]) == 1
+    assert emulator_setup.main(["flycast"]) == emulator_setup.EXIT_NOTHING_TO_OFFER
+    assert emulator_setup.main(["no-such-emulator"]) == emulator_setup.EXIT_NOTHING_TO_OFFER
     assert not capsys.readouterr().out
     assert emulator_setup.main(["--x"]) == 2
+
+
+def test_an_installed_emulator_says_where_it_is(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """The frontend asks again only when that file is gone."""
+    from retrobox.launcher import emulator_setup  # pylint: disable=import-outside-toplevel
+
+    detector = EmulatorBinary("demo", ("demo",))
+    monkeypatch.setattr(EmulatorBinary, "find", lambda _self: tmp_path / "demo")
+    monkeypatch.setattr(emulator_setup, "detector_of", lambda _entry: detector)
+    assert emulator_setup.main(["flycast"]) == emulator_setup.EXIT_NOTHING_TO_OFFER
+    assert capsys.readouterr().out == f"{tmp_path / 'demo'}\n"
+
+
+def test_a_missing_core_has_a_status_of_its_own() -> None:
+    """205 is what the frontend offers to open RetroArch for; its message is the core's name."""
+    error = MissingCore("Sega - Saturn (Beetle Saturn)")
+    assert (error.exit_code, error.args[0]) == (205, "Sega - Saturn (Beetle Saturn)")

@@ -26,6 +26,13 @@ from retrobox.paths import LOGS, RETROBOX_ROOTDIR
 
 _logger = logging.getLogger(__name__)
 
+EXIT_NOTHING_TO_OFFER: Final = 3
+"""Status for an emulator that is installed, or that Retrobox cannot install.
+
+Not 1, which is also Python's own when it fails: the frontend remembers this
+answer and must not take a failure for it.
+"""
+
 # what a reinstall keeps from the installed folder by default (relative to it)
 _KEEP_DEFAULT: Final = ("config",)
 
@@ -138,8 +145,9 @@ def main(argv: list[str] | None = None) -> int:
     """``python3 -m retrobox.launcher.emulator_setup <emulator>``.
 
     Prints the label, the log file and the installer name, one per line, and
-    returns 0 when the emulator is missing and can be installed; returns 1
-    (printing nothing) when there is nothing to offer.
+    returns 0 when the emulator is missing and can be installed. Otherwise
+    returns EXIT_NOTHING_TO_OFFER and prints its executable, if it is there (the
+    frontend asks again once that file is gone).
     """
     arguments = sys.argv[1:] if argv is None else argv
     if len(arguments) != 1 or arguments[0].startswith("-"):
@@ -147,7 +155,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     info = install_info(arguments[0])
     if info is None:
-        return 1
+        entry = installable(arguments[0])
+        detector = detector_of(entry) if entry else None
+        if found := detector.find() if detector else None:
+            print(found)
+        return EXIT_NOTHING_TO_OFFER
     print("\n".join(info))
     return 0
 

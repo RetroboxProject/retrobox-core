@@ -17,6 +17,17 @@ class RetroboxException(BaseRetroboxException):
 
         return self.EXIT_CODE
 
+class MissingCore(RetroboxException):
+    """The RetroArch core of the game is not installed.
+
+    Its only argument is the name RetroArch's Core Downloader lists the core
+    by: EmulationStation puts it in its own message and offers to open RetroArch.
+    """
+
+    @property
+    def exit_code(self) -> int:
+        return 205
+
 class UnexpectedEmulatorExit(BaseRetroboxException):
     EXIT_CODE = 200
 

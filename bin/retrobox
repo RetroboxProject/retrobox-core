@@ -65,7 +65,7 @@ Actions (one per call; each runs and exits):
   --remove-emulator NAME...     uninstall emulators (their configuration
                                 and saves are kept)
   --emulator-install-info NAME  print the name, log file and installer of an
-                                emulator that is missing; fails when it is
+                                emulator that is missing; status 3 when it is
                                 installed or has no installer (the frontend
                                 asks this before it starts a game)
   --update-emulator NAME        install an emulator again in a separate folder

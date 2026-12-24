@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from retrobox.configgen import Command
 from retrobox.configgen.Emulator import generate_bash_wrapper
-from retrobox.configgen.exceptions import RetroboxException
+from retrobox.configgen.exceptions import MissingCore
 from retrobox.configgen.generators.Generator import Generator
 from retrobox.configgen.generators.libretro import (
     libretro_achievements,
@@ -32,7 +32,7 @@ from retrobox.configgen.generators.libretro.libretroPaths import (
 from retrobox.configgen.utils import videoMode
 from retrobox.configgen.hotkeys import load_table
 from retrobox.configgen.utils.bezel_policy import configured_bezel
-from retrobox.cores import migrate_legacy_cores
+from retrobox.cores import Cores, migrate_legacy_cores
 from retrobox.paths import (
     OVERLAYS,
     RETROARCH_COMMANDS,
@@ -193,11 +193,8 @@ class LibretroGenerator(Generator):
         dont_append_rom = configure_emulator(rom)
         if not libretro_core.is_file() and not dont_append_rom:
             _logger.error("Core not found: %s", libretro_core)
-            raise RetroboxException(
-                f"The RetroArch core {system.config.core} is not installed: download it from "
-                f"Content Downloader > libretro ({system.config.core}_libretro), "
-                f"or choose another emulator for this game."
-            )
+            name = Cores().describe(system.config.core).get("display_name")
+            raise MissingCore(name or system.config.core)
 
         args_array: list[str | Path] = ["--config", RETROARCH_CFG]
         if not dont_append_rom:

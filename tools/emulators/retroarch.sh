@@ -6,7 +6,7 @@
 # The cores live next to app/, in cores/ (and their .info files in info/), so
 # installing RetroArch again keeps them. The first install downloads the base
 # cores (retrobox.cores.BASE_CORES); the rest are downloaded one by one, from
-# EmulationStation's Content Downloader (the libretro tab) or with
+# RetroArch's own menu (Online Updater > Core Downloader) or with
 # `retrobox-store install <core>_libretro`. Cores of an older install, inside
 # app/, are moved to cores/.
 #
@@ -45,7 +45,7 @@ function move_legacy_cores() {
 function after_install() {
     log_info "Downloading the base cores (if none is installed) and the cores' information..."
     "${_INSTALLER_ROOT}/bin/retrobox-store" install-base-cores \
-        || log_warn "Some cores could not be downloaded: get them from EmulationStation's Content Downloader (libretro)."
+        || log_warn "Some cores could not be downloaded: get them from RetroArch's menu (Online Updater > Core Downloader)."
 }
 
 function before_uninstall() {
