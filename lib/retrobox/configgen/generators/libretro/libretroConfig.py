@@ -19,6 +19,7 @@ from retrobox.paths import (
     RECORDINGS,
     SAVES,
     SCREENSHOTS,
+    SHARE_DIR,
     mkdir_if_not_exists,
 )
 from retrobox.utils.es_settings import confirm_is_east, read_es_settings
@@ -149,6 +150,9 @@ _PSX_STANDARD_PAD = "1"  # RETRO_DEVICE_JOYPAD: the standard pad of every PlaySt
 _PSX_MOUSE = "258"  # RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_MOUSE, 0), the same in every core
 _DEVICE_KEY = re.compile(r"input_libretro_device_p(?P<player>\d+)")
 
+# RetroArch's notifications (its widgets and the plain messages) in Retrobox's
+# interface font, except in the languages it has no letters for
+_NOTIFICATION_FONT = SHARE_DIR / "fonts" / "Nunito-Regular.ttf"
 _LANGUAGE_FONTS = {
     "1": "/usr/share/fonts/truetype/noto/NotoSansJP-VF.ttf",
     "ja_JP": "/usr/share/fonts/truetype/noto/NotoSansJP-VF.ttf",
@@ -256,7 +260,7 @@ def rarch_custom_paths(system: Emulator) -> dict[str, str]:
         "system_directory": f'"{BIOS}/"',
         "joypad_autoconfig_dir": f'"{_RETROARCH_CFGDIR}/autoconfig/"',
         "video_shader_dir": f'"{RETROARCH_SHADERS}/"',
-        "video_font_path": '"/usr/share/fonts/liberation-mono-fonts/LiberationMono-Regular.ttf"',
+        "video_font_path": f'"{_NOTIFICATION_FONT}"',
         "video_filter_dir": f'"{_RETROARCH_SHARE}/filters/video"',
         "audio_filter_dir": f'"{_RETROARCH_SHARE}/filters/audio"',
     }
