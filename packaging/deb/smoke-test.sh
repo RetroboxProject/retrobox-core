@@ -72,7 +72,7 @@ grep -q 'system.themes={FRONTEND_DIR}/themes' /opt/retrobox/lib/retrobox/startup
     || fail "retrobox-core must not ship themes (they are separate packages)"
 [[ ! -e "${user_home}/.config/retrobox/retrobox.ini" ]] \
     || fail "retrobox.ini must not be written by retrobox itself"
-for font in Nunito-Light Nunito-Regular Nunito-Bold RetroboxCondensed-Regular; do
+for font in Nunito-Light Nunito-Regular Nunito-Medium Nunito-Bold RetroboxCondensed-Regular; do
     [[ -s "/usr/share/retrobox/fonts/${font}.ttf" ]] \
         || fail "${font}.ttf is not reachable at /usr/share/retrobox/fonts"
 done

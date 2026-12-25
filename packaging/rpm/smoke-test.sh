@@ -41,7 +41,7 @@ for size in 16 22 24 32 48 64 96 128 256 512; do
 done
 
 echo "--- fonts at their fixed path"
-for font in Nunito-Light Nunito-Regular Nunito-Bold RetroboxCondensed-Regular; do
+for font in Nunito-Light Nunito-Regular Nunito-Medium Nunito-Bold RetroboxCondensed-Regular; do
     [[ -s "/usr/share/retrobox/fonts/${font}.ttf" ]] \
         || fail "${font}.ttf is not reachable at /usr/share/retrobox/fonts"
 done

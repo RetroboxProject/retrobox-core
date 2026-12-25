@@ -4,7 +4,7 @@ Reachable at `/usr/share/retrobox/fonts` (`/usr/local/share/retrobox/fonts` with
 
 | File | What it is | License |
 | --- | --- | --- |
-| `Nunito-{Light,Regular,Bold}.ttf` | The interface font: static instances of Nunito | `Nunito-OFL.txt` |
+| `Nunito-{Light,Regular,Medium,Bold}.ttf` | The interface font: static instances of Nunito | `Nunito-OFL.txt` |
 | `RetroboxCondensed-Regular.ttf` | Its condensed companion: Nunito Sans at 75 % width, with rounded corners | `NunitoSans-OFL.txt` |
 | `NunitoSans-{Regular,Bold}.ttf` | The previous interface font, for the components that still ask for it | `NunitoSans-OFL.txt` |
 
