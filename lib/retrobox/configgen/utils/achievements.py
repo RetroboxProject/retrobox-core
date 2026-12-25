@@ -3,7 +3,7 @@
 EmulationStation's RETROACHIEVEMENTS SETTINGS menu keeps them in the game
 configuration (see ``generators/libretro/libretro_achievements.py`` for the
 keys). This module reads them once for every emulator that earns achievements
-(RetroArch, PCSX2, Dolphin) and for the overlay's achievements page.
+(RetroArch, PCSX2, Dolphin, Flycast).
 
 The login token is what EmulationStation gets from the server when the
 account is validated. RetroArch can still log in with a password; the
@@ -40,12 +40,6 @@ class Account:
     username: str
     token: str = ""
     password: str = ""
-
-    def for_session(self) -> dict[str, str]:
-        """What session.json carries for the overlay: the token, or else the password."""
-        if self.token:
-            return {"username": self.username, "token": self.token}
-        return {"username": self.username, "password": self.password}
 
 
 @dataclass(frozen=True)
@@ -88,12 +82,6 @@ def account(config: SystemConfig) -> Account | None:
     if not username or not (token or password):
         return None
     return Account(username, token, "" if token else password)
-
-
-def session_account(config: SystemConfig) -> dict[str, str] | None:
-    """The account the overlay shows the game's achievements with (session.json)."""
-    found = account(config)
-    return found.for_session() if found else None
 
 
 def options(config: SystemConfig) -> Options:

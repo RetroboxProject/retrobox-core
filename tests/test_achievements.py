@@ -80,10 +80,8 @@ def test_token_wins_over_password() -> None:
     """With a token the password is never carried along."""
     found = achievements.account(_on(retroachievements__password="secret"))
     assert found is not None and found.password == ""
-    assert achievements.session_account(_on()) == {"username": "player", "token": "tok123"}
     no_token = _on(retroachievements__token="", retroachievements__password="secret")
-    assert achievements.session_account(no_token) == {
-        "username": "player", "password": "secret"}
+    assert achievements.account(no_token) == achievements.Account("player", password="secret")
 
 
 def test_options_hardcore_and_leaderboards() -> None:
