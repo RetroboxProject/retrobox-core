@@ -47,7 +47,7 @@ groups:
               value: 1
             - name: Off
               value: 0
-        - name: HEADS UP DISPLAY
+        - name: HEADS-UP DISPLAY
           value: hud
           description: Show context-sensitive info over the game.
           choices:
@@ -59,7 +59,7 @@ groups:
               value: perf
             - name: Custom
               value: custom
-        - name: HEADS UP DISPLAY CORNER
+        - name: HEADS-UP DISPLAY CORNER
           value: hud_corner
           description: ""
           choices:
@@ -73,7 +73,7 @@ groups:
               value: SW
         - name: CUSTOM HUD TEXT
           value: hud_custom
-          description: 'MangoHud config string used when HEADS UP DISPLAY is set to Custom. Use \n for newlines.'
+          description: 'MangoHud config string used when HEADS-UP DISPLAY is set to Custom. Use \n for newlines.'
           preset: input
         - name: SHOW TATTOO OVER BEZEL
           value: bezel.tattoo

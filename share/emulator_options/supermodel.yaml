@@ -62,7 +62,7 @@ groups:
             value: 0
           - name: On
             value: 1
-      - name: CRT COLOUR
+      - name: CRT COLOR
         value: crt_colour
         description: "CRT-like colour adaption. Requires New 3D engine."
         choices:

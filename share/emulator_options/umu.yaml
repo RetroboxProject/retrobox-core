@@ -63,7 +63,7 @@ groups:
         choices:
           - name: Off
             value: 0
-      - name: FIDELITY FX SUPER RESOLUTION
+      - name: FIDELITYFX SUPER RESOLUTION
         value: fsr
         description: "Render at a lower resolution and upscale. GE-Proton only."
         choices:
