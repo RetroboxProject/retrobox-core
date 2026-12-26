@@ -4,39 +4,34 @@
 # Ubuntu and Fedora have packages instead, with their updates:
 # https://github.com/RetroboxProject/apt
 #
-#   curl -fsSL https://github.com/RetroboxProject/retrobox-core/releases/latest/download/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/RetroboxProject/retrobox-core/main/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --user
 #
-# It unpacks the tarballs of retrobox-core (which has its own Python),
-# retrostation (an AppImage) and retrobox-overlay, and puts in the system what
-# they need there: a launcher, the menu entry, the udev rules and the template
-# of /etc/retrobox. Run it again to update. The user's data is never touched:
-# it is in ~/.config/retrobox and ~/.local/share/retrobox.
+# It unpacks the tarball of the last release that has it (the ones whose tag ends
+# in -tarball): retrobox-core with a Python of its own, retrostation as an
+# AppImage and retrobox-overlay. And it puts in the system what they need there:
+# a launcher, the menu entry, the udev rules and the template of /etc/retrobox.
+# Run it again to update. The user's data is never touched: it is in
+# ~/.config/retrobox and ~/.local/share/retrobox.
 #
 # Options:
 #   --prefix DIR      install in DIR (default: /opt/retrobox, or
 #                     /var/opt/retrobox if /opt is not writable)
 #   --user            no root: install under ~/.local (opt/retrobox, bin/,
 #                     share/), with no udev rules and no /etc
-#   --version X.Y.Z   that release of retrobox-core instead of the latest
-#   --continuous      the continuous builds (the pre-releases that every push
-#                     makes) instead of the latest releases
-#   --tarball FILE    that tarball of retrobox-core instead of downloading it
-#                     (checked if there is a SHA256SUMS next to it)
-#   --core-only       without retrostation and retrobox-overlay (then:
-#                     retrobox --install-component FILE|URL)
+#   --version X.Y     that release instead of the last one
+#   --tarball FILE    that tarball instead of downloading it (checked if there
+#                     is a SHA256SUMS next to it)
 #   --uninstall       remove what this script installed (the user's data and
 #                     /etc/retrobox are kept)
 #   -h, --help
 set -euo pipefail
 
-GITHUB="${RETROBOX_GITHUB:-https://github.com}/RetroboxProject"
-COMPONENTS=(retrostation retrobox-overlay)
+REPO="RetroboxProject/retrobox-core"
 
 PREFIX=""
 USER_MODE=0
 VERSION=""
-CONTINUOUS=0
 TARBALL=""
 UNINSTALL=0
 
@@ -53,9 +48,7 @@ while [[ $# -gt 0 ]]; do
         --prefix)     PREFIX="${2:?--prefix needs a directory}"; shift 2 ;;
         --user)       USER_MODE=1; shift ;;
         --version)    VERSION="${2:?--version needs a value}"; shift 2 ;;
-        --continuous) CONTINUOUS=1; shift ;;
         --tarball)    TARBALL="${2:?--tarball needs a file}"; shift 2 ;;
-        --core-only)  COMPONENTS=(); shift ;;
         --uninstall)  UNINSTALL=1; shift ;;
         -h|--help)    usage; exit 0 ;;
         *) die "unknown option: $1 (see --help)" ;;
@@ -69,7 +62,7 @@ case "$(uname -m)" in
     aarch64|arm64) ARCH="arm64" ;;
     *) die "There are no builds for $(uname -m)." ;;
 esac
-ASSET="retrobox-core-${ARCH}.tar.gz"
+ASSET="retrobox-${ARCH}.tar.gz"
 
 # --- privileges --------------------------------------------------------------
 # priv CMD...: run as root (directly, or through sudo).
@@ -180,20 +173,21 @@ fetch() {  # fetch URL DEST
     else die "Neither curl nor wget is installed."; fi
 }
 
-# release_url REPOSITORY [VERSION]: where the files of its release are.
-release_url() {
-    if [[ "${CONTINUOUS}" -eq 1 ]]; then echo "${GITHUB}/$1/releases/download/continuous"
-    elif [[ -n "${2:-}" ]]; then echo "${GITHUB}/$1/releases/download/v${2#v}"
-    else echo "${GITHUB}/$1/releases/latest/download"; fi
-}
-
 if [[ -n "${TARBALL}" ]]; then
     [[ -f "${TARBALL}" ]] || die "${TARBALL}: no such file"
     ASSET="$(basename "${TARBALL}")"
     cp "${TARBALL}" "${WORK}/"
     [[ -f "$(dirname "${TARBALL}")/SHA256SUMS" ]] && cp "$(dirname "${TARBALL}")/SHA256SUMS" "${WORK}/SHA256SUMS"
 else
-    URL="$(release_url retrobox-core "${VERSION}")"
+    if [[ -n "${VERSION}" ]]; then
+        TAG="v${VERSION#v}-tarball"
+    else
+        fetch "https://api.github.com/repos/${REPO}/releases?per_page=100" "${WORK}/releases.json" \
+            || die "Could not read the releases of ${REPO}."
+        TAG="$(grep -oE '"tag_name": *"v[^"]*-tarball"' "${WORK}/releases.json" | head -n1 | cut -d'"' -f4 || true)"
+        [[ -n "${TAG}" ]] || die "No release of ${REPO} has the tarball."
+    fi
+    URL="https://github.com/${REPO}/releases/download/${TAG}"
     info "Downloading ${URL}/${ASSET}..."
     fetch "${URL}/${ASSET}" "${WORK}/${ASSET}" || die "Download failed."
     fetch "${URL}/SHA256SUMS" "${WORK}/SHA256SUMS" || die "Could not download SHA256SUMS."
@@ -218,27 +212,14 @@ STAGING="${PREFIX}.new.$$"
 priv rm -rf "${STAGING}"
 priv cp -a "${TREE}" "${STAGING}"
 if [[ "${HAVE_ROOT}" -eq 1 ]]; then priv chown -R root:root "${STAGING}"; fi
-# the components installed before come along, whatever they are
-if [[ -d "${PREFIX}/components" ]]; then priv cp -a "${PREFIX}/components/." "${STAGING}/components/"; fi
+# the components installed by hand (retrobox --install-component) come along
+for dir in "${PREFIX}"/components/*/; do
+    [[ ! -d "${dir}" || -e "${STAGING}/components/$(basename "${dir}")" ]] || priv cp -a "${dir}" "${STAGING}/components/"
+done
 priv chmod -R a+rX,go-w "${STAGING}"
 if [[ -e "${PREFIX}" ]]; then priv mv "${PREFIX}" "${PREFIX}.old.$$"; fi
 priv mv "${STAGING}" "${PREFIX}"
 priv rm -rf "${PREFIX}.old.$$"
-
-# --- the components ---------------------------------------------------------------
-FAILED=()
-for repository in "${COMPONENTS[@]}"; do
-    URL="$(release_url "${repository}")"
-    info "Installing ${repository}..."
-    # the name of its tarball has its version: it is in the list of its release
-    name="$(fetch "${URL}/SHA256SUMS" /dev/stdout | awk '{ print $2 }' | grep -- "-${ARCH}\.tar\.gz\$" || true)"
-    # a home of its own: root must not leave directories in the user's
-    if [[ -z "${name}" ]] || ! priv env -i PATH="${PATH}" HOME="${WORK}/home" \
-            "${PREFIX}/bin/retrobox" --install-component "${URL}/${name}"; then
-        FAILED+=("${repository}")
-    fi
-done
-priv chmod -R a+rX,go-w "${PREFIX}"
 
 # --- the rest of the system -------------------------------------------------------
 : > "${WORK}/manifest"
@@ -316,6 +297,3 @@ priv chmod 644 "${MANIFEST}"
 
 ok "Retrobox ${NEW_VERSION} installed in ${PREFIX}."
 [[ ":${PATH}:" == *":${BIN_DIR}:"* ]] || warn "${BIN_DIR} is not in your PATH; run ${BIN_DIR}/retrobox."
-if [[ "${#FAILED[@]}" -gt 0 ]]; then
-    die "These could not be installed: ${FAILED[*]}. Run this again, or: retrobox --install-component FILE|URL"
-fi

@@ -24,7 +24,6 @@ missing is reported (see retrobox.doctor.startup_warnings), without stopping.
 from __future__ import annotations
 
 import logging
-import os
 import shutil
 import signal
 import subprocess
@@ -57,6 +56,7 @@ from retrobox.paths import (
 )
 from retrobox.configgen.utils.logger import setup_logging
 from retrobox.credentials import apply_pending
+from retrobox.utils.frontend import frontend_environment
 from retrobox.utils.processes import is_emulationstation_running
 from retrobox.cores import migrate_legacy_cores
 from retrobox.doctor import startup_warnings
@@ -154,23 +154,11 @@ def run_emulationstation(args: list[str], console_mode: bool) -> int:
         _logger.error("EmulationStation binary not found at %s", ES_EXECUTABLE)
         return 1
 
-    # Force SDL2 to use the native Wayland backend instead of falling back
-    # to XWayland/XRandR. "wayland,x11" keeps x11 as a fallback in case the
-    # Wayland backend fails to initialize for any reason.
-    es_env = os.environ.copy()
-    es_env["SDL_VIDEODRIVER"] = "wayland,x11"
+    es_env = frontend_environment()
     # Same window class whatever the binary is called, so that the desktop
     # entry (StartupWMClass) and the task bar recognise the window.
     es_env["SDL_VIDEO_X11_WMCLASS"] = ES_WM_CLASS
     es_env["SDL_VIDEO_WAYLAND_WMCLASS"] = ES_WM_CLASS
-    # Controllers through the kernel's evdev devices, not SDL's HIDAPI drivers:
-    # HIDAPI numbers the buttons of some pads (Switch, DualShock 4, DualSense)
-    # its own way, and es_input.cfg (from which every emulator's controls are
-    # written) must use the numbering of evdev, which RetroArch's udev driver
-    # and the overlay (its menu and its input daemon) read. Everything started from EmulationStation
-    # inherits it; the emulators that want HIDAPI (Dolphin, Eden, Ryujinx...)
-    # turn it back on in their generator, with their own controller ids.
-    es_env["SDL_JOYSTICK_HIDAPI"] = "0"
 
     _logger.info("Starting EmulationStation")
 

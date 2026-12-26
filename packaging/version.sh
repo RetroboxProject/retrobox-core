@@ -6,11 +6,11 @@
 #   otherwise                  -> <last tag, or 0.0.0>+git<YYYYMMDD>.<sha>
 derive_version() {
     local src="$1" exact base sha date
-    if exact="$(git -C "${src}" describe --tags --exact-match --match 'v[0-9]*' 2>/dev/null)"; then
+    if exact="$(git -C "${src}" describe --tags --exact-match --match 'v[0-9]*' --exclude '*-tarball' 2>/dev/null)"; then
         echo "${exact#v}"
         return
     fi
-    base="$(git -C "${src}" describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+    base="$(git -C "${src}" describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-tarball' 2>/dev/null || true)"
     base="${base#v}"
     sha="$(git -C "${src}" rev-parse --short=7 HEAD)"
     date="$(date -u -d "@$(git -C "${src}" log -1 --format=%ct)" +%Y%m%d)"

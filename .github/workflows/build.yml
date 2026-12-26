@@ -2,15 +2,15 @@ name: Build packages
 
 # Runs the checks of dev/check.sh (pytest on Ubuntu 24.04, Debian 13 and
 # Fedora; pylint and shellcheck), builds retrobox-core_<version>_all.deb,
-# retrobox-core-<version>-1.noarch.rpm and the tarballs of install.sh, with a
-# Python of their own (amd64 and arm64), and smoke-tests them on the same
-# distributions.
+# retrobox-core-<version>-1.noarch.rpm, and smoke-tests them on the same
+# distributions. The tarball for the rest of the distributions is made by
+# tarball.yml, by hand.
 #
 # * a push to main publishes the continuous pre-release (tag "continuous", made
 #   again on each push): version <last release>.<UTC time>, which installs over
 #   the last release and over the previous build (.github/scripts);
 # * this workflow run by hand with a version (see release-dispatch) publishes
-#   a release of that tag (plus install.sh and SHA256SUMS);
+#   a release of that tag (plus SHA256SUMS);
 # * run by hand with no version, it only builds and tests.
 
 on:
@@ -77,9 +77,6 @@ jobs:
           sudo apt-get install -y -qq rpm
           packaging/rpm/build-rpm.sh ${VERSION_ARGS:-} --outdir dist
 
-      - name: Copy install.sh next to it
-        run: cp install.sh dist/install.sh
-
       - name: Show package contents
         run: |
           for deb in dist/*.deb; do
@@ -95,40 +92,6 @@ jobs:
           path: |
             dist/*.deb
             dist/*.rpm
-            dist/install.sh
-          if-no-files-found: error
-
-  tarball:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { arch: amd64, runner: ubuntu-24.04 }
-          - { arch: arm64, runner: ubuntu-24.04-arm }
-    runs-on: ${{ matrix.runner }}
-    # an old one: its glibc is the oldest that the tarball runs with
-    container: debian:bookworm
-    steps:
-      - name: Install the tools
-        run: |
-          apt-get update -qq
-          apt-get install -y -qq git ca-certificates gcc libc6-dev python3-pip
-          pip install --quiet --break-system-packages uv
-
-      - uses: actions/checkout@v7
-
-      - name: Build the tarball
-        env:
-          VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          git config --global --add safe.directory "${PWD}"
-          packaging/tarball/build-tarball.sh --version "${VERSION:-0}" --outdir dist
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: tarball-${{ matrix.arch }}
-          path: dist/*.tar.gz
           if-no-files-found: error
 
   smoke-test:
@@ -181,39 +144,6 @@ jobs:
 
       - name: Install, run and remove the .rpm
         run: bash packaging/rpm/smoke-test.sh dist/*.rpm
-
-  install-test:
-    needs: tarball
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ["ubuntu:24.04", "debian:trixie", "fedora:latest"]
-    runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
-    steps:
-      - name: Download the packages
-        uses: actions/download-artifact@v8
-        with:
-          path: dist
-          merge-multiple: true
-
-      # these images have no Python: the tarball brings its own
-      - name: Run install.sh from the tarball, then uninstall
-        run: |
-          bash dist/install.sh --core-only --tarball dist/retrobox-core-amd64.tar.gz
-          test "$(retrobox --version)" != ""
-          retrobox --components
-          test -f /etc/udev/rules.d/64-retrobox.rules
-          test -f /opt/retrobox/bin/retrobox
-          test -f /etc/retrobox/retrobox.ini
-          test -f /usr/local/share/applications/retrobox.desktop
-          grep -qx 'Exec=/usr/local/bin/retrobox' /usr/local/share/applications/retrobox.desktop
-          test -s /usr/local/share/icons/hicolor/48x48/apps/retrobox.png
-          test -s /usr/local/share/icons/hicolor/512x512/apps/retrobox.png
-          bash dist/install.sh --uninstall
-          test ! -e /opt/retrobox
-          test ! -e /usr/local/share/applications/retrobox.desktop
-          test ! -e /usr/local/share/icons/hicolor/48x48/apps/retrobox.png
 
   tests:
     strategy:
@@ -289,7 +219,7 @@ jobs:
   publish:
     # the continuous pre-release of a push, or the release asked for by hand
     if: github.event_name == 'push' || inputs.version != ''
-    needs: [tests, lint, build, tarball, smoke-test, smoke-test-rpm, install-test]
+    needs: [tests, lint, build, smoke-test, smoke-test-rpm]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -306,8 +236,8 @@ jobs:
       - name: Download the packages
         uses: actions/download-artifact@v8
         with:
+          name: retrobox-dist
           path: dist
-          merge-multiple: true
 
       - name: Publish the continuous pre-release
         if: inputs.version == ''

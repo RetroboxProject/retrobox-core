@@ -17,11 +17,11 @@ Exit status of the screen: 0 done, 10 declined (or a download cancelled),
 from __future__ import annotations
 
 import logging
-import os
 import subprocess
 from typing import TYPE_CHECKING, Final
 
 from retrobox.paths import ES_EXECUTABLE, FRONTEND_HOME
+from retrobox.utils.frontend import frontend_environment
 
 
 if TYPE_CHECKING:
@@ -35,7 +35,7 @@ EXIT_DECLINED: Final = 10
 EXIT_FAILED: Final = 11
 EXIT_UNAVAILABLE: Final = 12
 
-_HELP_TIMEOUT_S: Final = 5
+_HELP_TIMEOUT_S: Final = 15
 
 
 def _frontend_path() -> str | None:
@@ -52,6 +52,7 @@ def _frontend_path() -> str | None:
             check=False,
             capture_output=True,
             text=True,
+            env=frontend_environment(),
             timeout=_HELP_TIMEOUT_S,
         ).stdout
     except (OSError, subprocess.TimeoutExpired):
@@ -97,10 +98,8 @@ def run_task(  # pylint: disable=too-many-arguments
     if download:
         screen.append("--download")
     screen += ["--", *command]
-    # Controllers through the kernel's evdev devices, as for the frontend itself
-    env = {**os.environ, "SDL_VIDEODRIVER": "wayland,x11", "SDL_JOYSTICK_HIDAPI": "0"}
     try:
-        status = subprocess.run(screen, check=False, env=env).returncode
+        status = subprocess.run(screen, check=False, env=frontend_environment()).returncode
     except OSError:
         _logger.exception("cannot start the task screen")
         return EXIT_UNAVAILABLE

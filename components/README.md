@@ -17,15 +17,16 @@ retrobox-core does not know a component by name: what it needs from one, it read
 components' commands are their interface). A machine image (nx-debian) is not a component: it
 configures them through `/etc/retrobox`.
 
-This folder is where components are installed **from their tarball**, so a checkout of retrobox-core
-runs with them (`bin/retrobox`), and so does an install made with `install.sh`. Its content is not part
-of the repository.
+This folder is for the components that run **without their package**: retrostation and the overlay in
+the tarball of all of Retrobox (`packaging/tarball/build-tarball.sh`), and whatever a checkout of
+retrobox-core is tried with (`bin/retrobox`). Its content is not part of the repository.
 
-## Installing a component from its tarball
+## Putting a component here
 
 ```bash
-bin/retrobox --install-component ~/Descargas/retrobox-overlay-0.8.0-amd64.tar.gz
-bin/retrobox --install-component https://github.com/RetroboxProject/retrobox-overlay/releases/download/v0.8/retrobox-overlay-0.8.0-amd64.tar.gz
+../retrobox-overlay/scripts/package.sh --outdir components component             # built here
+../retrostation/packaging/build-component.sh ../retrostation components          # (after its build.sh)
+bin/retrobox --install-component retrobox-console-settings-0.5-all.tar.gz        # a tarball: a file or a URL
 bin/retrobox --components                 # what is installed, from where, and what it lacks
 bin/retrobox --remove-component overlay
 ```

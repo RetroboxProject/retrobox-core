@@ -1,0 +1,148 @@
+name: Tarball
+
+# The tarball of all of Retrobox, for the distributions without packages
+# (Bazzite, Arch...): this repository, with a Python of its own, and the main
+# branches of retrostation and retrobox-overlay, built for amd64 and arm64
+# (packaging/tarball/build-tarball.sh). install.sh installs it.
+#
+# Only by hand (the release.sh of RetroboxProject/apt runs it), with the version
+# of retrobox-core (e.g. v0.12): it goes in a release of its own, v0.12-tarball,
+# which is never the latest one, and which the repositories of apt and dnf leave
+# out. With no version, it only builds and tests.
+#
+# The secret SCREENSCRAPER_DEV_LOGIN is the one of retrostation (see its CI.md):
+# without it, the retrostation of the tarball has no ScreenScraper.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of retrobox-core (e.g. v0.12). Empty = build only.'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tarball
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    # an old one: its glibc is the oldest that the tarball runs with
+    container: debian:bookworm
+    env:
+      SCREENSCRAPER_DEV_LOGIN: ${{ secrets.SCREENSCRAPER_DEV_LOGIN }}
+    steps:
+      - name: Install git
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git ca-certificates
+          git config --global --add safe.directory '*'
+
+      # (all of the history: their versions come from the tags)
+      - uses: actions/checkout@v7
+        with: { path: retrobox-core, fetch-depth: 0 }
+      - uses: actions/checkout@v7
+        with: { path: retrostation, repository: RetroboxProject/retrostation, fetch-depth: 0 }
+      - uses: actions/checkout@v7
+        with: { path: retrobox-overlay, repository: RetroboxProject/retrobox-overlay, fetch-depth: 0 }
+
+      - name: Install what they are built with
+        run: |
+          retrostation/packaging/install-build-deps.sh
+          apt-get install -y -qq --no-install-recommends libxkbcommon-dev python3-pip
+          pip install --quiet --break-system-packages uv
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Mask the ScreenScraper login
+        run: retrostation/.github/scripts/mask-screenscraper.sh
+
+      - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -n "${VERSION}" && ! "${VERSION}" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Invalid version: ${VERSION}" >&2
+            exit 1
+          fi
+          retrobox-core/packaging/tarball/build-tarball.sh ${VERSION:+--version "${VERSION#v}"} --outdir dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tarball-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  test:
+    needs: build
+    name: test (${{ matrix.image }}, ${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        image: ["debian:bookworm", "ubuntu:latest", "fedora:latest", "opensuse/tumbleweed:latest"]
+        include:
+          - { arch: amd64, image: "archlinux:latest" } # (its image has no arm64)
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: ${{ matrix.image }}
+    steps:
+      # what the actions unpack with
+      - name: Tools
+        run: |
+          command -v tar >/dev/null && command -v gzip >/dev/null && exit 0
+          if command -v dnf >/dev/null; then dnf install -y -q tar gzip; else zypper --non-interactive install tar gzip; fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: tarball-${{ matrix.arch }}
+          path: dist
+
+      - name: Install, run and uninstall
+        env:
+          SCREENSCRAPER_DEV_LOGIN: ${{ secrets.SCREENSCRAPER_DEV_LOGIN }}
+        run: |
+          [[ -z "${SCREENSCRAPER_DEV_LOGIN}" ]] || export EXPECT_SCREENSCRAPER=1
+          bash packaging/tarball/smoke-test.sh dist/*.tar.gz
+
+  publish:
+    if: inputs.version != ''
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}-tarball
+        run: |
+          cd dist
+          sha256sum -- *.tar.gz > SHA256SUMS
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+            gh release upload "${TAG}" --repo "${GITHUB_REPOSITORY}" --clobber ./*
+          else
+            gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --latest=false \
+              --title "${TAG}" --notes "All of Retrobox in one folder, for the distributions without packages: see [install.sh](https://github.com/${GITHUB_REPOSITORY}#installation)." ./*
+          fi

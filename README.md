@@ -363,13 +363,13 @@ sudo dnf install ./retrobox-core-<version>-1.noarch.rpm   # same layout as the .
 **Any other distribution (install.sh), immutable ones included (Bazzite, Silverblue...):**
 
 ```bash
-curl -fsSL https://github.com/RetroboxProject/retrobox-core/releases/latest/download/install.sh | bash
-# options: --prefix DIR  --user  --version X.Y.Z  --continuous  --core-only  --uninstall  (see --help)
+curl -fsSL https://raw.githubusercontent.com/RetroboxProject/retrobox-core/main/install.sh | bash
+# options: --prefix DIR  --user  --version X.Y  --tarball FILE  --uninstall  (see --help)
 ```
 
-It unpacks three tarballs (x86_64 or aarch64) and asks nothing of the system's package manager: the one of the core, which has a Python of its own in `venv/` with all of its modules, retrostation, which is an AppImage there, and the overlay. Run it again to update. The core's one also runs from wherever it is unpacked: `retrobox/bin/retrobox`, and `retrobox/bin/retrobox --install-component FILE|URL` for the other two.
+It installs the tarball of all of Retrobox (`retrobox-amd64.tar.gz`, `retrobox-arm64.tar.gz`), which asks nothing of the system's package manager: this repository with a Python of its own in `venv/`, retrostation as an AppImage and the overlay, both in `components/`. Run it again to update. It also runs from wherever it is unpacked: `retrobox/bin/retrobox`. It is in releases of its own, whose tag ends in `-tarball` (`v0.12-tarball`), so the ones of the packages never have it.
 
-Every push to `main` publishes a rolling **continuous** pre-release (`X.Y.Z.<UTC timestamp>`, above the last release, below the next), so each build installs over the previous one: `install.sh --continuous`, or the [apt repository](https://github.com/RetroboxProject/apt) of the pre-releases. Real releases are published by hand: run the *build* workflow with a tag.
+Every push to `main` publishes a rolling **continuous** pre-release (`X.Y.Z.<UTC timestamp>`, above the last release, below the next), so each build installs over the previous one, with the [repositories of apt and dnf](https://github.com/RetroboxProject/apt) of the pre-releases. Real releases are published by hand: run the *build* workflow with a tag.
 
 `install.sh` leaves the same layout as the package: `/opt/retrobox` (or `/var/opt/retrobox` if `/opt` isn't writable, or `--prefix`), a `retrobox` launcher in `/usr/local/bin`, the application menu entry and its icon in `/usr/local/share` (the packages use `/usr/share`; `--user`, `~/.local/share`), the udev rules and uinput in `/etc`, and the optional `/etc/retrobox`. Without root, `--user` installs under `~/.local`: you have to be in the `input` group already, or the distribution has to give its users uinput (as the udev rules of Steam do). What it can't bring is what works with the desktop, which most of them have (`libxkbcommon`, `libnotify`, `wmctrl`, `scrot` or `grim`, `7z`...): `retrobox --doctor` says what is missing.
 
@@ -379,7 +379,8 @@ The core is modular. EmulationStation ([`retrostation`](https://github.com/Retro
 
 Each component describes itself in a manifest, `component.ini`: the commands and capabilities it provides, the components it needs (and from which version), the daemons Retrobox runs for it while EmulationStation runs (the overlay's input daemon is one) and the pages it adds to the settings window (the overlay's `overlay.ini`). retrobox-core reads the manifests instead of knowing the components by name; `retrobox --components` lists them and what each one lacks, and `retrobox --doctor` checks them. The format, and the tarball a component is installed from, are in [components/README.md](components/README.md).
 
-- **Tarballs:** `retrobox --install-component FILE|URL` installs a component's tarball into `components/<name>` of the install (a checkout's own `components/`, or `RETROBOX_COMPONENTS_DIR`), checked against the `SHA256SUMS` next to it; `--remove-component NAME` removes it. Their commands go first in the PATH of everything Retrobox starts. A component installed this way wins over its package, so a checkout can try a newer build.
+- **In `components/`:** a component is a folder in `components/<name>` of the install, or of a checkout (`RETROBOX_COMPONENTS_DIR` moves it). The tarball of all of Retrobox has retrostation and the overlay there; in a checkout, their own scripts build it (see [Running from the repo](#running-from-the-repo-development)), and `retrobox --install-component FILE|URL` unpacks one from a tarball, checked against the `SHA256SUMS` next to it. Their commands go first in the PATH of everything Retrobox starts. A component there wins over its package, so a checkout can try a newer build.
+- **The frontend** is `components/emulationstation` when it is there, whose program is an AppImage, and else `frontend/`, where retrostation's package puts an ordinary one. Both start the same way; an AppImage needs FUSE, and without it it unpacks itself in a temporary folder at every start, which `retrobox --doctor` warns about.
 
 - **Packages (.deb/.rpm):** `retrobox-core` only *recommends* `retrostation`, `retrobox-mangohud` and `retrobox-overlay` (0.5.5 or later); install them with the package manager. Those packages are built per architecture (amd64, arm64); the core is architecture-independent (`_all.deb`, `noarch.rpm`).
 - **Daemons:** the ones that a component declares (the overlay's input daemon) run as systemd user units while EmulationStation runs, also the ones of a tarball: Retrobox puts their unit in `$XDG_RUNTIME_DIR/systemd/user`, which needs no root nor a writable `/usr`. Without systemd they run as child processes.
@@ -390,12 +391,12 @@ Each component describes itself in a manifest, `component.ini`: the commands and
 
 Retrobox keeps the *operational* part (this tree: code, `share/`, `libexec/`, installed at `/opt/retrobox` by the packages and `install.sh`) apart from the *mutable* part (ROMs, BIOS, saves, themes, music, emulators... under `~/.local/share/retrobox`, `~/.local/state/retrobox` and `~/.config/retrobox`, see *Paths*). The tree is never written to at runtime, and a checkout holds no such content either.
 
-`bin/retrobox` runs straight from a clone, using the same user directories as an installed Retrobox, with the components installed from their tarballs into the clone's `components/` (ignored by git):
+`bin/retrobox` runs straight from a clone, using the same user directories as an installed Retrobox, with the components of the clone's `components/` (ignored by git), or else the ones of their packages:
 
 ```bash
 git clone https://github.com/RetroboxProject/retrobox-core && cd retrobox-core
-bin/retrobox --install-component ~/Downloads/retrostation-*-amd64.tar.gz \
-    ~/Downloads/retrobox-overlay-*-amd64.tar.gz      # files or release URLs
+../retrobox-overlay/scripts/package.sh --outdir components component
+../retrostation/packaging/build.sh && ../retrostation/packaging/build-component.sh ../retrostation components
 bin/retrobox --components                             # what is there, and what it lacks
 bin/retrobox --doctor
 bin/retrobox
@@ -408,10 +409,10 @@ You need the dependencies of `tools/deps/*.list` (and `pip install -r requiremen
 ```bash
 packaging/deb/build-deb.sh           # dist/retrobox-core_<version>_all.deb
 packaging/rpm/build-rpm.sh           # dist/retrobox-core-<version>-1.noarch.rpm (needs rpmbuild)
-packaging/tarball/build-tarball.sh   # dist/retrobox-core-<amd64|arm64>.tar.gz (for install.sh; needs uv and gcc)
+packaging/tarball/build-tarball.sh   # dist/retrobox-<amd64|arm64>.tar.gz, with ../retrostation and ../retrobox-overlay
 ```
 
-The GitHub Actions workflow runs the checks below, builds the three and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. It only runs by hand (`workflow_dispatch`, which `release-dispatch` triggers): with a `version` (e.g. `v0.3`) it publishes the packages, `install.sh` and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release); without one it only builds and tests. Pushes and pull requests build nothing, so run `dev/check.sh` before pushing. Only `vX.Y` and `vX.Y.0` are full releases; any other `vX.Y.Z` is a pre-release.
+The GitHub Actions workflow runs the checks below, builds the first two and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. Every push to `main` publishes the continuous pre-release; run by hand with a `version` (e.g. `v0.3`), it publishes the packages and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release), and without one it only builds and tests. The *Tarball* workflow makes the third one, with the main branches of the other two repositories, only by hand. The `release.sh` of [RetroboxProject/apt](https://github.com/RetroboxProject/apt) runs all of them at once.
 
 ### Tests and checks
 

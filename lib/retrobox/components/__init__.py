@@ -79,7 +79,7 @@ def core_version() -> str:
     try:
         result = subprocess.run(
             ["git", "-C", str(RETROBOX_ROOTDIR), "describe", "--tags", "--abbrev=0",
-             "--match", "v[0-9]*"],
+             "--match", "v[0-9]*", "--exclude", "*-tarball"],
             capture_output=True, text=True, timeout=5, check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
