@@ -36,7 +36,7 @@ from .hooks import call_game_hooks
 from .hud import setup_hud
 from .idle_inhibit import inhibit_idle
 from .pad_profile import build_session_profile, effective_bindings, find_profile
-from .power import apply_power_profile, restore_power_profile
+from .power import power_profile
 from .process import run_command
 from .session import GameInputs, GameSession, effective_core
 
@@ -131,15 +131,16 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     if not configure_emulator(original_rom):
         require_bios(args.system, system.config.emulator, effective_core(system))
 
-    # power profiles
-    previous_power_profile = apply_power_profile(system.config.get("power_profile", "balanced"))
-
     game_metadata = metadata.get_games_meta_data(ES_GAMES_METADATA, args.system, rom)
 
     exit_code = 0
-    with wheelsUtils.configure_wheels(
-        player_controllers, system, game_metadata
-    ) as (controllers, wheels):
+    with (
+        power_profile(str(system.config.get("power_profile", ""))),
+        wheelsUtils.configure_wheels(player_controllers, system, game_metadata) as (
+            controllers,
+            wheels,
+        ),
+    ):
         with _game_rom_context(system, generator, rom, original_rom) as game_rom:
             exit_code = _run_game(
                 GameSession(
@@ -153,8 +154,7 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
                     inputs=GameInputs(
                         controllers=controllers, wheels=wheels, monitor=monitor
                     ),
-                ),
-                previous_power_profile,
+                )
             )
     return exit_code
 
@@ -168,8 +168,8 @@ def _prepare_game_environment(system: Emulator) -> None:
     os.environ.update({"SDL_RENDER_VSYNC": system.config["sdlvsync"]})
 
 
-def _run_game(session: GameSession, previous_power_profile: str | None) -> int:
-    """Run hooks and the emulator for a game, restoring the power profile at the end."""
+def _run_game(session: GameSession) -> int:
+    """Run hooks and the emulator for a game."""
     try:
         _prepare_game_environment(session.system)
 
@@ -190,7 +190,6 @@ def _run_game(session: GameSession, previous_power_profile: str | None) -> int:
         set_phase(Phase.ENDING)
         clear_state()
         SESSION_PAD_PROFILE.unlink(missing_ok=True)
-        restore_power_profile(previous_power_profile)
         ES_GAME_INFO.unlink(missing_ok=True)
 
 

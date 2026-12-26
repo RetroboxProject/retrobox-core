@@ -139,18 +139,16 @@ The Eden and Ryujinx generators were adapted from a third-party batocera package
 
 Console mode is Retrobox's way of making EmulationStation a console's only screen: Retrobox is started with `--console`, and EmulationStation's *Quit* opens batocera's full quit menu (restart, suspend, shut down) instead of asking whether to quit it, and EmulationStation cannot be quit from its menus, F4 or with Alt+F4 (retrobox-emulationstation's patch 0015); Retrobox writes `ShowOnlyExit` and `ShowExit` in `es_settings.cfg` before it starts. Console mode is on only with `--console`: it is not a setting of retrobox.ini, so nothing turns it off except not passing the argument (Retrobox's session scripts pass it). With it and no system settings program, nothing is offered.
 
-In console mode, EmulationStation's *System settings* also offer the machine's **time zone**, **keyboard layout and variant**, **language** and, in the same menu, the **main screen and its resolution**, as batocera's do (retrobox-emulationstation's patches 0019, 0020 and 0022). Those are the system's settings, not Retrobox's, so Retrobox doesn't set them: what turns the machine into a console (its session, its user and their permissions) provides a program that does, and Retrobox only tells EmulationStation where it is. That program is `[core] system_settings` in `retrobox.ini`, else `retrobox-system-settings` from the `PATH`; in console mode its path goes into `es_settings.cfg` (`RetroboxSystemSettings`), and with none these settings are not offered (the language is then EmulationStation's own, as on a desktop). EmulationStation runs it as:
+Retrobox changes nothing of the computer it runs on: that is the desktop's, or, on a console, [retrobox-system-settings](https://github.com/RetroboxProject/retrobox-system-settings)'s. Each thing has one owner:
 
-```
-<program> timezone get | set ZONE
-<program> keyboard get | list-layouts | list-variants LAYOUT | set LAYOUT [VARIANT]
-<program> locale get | list | set LANGUAGE
-<program> display available | outputs | modes [OUTPUT] | get | set OUTPUT MODE | restart
-```
+| | retrobox-core | retrobox-system-settings |
+|---|---|---|
+| Where | anywhere | only a machine that Retrobox has for itself (Debian for now) |
+| Updates | its own packages, with the desktop's password window (`retrobox --update`) | all of the machine: Debian, Flatpak and Retrobox (`retrobox-update`) |
+| Time zone, clock, keyboard, language, screen, sound, brightness, session | never | yes |
+| While a game runs | the computer stays awake, and the power profile and video mode chosen for that game are set, and given back as they were | |
 
-`get` prints the value (`<layout> <variant>` for the keyboard, `none` when there is no variant; a language is `es_ES`), the lists print `<code> <description>` lines, and a failure exits non-zero with the reason as its last line, which EmulationStation shows. After a new keyboard layout or language EmulationStation offers to restart, so the session starts with it. In console mode the language EmulationStation offers is the system's: any of those it has a translation for (`locale set` generates its locale when the system lacks it); choosing one sets the system's and EmulationStation's. Without such a program (a desktop) nothing of the system is changed: neither its language, nor its locales, nor any package that is not of Retrobox.
-
-`display` is the main screen and its resolution: `outputs` lists the connected outputs (`<name> <description>`), `modes` an output's (`<WxH@Hz> <description>`; no output or `auto`: the one in use), `get` prints the saved choice (`<output> <mode>`, `auto` for either), `set` saves one (refusing what isn't there), `available` exits 0 when the session can read and set its outputs (without it the two entries are not offered) and `restart` starts the session over. Saving changes nothing on screen: EmulationStation restarts the session when its menu is left, and the session applies the choice before Retrobox starts, as batocera does.
+Retrobox only tells EmulationStation where the program with those settings is: `[core] system_settings` in `retrobox.ini`, else `retrobox-system-settings` from the `PATH`. In console mode its path goes into `es_settings.cfg` (`RetroboxSystemSettings`), and EmulationStation runs it (its README has the commands); with none, and always on a desktop, EmulationStation does not offer them.
 
 ## New components
 

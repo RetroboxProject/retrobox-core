@@ -46,10 +46,6 @@ _DECORATIONS_DEF_DIR: Final = check_env_dirs("BEZELS_DEFAULT_DIR", DATA_DIR / "d
 
 _SYSTEM_SCRIPTS: Final = SHARE_DIR / "scripts"
 
-# Internal executables (not meant to be run by hand): libexec/stubs/ are the
-# helper commands configgen calls (resolution, keyboard layout...).
-NVIDIA_POWERD_SCRIPT: Final = LIBEXEC_DIR / "nvidia-powerd-service"
-
 # ---------------------------------------------------------------------------
 # MangoHud (retrobox's own build, with bezel support)
 #

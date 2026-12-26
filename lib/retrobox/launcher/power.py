@@ -1,153 +1,85 @@
-"""Power profile handling (powerprofilesctl) and nvidia-powerd management."""
+"""The power profile a game asks for, only while it runs.
+
+A game with no profile chosen changes nothing: the power of the computer is the
+desktop's. One with it is given back as it was found.
+"""
 
 from __future__ import annotations
 
+import contextlib
 import logging
-import os
 import shutil
 import subprocess
+from typing import TYPE_CHECKING, Final
 
-from retrobox.paths import NVIDIA_POWERD_SCRIPT
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 _logger = logging.getLogger(__name__)
 
-_POWER_PROFILES_BIN = "powerprofilesctl"
-_VALID_POWER_PROFILES = {"power-saver", "balanced", "performance"}
-_NVIDIA_POWERD_TIMEOUT = 15
-_NVIDIA_POWERD_UNIT = "nvidia-powerd.service"
+_PROFILES: Final = ("power-saver", "balanced", "performance")
+_NVIDIA_POWERD: Final = "nvidia-powerd"
+"""NVIDIA's Dynamic Boost daemon: the "performance" of the laptops that have it."""
 
 
-def _nvidia_powerd_is_active() -> bool | None:
-    """Whether nvidia-powerd.service is active; None if it can't be told.
-
-    `systemctl is-active` needs no privileges, so asking first avoids a
-    sudo call (and its possible password prompt) when nothing has to change.
-    """
+def _run(*command: str) -> str | None:
+    """What the command says; None (and why, in the log) when it fails."""
     try:
-        result = subprocess.run(
-            ["systemctl", "is-active", "--quiet", _NVIDIA_POWERD_UNIT],
-            check=False,
-            capture_output=True,
-            stdin=subprocess.DEVNULL,
-            timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return result.returncode == 0
-
-
-def _set_nvidia_powerd(enable: bool) -> None:
-    """Start or stop nvidia-powerd.service via the nvidia-powerd-service script.
-
-    Never raises: only logs warnings if something fails.
-
-    Makes sure the 'nvidia-powerd' binary actually exists on the system
-    before attempting anything, guaranteeing full compatibility with
-    AMD, Intel, Apple, Qualcomm, older Nvidia systems, or devices like
-    the Switch.
-    """
-    # 1. Check that our helper script exists and is executable
-    if not NVIDIA_POWERD_SCRIPT.is_file() or not os.access(NVIDIA_POWERD_SCRIPT, os.X_OK):
-        _logger.debug(
-            "%s not found or not executable, skipping nvidia-powerd management",
-            NVIDIA_POWERD_SCRIPT,
-        )
-        return
-
-    # 2. Check that the real system binary exists in PATH.
-    # If it doesn't, abort silently. This protects systems without nvidia-powerd.
-    if shutil.which("nvidia-powerd") is None:
-        _logger.debug(
-            "nvidia-powerd binary not found in system PATH, skipping nvidia-powerd management"
-        )
-        return
-
-    if _nvidia_powerd_is_active() is enable:
-        _logger.debug("nvidia-powerd already %s", "active" if enable else "inactive")
-        return
-
-    action = "start" if enable else "stop"
-    try:
-        subprocess.run(
-            [NVIDIA_POWERD_SCRIPT, action],
+        return subprocess.run(
+            command,
             check=True,
             capture_output=True,
             stdin=subprocess.DEVNULL,
             text=True,
-            timeout=_NVIDIA_POWERD_TIMEOUT,
-        )
-        _logger.info("nvidia-powerd %s", "started" if enable else "stopped")
-    except subprocess.CalledProcessError as err:
-        _logger.warning(
-            "failed to %s nvidia-powerd: %s", action, err.stderr.strip() if err.stderr else err
-        )
+            timeout=15,
+        ).stdout.strip()
     except (OSError, subprocess.SubprocessError) as err:
-        _logger.warning("failed to %s nvidia-powerd: %s", action, err)
-
-
-def _powerprofilesctl(*args: str) -> subprocess.CompletedProcess[str]:
-    """Run powerprofilesctl with the given arguments, raising on failure."""
-    return subprocess.run(
-        [_POWER_PROFILES_BIN, *args],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-
-
-def apply_power_profile(desired_profile: str) -> str | None:
-    """Apply the requested power profile.
-
-    Also starts nvidia-powerd if the profile is 'performance', and stops it in
-    any other case.
-
-    Returns:
-        The profile that was active before, or None if it couldn't be read or
-        powerprofilesctl isn't available.
-    """
-    desired_profile = (desired_profile or "balanced").strip().lower()
-    if desired_profile not in _VALID_POWER_PROFILES:
-        _logger.warning("unknown power_profile '%s', falling back to 'balanced'", desired_profile)
-        desired_profile = "balanced"
-
-    # nvidia-powerd management: independent of powerprofilesctl.
-    _set_nvidia_powerd(desired_profile == "performance")
-
-    if shutil.which(_POWER_PROFILES_BIN) is None:
-        _logger.debug("%s not found, skipping power profile management", _POWER_PROFILES_BIN)
+        reason = (getattr(err, "stderr", None) or "").strip() or err
+        _logger.warning("%s: %s", " ".join(command), reason)
         return None
 
-    previous_profile = None
+
+@contextlib.contextmanager
+def _profile(wanted: str) -> Iterator[None]:
+    """power-profiles-daemon's profile."""
+    previous = _run("powerprofilesctl", "get") if shutil.which("powerprofilesctl") else None
+    if previous in (None, "", wanted) or _run("powerprofilesctl", "set", wanted) is None:
+        yield
+        return
+    _logger.info("power profile: %s (it was %s)", wanted, previous)
     try:
-        previous_profile = _powerprofilesctl("get").stdout.strip()
-        _logger.debug("current power profile before launch: %s", previous_profile)
-    except (OSError, subprocess.SubprocessError) as err:
-        _logger.warning("could not read current power profile: %s", err)
-
-    if previous_profile == desired_profile:
-        _logger.debug("power profile already '%s', nothing to do", desired_profile)
-        return previous_profile
-
-    try:
-        _powerprofilesctl("set", desired_profile)
-        _logger.info("power profile set to '%s'", desired_profile)
-    except (OSError, subprocess.SubprocessError) as err:
-        _logger.warning("failed to set power profile to '%s': %s", desired_profile, err)
-
-    return previous_profile
+        yield
+    finally:
+        _run("powerprofilesctl", "set", str(previous))
 
 
-def restore_power_profile(previous_profile: str | None) -> None:
-    """Restore the power profile that was active before the game started."""
-    # nvidia-powerd should only stay active if we're going back to
-    # 'performance'; for 'balanced', 'power-saver', or no valid previous
-    # profile, it gets stopped.
-    _set_nvidia_powerd(previous_profile == "performance")
+def _nvidia_powerd_is_stopped() -> bool:
+    if not shutil.which(_NVIDIA_POWERD) or not shutil.which("systemctl"):
+        return False
+    command = ("systemctl", "is-active", "--quiet", _NVIDIA_POWERD)
+    return subprocess.run(command, check=False).returncode != 0
 
-    if not previous_profile or previous_profile not in _VALID_POWER_PROFILES:
+
+@contextlib.contextmanager
+def _nvidia_powerd() -> Iterator[None]:
+    """nvidia-powerd running (system/polkit has the rule that needs no password)."""
+    systemctl = ("systemctl", "--no-ask-password")
+    if not _nvidia_powerd_is_stopped() or _run(*systemctl, "start", _NVIDIA_POWERD) is None:
+        yield
         return
     try:
-        _powerprofilesctl("set", previous_profile)
-        _logger.info("power profile restored to '%s'", previous_profile)
-    except (OSError, subprocess.SubprocessError) as err:
-        _logger.warning("failed to restore power profile to '%s': %s", previous_profile, err)
+        yield
+    finally:
+        _run(*systemctl, "stop", _NVIDIA_POWERD)
+
+
+@contextlib.contextmanager
+def power_profile(wanted: str) -> Iterator[None]:
+    """The computer with this power profile; as it is when it is none of them."""
+    wanted = wanted.strip().lower()
+    if wanted not in _PROFILES:
+        yield
+        return
+    boost = _nvidia_powerd() if wanted == "performance" else contextlib.nullcontext()
+    with _profile(wanted), boost:
+        yield

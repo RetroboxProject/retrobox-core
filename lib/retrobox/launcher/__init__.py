@@ -6,7 +6,7 @@ Each module owns one concern of launching a game:
 * ``session``: the data shared by every step of one launch.
 * ``runner``: the launch sequence itself, from ROM to exit code.
 * ``process``: running the emulator command and mapping its exit status.
-* ``power``: power profiles and ``nvidia-powerd``.
+* ``power``: the power profile a game asks for, while it runs.
 * ``hooks``: the ``retrohook`` script runner.
 * ``emulator_setup``: which emulators Retrobox can install, and whether a game's is
   missing (EmulationStation asks, and offers the install on its own task screen).
