@@ -6,15 +6,15 @@ the overlay's hotkeys and the pads' key mappings) is one. retrobox-core knows
 none of them by name: it starts every one it finds and stops them when
 EmulationStation ends.
 
-Where the systemd user manager runs, the component comes from a package and
-its unit is installed, the daemon runs as that unit: systemd restarts it if
-it crashes, logs it to the journal and, when it stops, takes the daemon's
-children with it. The unit is never enabled: Retrobox starts it here and
-stops it when EmulationStation ends. It cannot inherit this process's
-environment, so it reads it from ``$XDG_RUNTIME_DIR/retrobox/<env_file>``,
-written just before. Elsewhere (another init, no user manager, a component
-installed from its tarball, whose unit would run another binary) the
-daemon runs as a child process.
+Where the systemd user manager runs, the daemon runs as its unit: systemd
+restarts it if it crashes, logs it to the journal and, when it stops, takes the
+daemon's children with it. A package installs that unit; a component from a
+tarball has it in its ``share/``, and it is put in ``$XDG_RUNTIME_DIR/systemd/user``
+while it runs, which needs no root and works on immutable systems. The unit is
+never enabled: Retrobox starts it here and stops it when EmulationStation ends.
+It cannot inherit this process's environment, so it reads it from
+``$XDG_RUNTIME_DIR/retrobox/<env_file>``, written just before. Elsewhere
+(another init, no user manager) the daemon runs as a child process.
 
 Either way it is told this process's PID (``RETROBOX_PARENT_PID``, and
 ``{parent_pid}`` in its command line) and must stop on its own when it ends,
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -49,6 +50,8 @@ _NO_STDIO: Final = {
     "stdout": subprocess.DEVNULL,
     "stderr": subprocess.DEVNULL,
 }
+_SYSTEMD: Final = Path("/run/systemd/system")
+_EXEC_START: Final = re.compile(r"^ExecStart=\S+", re.MULTILINE)
 _SYSTEMCTL_TIMEOUT_S: Final = 10.0
 _STOP_TIMEOUT_S: Final = 3.0
 
@@ -68,12 +71,16 @@ class RunningService:
     service: Service
     process: subprocess.Popen[bytes] | None = None
     env_file: Path | None = None
+    unit_file: Path | None = None  # written here, for a component from a tarball
 
     def stop(self) -> None:
         """Stop it (and what it started)."""
         if self.env_file is not None:
             _systemctl("stop", self.service.systemd_unit)
             self.env_file.unlink(missing_ok=True)
+            if self.unit_file is not None:
+                self.unit_file.unlink(missing_ok=True)
+                _systemctl("daemon-reload")
             return
         if self.process is None or self.process.poll() is not None:
             return
@@ -103,16 +110,13 @@ def _systemctl(*args: str) -> subprocess.CompletedProcess[str] | None:
         return None
 
 
-def _unit_env_file(component: Component, service: Service) -> Path | None:
-    """Where the service's unit reads its environment, if the unit can be used.
+def _runtime_dir(service: Service) -> Path | None:
+    """``$XDG_RUNTIME_DIR`` (the unit's ``%t``), if the service can run as a unit.
 
-    It needs a unit and an environment file in the manifest, a component
-    from a package (a tarball's binary is not the one the unit runs),
-    systemd as the init (``/run/systemd/system``), a user manager this
-    process can reach, the unit installed and ``$XDG_RUNTIME_DIR`` (the
-    unit's ``%t``).
+    It needs a unit and an environment file in the manifest, and systemd as the
+    init (``_SYSTEMD``).
     """
-    if not service.systemd_unit or not service.env_file or component.from_tarball:
+    if not service.systemd_unit or not service.env_file:
         return None
     if "/" in service.env_file or service.env_file.startswith("."):
         _logger.warning(
@@ -120,13 +124,16 @@ def _unit_env_file(component: Component, service: Service) -> Path | None:
         )
         return None
     runtime = os.environ.get("XDG_RUNTIME_DIR", "").strip()
-    if not runtime or not Path("/run/systemd/system").is_dir():
+    if not runtime or not _SYSTEMD.is_dir():
         return None
-    result = _systemctl("show", "--property=LoadState", "--value", service.systemd_unit)
-    if result is None or result.returncode != 0 or result.stdout.strip() != "loaded":
-        _logger.info("%s is not available: %s runs as a child", service.systemd_unit, service.name)
-        return None
-    return Path(runtime) / "retrobox" / service.env_file
+    return Path(runtime)
+
+
+def _unit_text(component: Component, service: Service) -> str:
+    """The unit of a component from a tarball, made to run the tarball's binary."""
+    text = (component.root / "share" / service.systemd_unit).read_text(encoding="utf-8")
+    program = str(component.command(service.argv[0])).replace("%", "%%")
+    return _EXEC_START.sub(lambda _: f'ExecStart="{program}"', text)
 
 
 def _quoted(value: str) -> str:
@@ -152,6 +159,15 @@ def env_file_text(env: dict[str, str]) -> str:
     return "".join(f"{line}\n" for line in lines)
 
 
+def _write_private(path: Path, text: str) -> None:
+    """Write a file of the user alone, replacing it in one go."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.chmod(0o600)
+    temporary.replace(path)
+
+
 def command_line(component: Component, service: Service, parent_pid: int) -> list[str] | None:
     """The service's command line, its program resolved; None if it is missing."""
     program = component.command(service.argv[0]) if service.argv else None
@@ -168,11 +184,9 @@ def _start(component: Component, service: Service, env: dict[str, str]) -> Runni
             service.argv[0] if service.argv else "?", component.name, service.name,
         )
         return None
-    env_file = _unit_env_file(component, service)
-    if env_file is not None:
-        started = _start_unit(service, env, env_file)
-        if started is not None:
-            return started
+    runtime = _runtime_dir(service)
+    if runtime is not None and (started := _start_unit(component, service, env, runtime)):
+        return started
     try:
         # its own session, its output nowhere (it logs to its own file)
         # pylint: disable-next=consider-using-with  # stopped by RunningService.stop()
@@ -184,28 +198,32 @@ def _start(component: Component, service: Service, env: dict[str, str]) -> Runni
     return RunningService(service=service, process=process)
 
 
-def _start_unit(service: Service, env: dict[str, str], env_file: Path) -> RunningService | None:
+def _start_unit(
+    component: Component, service: Service, env: dict[str, str], runtime: Path
+) -> RunningService | None:
     """Start the unit with this environment; None if it did not start."""
+    running = RunningService(service, env_file=runtime / "retrobox" / service.env_file)
     try:
-        env_file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        temporary = env_file.with_suffix(".tmp")
-        temporary.write_text(env_file_text(env), encoding="utf-8")
-        temporary.chmod(0o600)
-        temporary.replace(env_file)
+        _write_private(running.env_file, env_file_text(env))
+        if component.from_tarball:
+            running.unit_file = runtime / "systemd" / "user" / service.systemd_unit
+            _write_private(running.unit_file, _unit_text(component, service))
+            _systemctl("daemon-reload")
     except OSError as err:
-        _logger.warning("cannot write %s: %s", env_file, err)
+        _logger.warning("cannot write the files of %s: %s", service.systemd_unit, err)
+        running.stop()
         return None
     # restart: a unit left running (it should not be) takes this environment too
     result = _systemctl("restart", service.systemd_unit)
     if result is None or result.returncode != 0:
-        _logger.warning(
-            "cannot start %s: %s",
-            service.systemd_unit, result.stderr.strip() if result else "systemctl failed",
+        _logger.info(
+            "cannot start %s, %s runs as a child: %s",
+            service.systemd_unit, service.name, result.stderr.strip() if result else "no systemctl",
         )
-        env_file.unlink(missing_ok=True)
+        running.stop()
         return None
     _logger.info("%s started (%s)", service.name, service.systemd_unit)
-    return RunningService(service=service, env_file=env_file)
+    return running
 
 
 def start_services(

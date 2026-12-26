@@ -35,7 +35,7 @@ run a newer build than the system's. `RETROBOX_COMPONENTS_DIR` (`:`-separated) m
 Installing into an `/opt/retrobox` tree needs `sudo`.
 
 A tarball only brings what can run from a folder: what needs root and a fixed place on the system
-(udev rules, polkit, PAM, sudoers, LightDM, logind, systemd units) only comes with the component's
+(udev rules, polkit, PAM, sudoers, LightDM, logind, system units) only comes with the component's
 `.deb`/`.rpm`. `retrobox --doctor` says what each component lacks.
 
 ## The tarball
@@ -79,7 +79,7 @@ capabilities = overlay task-screen input-daemon on-screen-keyboard
 
 [service:inputd]                ; a daemon Retrobox runs while EmulationStation runs (any number)
 exec = retrobox-inputd --parent {parent_pid}  ; must stop when that process ends
-systemd_unit = retrobox-inputd.service        ; optional: run as this user unit when it comes from a package
+systemd_unit = retrobox-inputd.service        ; optional: its user unit, which a tarball has in share/
 env_file = inputd.env           ; the environment for the unit, in $XDG_RUNTIME_DIR/retrobox
 
 [settings]                      ; pages for retrobox --settings, for a file of its own

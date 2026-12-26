@@ -276,6 +276,41 @@ def test_a_tarball_component_daemon_runs_as_a_child(
     assert running[0].process.poll() is not None
 
 
+def test_a_tarball_component_daemon_runs_as_a_unit(
+    dirs: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With systemd, its unit is in the runtime directory while it runs, with its own binary."""
+    calls = tmp_path / "calls"
+    systemctl = tmp_path / "bin" / "systemctl"
+    systemctl.parent.mkdir()
+    systemctl.write_text(f'#!/bin/sh\necho "$2" >> {calls}\n', encoding="utf-8")
+    systemctl.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{systemctl.parent}:{os.environ['PATH']}")
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "run"))
+    monkeypatch.setattr(services, "_SYSTEMD", tmp_path)
+    root = _component(
+        dirs[0], "tool",
+        _manifest("tool", extra=(
+            "[service:daemon]\nexec = retrobox-tool --parent {parent_pid}\n"
+            "systemd_unit = retrobox-tool.service\nenv_file = tool.env\n"
+        )),
+        commands=("retrobox-tool",),
+    )
+    (root / "share").mkdir(exist_ok=True)
+    (root / "share" / "retrobox-tool.service").write_text(
+        "[Service]\nType=exec\nExecStart=/usr/bin/retrobox-tool -x\n", encoding="utf-8"
+    )
+    running = services.start_services({"A": "b"})
+    unit = tmp_path / "run" / "systemd" / "user" / "retrobox-tool.service"
+    assert running[0].process is None
+    assert f'ExecStart="{root}/bin/retrobox-tool" -x\n' in unit.read_text(encoding="utf-8")
+    assert 'A="b"' in (tmp_path / "run" / "retrobox" / "tool.env").read_text(encoding="utf-8")
+    services.stop_services(running)
+    assert not unit.exists()
+    assert calls.read_text(encoding="utf-8").split() == [
+        "daemon-reload", "restart", "stop", "daemon-reload"]
+
+
 def test_a_missing_daemon_is_skipped(dirs: tuple[Path, Path]) -> None:
     """A service whose program is nowhere starts nothing."""
     tarballs, _ = dirs
