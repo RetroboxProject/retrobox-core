@@ -14,6 +14,7 @@
 #   ${SYSCONF_DIR}/retrobox.ini.d/         drop-ins (empty)
 #   ${BIN_LINK}                            symlink -> ${INSTALL_ROOT}/bin/retrobox
 #   /usr/lib/udev/rules.d/                 udev rules
+#   /usr/share/polkit-1/actions/           polkit action (the packages of the emulators)
 #   /usr/share/applications/retrobox.desktop
 #   /usr/share/retrobox/fonts              symlink -> ${INSTALL_ROOT}/share/fonts
 #   /usr/share/icons/hicolor/<N>x<N>/apps/retrobox.png   (menu icon, see below)
@@ -130,6 +131,11 @@ install -m 644 "${SRC}/system/udev/64-retrobox.rules" "${UDEV_DIR}/64-retrobox.r
 MODULES_DIR="${DESTDIR}/usr/lib/modules-load.d"
 mkdir -p "${MODULES_DIR}"
 install -m 644 "${SRC}/system/modules-load.d/retrobox.conf" "${MODULES_DIR}/retrobox.conf"
+
+# --- 3b. polkit action (libexec/retrobox-packages, run with pkexec) -----------
+mkdir -p "${DESTDIR}/usr/share/polkit-1/actions"
+sed -e "s|@PREFIX@|${INSTALL_ROOT}|g" "${SRC}/system/polkit/org.retroboxproject.core.policy.in" \
+    >"${DESTDIR}/usr/share/polkit-1/actions/org.retroboxproject.core.policy"
 
 # --- 4. Desktop entry + icon ------------------------------------------------
 # The logo's neon glow is an SVG blur filter, which Qt (KDE's menus) doesn't

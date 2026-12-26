@@ -1,8 +1,7 @@
 """Run installers and downloads on EmulationStation's task screen.
 
 Retrobox has no screen of its own for them: ``emulationstation --task`` shows
-the question, the installer's output (and takes the keyboard for it, e.g. for
-a sudo password) and the buttons, in the frontend's own look. It runs in a
+the question, the installer's output (and takes the keyboard for it) and the buttons, in the frontend's own look. It runs in a
 process of its own, so none of it stays resident while a game runs. Without
 the frontend installed nothing is run: whoever prefers that installs and
 updates the emulators and the default content by hand

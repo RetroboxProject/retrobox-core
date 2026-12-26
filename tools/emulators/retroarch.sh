@@ -122,8 +122,7 @@ function install_appimage() {
 # The buildbot's aarch64 build: only the retroarch binary (desktop OpenGL,
 # Vulkan, Wayland, X11, KMS; glibc 2.34 or newer), linked against the
 # distribution's libraries, which are installed first. The assets are
-# downloaded as for a source build. If a library is still missing, the next
-# method (source) is tried.
+# downloaded as for a source build. If a library is still missing, it is built.
 function install_archive() {
     [[ "${ARCH}" == "aarch64" ]] || unavailable "The buildbot's bare RetroArch binary is only used on aarch64."
     install_packages \
@@ -141,7 +140,11 @@ function install_archive() {
     binary="$(find "${TMP_DIR}/RetroArch" -name retroarch -type f | head -n 1)"
     [[ -n "${binary}" ]] || die "RetroArch.7z holds no retroarch binary"
     missing="$(ldd "${binary}" 2>&1 | awk '/not found/ { print $1 }' | tr '\n' ' ')"
-    [[ -z "${missing}" ]] || unavailable "The buildbot's RetroArch needs libraries this system lacks: ${missing}"
+    if [[ -n "${missing}" ]]; then
+        log_warn "The buildbot's RetroArch needs libraries this system lacks: ${missing}"
+        install_source
+        return
+    fi
     mkdir -p "${STAGE}/bin"
     install -m 755 "${binary}" "${STAGE}/bin/retroarch"
     require_executable bin/retroarch

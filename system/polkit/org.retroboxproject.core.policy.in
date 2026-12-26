@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>RetroboxProject</vendor>
+  <vendor_url>https://github.com/RetroboxProject/retrobox-core</vendor_url>
+
+  <!-- libexec/retrobox-packages, that the installers of the emulators run with pkexec -->
+  <action id="org.retroboxproject.core.packages">
+    <description>Install the packages that an emulator needs</description>
+    <message>Authentication is required to install the packages that the emulator needs.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@PREFIX@/libexec/retrobox-packages</annotate>
+  </action>
+</policyconfig>

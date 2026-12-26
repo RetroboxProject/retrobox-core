@@ -23,3 +23,5 @@ scrot
 grim
 # retrobox-emukill asks the game's windows to close before it signals: wmctrl on X11 sessions (wlrctl on Wayland ones, where it is optional)
 wmctrl
+# the password of what needs root: the updates, and the packages of the emulators
+/usr/bin/pkexec

@@ -77,6 +77,7 @@ fi
 /usr/bin/retrobox
 /usr/lib/udev/rules.d/64-retrobox.rules
 /usr/lib/modules-load.d/retrobox.conf
+/usr/share/polkit-1/actions/org.retroboxproject.core.policy
 /usr/share/applications/retrobox.desktop
 # listed one by one: a glob would miss the 512 px link (its target is in /opt)
 /usr/share/icons/hicolor/16x16/apps/retrobox.png

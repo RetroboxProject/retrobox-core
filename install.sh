@@ -424,6 +424,14 @@ if [[ -n "${UDEV_DIR}" ]]; then
     fi
 fi
 
+# What the installers of the emulators say when they ask for the password
+if [[ "${USER_MODE}" -eq 0 ]] && can_write /usr/share/polkit-1/actions; then
+    policy=/usr/share/polkit-1/actions/org.retroboxproject.core.policy
+    sed "s|@PREFIX@|${PREFIX}|g" "${WORK}/x/extras/$(basename "${policy}").in" >"${WORK}/policy"
+    priv install -D -m 644 "${WORK}/policy" "${policy}"
+    record "${policy}"
+fi
+
 # Keyboards and mice are not covered by the seat ACLs: without the "input"
 # group RetroArch's udev driver cannot read the keyboard. With sudo the helper
 # picks the invoking user from SUDO_USER.

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# retrobox-packages: all that the installers of the emulators do as root, which is to install packages of the repositories of
+# the system. tools/lib/installer.sh starts it once, with pkexec (so the password is asked for once, however long the build is),
+# writes what it needs and reads how each thing went:
+#
+#   update               the lists of the packages
+#   install PACKAGE...   plain names (with =VERSION if need be): no options, paths or addresses
+#
+# It ends with the installer. On a Retrobox console no password is asked for (the polkit rule of retrobox-system-settings).
+set -u
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive
+readonly NAME='^[A-Za-z0-9][A-Za-z0-9+.:_=~-]*$'
+
+run() {
+    local command="$1" package
+    shift
+    for package in "$@"; do
+        [[ "${package}" =~ ${NAME} ]] || return 2
+    done
+    case "${command}" in
+        update) ! command -v apt-get >/dev/null || apt-get update -qq ;;
+        install)
+            [[ $# -gt 0 ]] || return 2
+            if command -v apt-get >/dev/null; then
+                apt-get install -y -- "$@"
+            else
+                dnf install -y -- "$@"
+            fi
+            ;;
+        *) return 2 ;;
+    esac
+}
+
+exec 3>&1 1>&2 # (what the packages say goes to the screen, and only the results to the installer)
+while read -r -a words; do
+    [[ ${#words[@]} -gt 0 ]] || continue
+    status=0
+    run "${words[@]}" </dev/null 3>&- || status=$?
+    echo "${status}" >&3
+done
