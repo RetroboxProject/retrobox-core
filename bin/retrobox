@@ -82,6 +82,9 @@ Actions (one per call; each runs and exits):
   --install-component SRC...    install or update components from their
                                 tarballs (files or URLs) into components/
   --remove-component NAME...    remove components installed from a tarball
+  --update [--allow-prereleases]
+                                update the packages of Retrobox (apt or dnf);
+                                the desktop asks for the password
   --settings                    open the settings window (retrobox.ini)
   --credentials list|set NAME   scraper credentials (ScreenScraper, IGDB,
                                 SteamGridDB); saved when ES exits if it runs
@@ -181,6 +184,7 @@ case "${action}" in
         done
         exec "${RETROBOX_PYTHON}" -m retrobox.components remove "$@"
         ;;
+    --update) exec "${RETROBOX_PYTHON}" -m retrobox.update "$@" ;;
     --settings)
         [[ $# -eq 0 ]] || usage_error "--settings takes no arguments."
         exec "${RETROBOX_PYTHON}" -m retrobox.settingsui

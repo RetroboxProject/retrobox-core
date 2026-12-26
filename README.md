@@ -446,6 +446,7 @@ retrobox --emulator-install-info NAME print what the frontend shows to install a
 retrobox --install-bezels [NAME...]   install or update bezel packs (no name: list them)
 retrobox --remove-bezels NAME...      remove bezel packs
 retrobox --download [WHAT...]         download the default theme, bezels or shaders again (no name: list)
+retrobox --update [--allow-prereleases] update the packages of Retrobox (EmulationStation runs it on a desktop)
 retrobox --components                 list the components, where they come from and what they lack
 retrobox --install-component SRC...   install or update components from their tarballs (files or URLs)
 retrobox --remove-component NAME...   remove components installed from a tarball
@@ -455,6 +456,8 @@ retrobox --credentials set NAME       set one (ScreenScraper, IGDB, SteamGridDB)
 retrobox --doctor [--json]            check what Retrobox needs on this computer, and how to fix it
 retrobox --version | --help
 ```
+
+`retrobox --update` updates Retrobox on a desktop: the packages of its GitHub releases that are installed (`retrobox-core`, `retrostation`, `retrobox-overlay`, `retrobox-mangohud`) and have a newer one for this distribution and architecture are downloaded, checked against the release's `SHA256SUMS` and installed with `apt-get` or `dnf` through `pkexec`, so the desktop asks for the password in its own window. Nothing else of the system is updated. A Retrobox console is updated whole with `retrobox-update` (retrobox-system-settings) instead.
 
 One action per call: anything else on the command line is an error, and so is an unknown option (arguments for EmulationStation go after `--`). Each start also warns, without stopping, when something essential is missing (Python modules, EmulationStation, the overlay's input daemon).
 
