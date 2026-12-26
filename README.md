@@ -360,16 +360,18 @@ sudo apt install ./retrobox-core_<version>_all.deb   # use apt, not dpkg -i: it 
 sudo dnf install ./retrobox-core-<version>-1.noarch.rpm   # same layout as the .deb; vlc-libs (RPM Fusion) is only recommended
 ```
 
-**Any supported distro (install.sh):**
+**Any other distribution (install.sh), immutable ones included (Bazzite, Silverblue...):**
 
 ```bash
 curl -fsSL https://github.com/RetroboxProject/retrobox-core/releases/latest/download/install.sh | bash
-# options: --prefix DIR  --user  --version X.Y.Z  --continuous  --with COMPONENT  --no-deps  --uninstall  (see --help)
+# options: --prefix DIR  --user  --version X.Y.Z  --continuous  --core-only  --uninstall  (see --help)
 ```
+
+It unpacks three tarballs (x86_64 or aarch64) and asks nothing of the system's package manager: the one of the core, which has a Python of its own in `venv/` with all of its modules, retrostation, which is an AppImage there, and the overlay. Run it again to update. The core's one also runs from wherever it is unpacked: `retrobox/bin/retrobox`, and `retrobox/bin/retrobox --install-component FILE|URL` for the other two.
 
 Every push to `main` publishes a rolling **continuous** pre-release (`X.Y.Z.<UTC timestamp>`, above the last release, below the next), so each build installs over the previous one: `install.sh --continuous`, or the [apt repository](https://github.com/RetroboxProject/apt) of the pre-releases. Real releases are published by hand: run the *build* workflow with a tag.
 
-It installs the same layout as the package: `/opt/retrobox` (or `/var/opt/retrobox` if `/opt` isn't writable, or `--prefix`), a `retrobox` launcher in `/usr/local/bin`, the application menu entry and its icon in `/usr/local/share` (the packages use `/usr/share`; `--user`, `~/.local/share`), udev rules and the optional `/etc/retrobox`. Dependencies come from apt/dnf (`tools/deps/*.list`, shipped in the tarball's `extras/`, not in the installed tree); on immutable systems (ostree) or with `--no-deps` the Python ones go into a virtualenv inside the install and the script prints the system libraries to layer (e.g. with `rpm-ostree install`). Without root, `--user` installs under `~/.local`.
+`install.sh` leaves the same layout as the package: `/opt/retrobox` (or `/var/opt/retrobox` if `/opt` isn't writable, or `--prefix`), a `retrobox` launcher in `/usr/local/bin`, the application menu entry and its icon in `/usr/local/share` (the packages use `/usr/share`; `--user`, `~/.local/share`), the udev rules and uinput in `/etc`, and the optional `/etc/retrobox`. Without root, `--user` installs under `~/.local`: you have to be in the `input` group already, or the distribution has to give its users uinput (as the udev rules of Steam do). What it can't bring is what works with the desktop, which most of them have (`libxkbcommon`, `libnotify`, `wmctrl`, `scrot` or `grim`, `7z`...): `retrobox --doctor` says what is missing.
 
 ### Components
 
@@ -380,14 +382,7 @@ Each component describes itself in a manifest, `component.ini`: the commands and
 - **Tarballs:** `retrobox --install-component FILE|URL` installs a component's tarball into `components/<name>` of the install (a checkout's own `components/`, or `RETROBOX_COMPONENTS_DIR`), checked against the `SHA256SUMS` next to it; `--remove-component NAME` removes it. Their commands go first in the PATH of everything Retrobox starts. A component installed this way wins over its package, so a checkout can try a newer build.
 
 - **Packages (.deb/.rpm):** `retrobox-core` only *recommends* `retrostation`, `retrobox-mangohud` and `retrobox-overlay` (0.5.5 or later); install them with the package manager. Those packages are built per architecture (amd64, arm64); the core is architecture-independent (`_all.deb`, `noarch.rpm`).
-- **install.sh:** `--with emulationstation` / `--with mangohud` downloads the component's own `install.sh` (the one at the root of its repository, or `--with NAME=<URL or local path>`) and runs it:
-
-  ```
-  install.sh --prefix DIR --bin-dir DIR [--no-deps] [--user]
-  install.sh --uninstall --prefix DIR --bin-dir DIR
-  ```
-
-  with `RETROBOX_PREFIX`, `RETROBOX_BIN_DIR`, `RETROBOX_ARCH` (`amd64`, `arm64` or the raw `uname -m`) and `RETROBOX_CORE_VERSION` in the environment. The contract for a component installer: pick the build for `RETROBOX_ARCH` (and say so clearly if there is none), write only below `--prefix` (plus its commands into `--bin-dir`), and remove everything it installed on `--uninstall`. The same files go in the packages as in the install: ES in `<prefix>/frontend/`, MangoHud in `<prefix>/libexec/mangohud/` (`bin/mangohud` and `share/vulkan/implicit_layer.d/`), with no installers, docs or helper scripts left in the tree. `install.sh` keeps a copy of each component installer in `<prefix>/.components/<name>/` to update it with the core and to remove it on `--uninstall`.
+- **Daemons:** the ones that a component declares (the overlay's input daemon) run as systemd user units while EmulationStation runs, also the ones of a tarball: Retrobox puts their unit in `$XDG_RUNTIME_DIR/systemd/user`, which needs no root nor a writable `/usr`. Without systemd they run as child processes.
 
 `retrobox` warns at startup if EmulationStation is missing, if no component provides an input daemon and if a component lacks what it needs; without the patched MangoHud it falls back to a system-wide `mangohud`.
 
@@ -399,7 +394,7 @@ Retrobox keeps the *operational* part (this tree: code, `share/`, `libexec/`, in
 
 ```bash
 git clone https://github.com/RetroboxProject/retrobox-core && cd retrobox-core
-bin/retrobox --install-component ~/Downloads/retrobox-emulationstation-*-amd64.tar.gz \
+bin/retrobox --install-component ~/Downloads/retrostation-*-amd64.tar.gz \
     ~/Downloads/retrobox-overlay-*-amd64.tar.gz      # files or release URLs
 bin/retrobox --components                             # what is there, and what it lacks
 bin/retrobox --doctor
@@ -413,7 +408,7 @@ You need the dependencies of `tools/deps/*.list` (and `pip install -r requiremen
 ```bash
 packaging/deb/build-deb.sh           # dist/retrobox-core_<version>_all.deb
 packaging/rpm/build-rpm.sh           # dist/retrobox-core-<version>-1.noarch.rpm (needs rpmbuild)
-packaging/tarball/build-tarball.sh   # dist/retrobox-core-all.tar.gz + SHA256SUMS (the install.sh payload)
+packaging/tarball/build-tarball.sh   # dist/retrobox-core-<amd64|arm64>.tar.gz (for install.sh; needs uv and gcc)
 ```
 
 The GitHub Actions workflow runs the checks below, builds the three and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. It only runs by hand (`workflow_dispatch`, which `release-dispatch` triggers): with a `version` (e.g. `v0.3`) it publishes the packages, `install.sh` and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release); without one it only builds and tests. Pushes and pull requests build nothing, so run `dev/check.sh` before pushing. Only `vX.Y` and `vX.Y.0` are full releases; any other `vX.Y.Z` is a pre-release.
@@ -474,7 +469,7 @@ Install directory (read-only):
 ├── frontend/                  # EmulationStation seed config (the retrostation package installs here)
 ├── components/                # components installed from their tarball (<name>/component.ini); see components/README.md
 ├── VERSION                    # (packages only)
-└── venv/                      # (install.sh on immutable systems only)
+└── venv/                      # its own Python (install.sh only)
 ```
 
 Only in the repository (not installed): `dev/` (helper scripts, `check.sh` and notes for developers), `docs/` (the README's screenshots), `tests/`, `packaging/`, `system/` (installed into `/usr/lib/udev` and polkit instead), `install.sh`, `.github/`, `.vscode/`. Python modules are run with `PYTHONPATH=<install dir>/lib`: `python3 -m retrobox.startup` (what `bin/retrobox` runs) and `python3 -m retrobox.launcher` (`bin/retrobox-launch`).

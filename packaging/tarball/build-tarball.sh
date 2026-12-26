@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Build the install.sh payload: retrobox-core-all.tar.gz (+ SHA256SUMS).
+# Build the tarball of retrobox-core for the architecture of this machine:
+# retrobox-core-<amd64|arm64>.tar.gz.
 #
 #   packaging/tarball/build-tarball.sh [--version VERSION] [--outdir DIR]
 #
-# Same file set as the .deb (it comes from packaging/stage.sh), laid out so
-# install.sh can put each part where the target system wants it:
+# It holds one folder, retrobox/, which runs from wherever it is unpacked
+# (retrobox/bin/retrobox) and which install.sh installs:
 #
-#   retrobox/            the project tree (-> the install prefix)
-#   extras/udev/         udev rules
-#   extras/etc/retrobox/ system-wide configuration template
-#   extras/retrobox.desktop.in, extras/icons/hicolor/<N>x<N>/apps/retrobox.png
-#                        (512x512 is not there: install.sh links it to the
-#                        logo inside the tree)
-#   extras/deps/*.list, extras/deps.sh, extras/requirements.txt
-#                        what install.sh needs to bring the dependencies; they
-#                        are not part of the installed tree
+#   the project tree     the same files as the .deb (packaging/stage.sh)
+#   venv/                a Python of its own (python-build-standalone) with the
+#                        packages of requirements.txt: nothing of the system's
+#                        Python is used
+#   extras/              what install.sh puts in the system: udev rules, kernel
+#                        modules, polkit action, menu entry and icons, and the
+#                        template of /etc/retrobox
+#
+# Needs uv, and a C compiler with the kernel headers (python-evdev). Build it
+# on an old distribution: what evdev is compiled against is the oldest glibc
+# that the tarball runs with.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 SRC="$(cd "${HERE}/../.." >/dev/null 2>&1 && pwd -P)"
+PYTHON_VERSION=3.13
 
 VERSION=""
 OUTDIR="${SRC}/dist"
@@ -26,42 +30,63 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --version) VERSION="${2:?--version needs a value}"; shift 2 ;;
         --outdir)  OUTDIR="${2:?--outdir needs a value}"; shift 2 ;;
-        -h|--help) sed -n '2,5p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,6p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
+command -v uv >/dev/null || { echo "build-tarball.sh: uv is not installed (pip install uv)" >&2; exit 1; }
 
+# shellcheck source=packaging/version.sh
 . "${SRC}/packaging/version.sh"
 [[ -n "${VERSION}" ]] || VERSION="$(derive_version "${SRC}")"
 
-SOURCE_DATE_EPOCH="$(git -C "${SRC}" log -1 --format=%ct)"
-export SOURCE_DATE_EPOCH
+case "$(uname -m)" in
+    x86_64)  ARCH=amd64 ;;
+    aarch64) ARCH=arm64 ;;
+    *) echo "build-tarball.sh: unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 STAGE="${WORK}/stage"
-TOP="${WORK}/retrobox-core-all"
+TOP="${WORK}/retrobox"
 
 PKG_VERSION="${VERSION}" "${SRC}/packaging/stage.sh" "${STAGE}" >/dev/null
+mv "${STAGE}/opt/retrobox" "${TOP}"
+cp "${SRC}/LICENSE" "${TOP}/"
 
-mkdir -p "${TOP}/extras/udev" "${TOP}/extras/etc"
-mv "${STAGE}/opt/retrobox" "${TOP}/retrobox"
-cp "${STAGE}"/usr/lib/udev/rules.d/*.rules "${TOP}/extras/udev/"
-cp -a "${STAGE}/etc/retrobox" "${TOP}/extras/etc/retrobox"
-cp "${SRC}/packaging/retrobox.desktop.in" "${SRC}/system/polkit/org.retroboxproject.core.policy.in" "${TOP}/extras/"
-cp -r "${SRC}/packaging/icons" "${TOP}/extras/icons"
-mkdir -p "${TOP}/extras/deps"
-cp "${SRC}"/tools/deps/*.list "${TOP}/extras/deps/"
-cp "${SRC}/tools/lib/deps.sh" "${TOP}/extras/deps.sh"
-cp "${SRC}/requirements.txt" "${TOP}/extras/requirements.txt"
-# No /usr/share/doc outside a package: the licence travels with the tree.
-cp "${SRC}/LICENSE" "${TOP}/retrobox/LICENSE"
+EXTRAS="${TOP}/extras"
+mkdir "${EXTRAS}"
+mv "${STAGE}/usr/lib/udev/rules.d" "${EXTRAS}/udev"
+mv "${STAGE}/usr/lib/modules-load.d" "${EXTRAS}/modules-load.d"
+mv "${STAGE}/etc/retrobox" "${EXTRAS}/etc"
+cp "${SRC}/packaging/retrobox.desktop.in" "${SRC}/system/polkit/org.retroboxproject.core.policy.in" "${EXTRAS}/"
+cp -r "${SRC}/packaging/icons" "${EXTRAS}/icons"
 
+# --- its Python ---------------------------------------------------------------
+uv python install --quiet --install-dir "${WORK}/python" "${PYTHON_VERSION}"
+mv "$(find "${WORK}/python" -mindepth 1 -maxdepth 1 -type d -name 'cpython-*')" "${TOP}/venv"
+PYTHON="${TOP}/venv/bin/python3"
+# pysdl2-dll: SDL2 itself, which is not in every distribution
+uv pip install --quiet --python "${PYTHON}" --break-system-packages --link-mode copy \
+    -r "${SRC}/requirements.txt" pysdl2-dll
+# What it brings that nothing here uses: more than half of the size
+(
+    cd "${TOP}/venv"
+    rm -rf include share lib/*tcl* lib/*tk* lib/thread* lib/itcl* lib/python3*/{ensurepip,idlelib,tkinter,turtledemo}
+    cd lib/python3*/site-packages
+    rm -rf pip pip-*
+    cd PySide6
+    rm -rf Qt/qml Qt/translations Qt/libexec Qt/metatypes Qt/plugins/{designer,qmltooling,sqldrivers} typesystems include glue
+    find . -type f \( -iname '*qml*' -o -name '*Quick*' -o -name '*Designer*' -o -name '*.pyi' \) -delete
+    find . -maxdepth 1 -type f -perm /111 ! -name '*.so*' -delete
+)
+# unchecked: tar changes the dates of the sources, which the usual ones look at
+"${PYTHON}" -m compileall -q -f --invalidation-mode unchecked-hash "${TOP}/venv/lib" "${TOP}/lib" >/dev/null || true
+
+# --- the tarball --------------------------------------------------------------
 mkdir -p "${OUTDIR}"
-OUT="${OUTDIR}/retrobox-core-all.tar.gz"
+OUT="${OUTDIR}/retrobox-core-${ARCH}.tar.gz"
 tar --sort=name --owner=0 --group=0 --numeric-owner \
-    --mtime="@${SOURCE_DATE_EPOCH}" -C "${WORK}" -cf - retrobox-core-all \
-    | gzip -n -9 > "${OUT}"
-(cd "${OUTDIR}" && sha256sum retrobox-core-all.tar.gz > SHA256SUMS)
-
-echo "build-tarball.sh: built ${OUT} (version ${VERSION})"
+    --mtime="@$(git -C "${SRC}" log -1 --format=%ct)" -C "${WORK}" -cf - retrobox | gzip -n -9 > "${OUT}"
+echo "build-tarball.sh: built ${OUT} (version ${VERSION}, $(du -h "${OUT}" | cut -f1))"

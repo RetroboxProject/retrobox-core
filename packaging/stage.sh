@@ -41,10 +41,9 @@ SYSCONF_DIR="${SYSCONF_DIR:-/etc/retrobox}"
 
 # Tracked files that must NOT end up in the package.
 # What does NOT go into /opt/retrobox. The packages ship what runs, nothing
-# else: no docs, no build/dev files, no installer-only material (the
-# dependency lists and requirements.txt are only needed by install.sh, which
-# gets them through the tarball's extras/; the udev rules are installed into
-# /usr/lib/udev below).
+# else: no docs, no build/dev files, nothing that only the builders read (the
+# dependency lists and requirements.txt); the udev rules are installed into
+# /usr/lib/udev below.
 EXCLUDE_RE='^(\.vscode/|docs/|tests/|pytest\.ini$|\.pylintrc$|\.github/|packaging/|dev/|system/|LICENSE$|install\.sh$|\.gitmodules$|tools/deps/|tools/lib/deps\.sh$)|(^|/)(README(\.md)?|requirements\.txt|\.gitignore|\.gitattributes|\.gitkeep)$'
 
 ROOT_IN_PKG="${DESTDIR}${INSTALL_ROOT}"

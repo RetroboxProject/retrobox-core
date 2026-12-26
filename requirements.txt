@@ -1,6 +1,5 @@
-# Retrobox's Python dependencies.
-# For immutable distributions (Bazzite, Silverblue, etc.) or virtual
-# environments, where pip is preferred over the system packages.
+# Retrobox's Python dependencies: what the tarball brings in its own Python
+# (packaging/tarball/build-tarball.sh), and for virtual environments.
 #
 # Usage:
 #   pip install -r requirements.txt

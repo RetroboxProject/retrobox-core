@@ -24,8 +24,8 @@ export PYTHONPATH="${RETROBOX_ROOTDIR}/lib${PYTHONPATH:+:${PYTHONPATH}}"
 : "${RETROBOX_USER_VARS=$(compgen -e -X '!RETROBOX_*' | tr '\n' ' ' || true)}"
 export RETROBOX_USER_VARS
 
-# Interpreter: the install's own virtualenv when there is one (install.sh on
-# systems where the distro packages can't be used), else the system python3.
+# Interpreter: the install's own Python when there is one (the tarball, which
+# uses nothing of the system's), else the system python3.
 if [[ -x "${RETROBOX_ROOTDIR}/venv/bin/python3" ]]; then
     RETROBOX_PYTHON="${RETROBOX_ROOTDIR}/venv/bin/python3"
 else
