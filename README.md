@@ -139,7 +139,7 @@ The Eden and Ryujinx generators were adapted from a third-party batocera package
 
 Console mode is Retrobox's way of making EmulationStation a console's only screen: Retrobox is started with `--console`, and EmulationStation's *Quit* opens batocera's full quit menu (restart, suspend, shut down) instead of asking whether to quit it, and EmulationStation cannot be quit from its menus, F4 or with Alt+F4 (retrobox-emulationstation's patch 0015); Retrobox writes `ShowOnlyExit` and `ShowExit` in `es_settings.cfg` before it starts. Console mode is on only with `--console`: it is not a setting of retrobox.ini, so nothing turns it off except not passing the argument (Retrobox's session scripts pass it). With it and no system settings program, nothing is offered.
 
-Retrobox changes nothing of the computer it runs on: that is the desktop's, or, on a console, [retrobox-system-settings](https://github.com/RetroboxProject/retrobox-system-settings)'s. Each thing has one owner:
+Retrobox changes nothing of the computer it runs on: that is the desktop's, or, on a console, [retrobox-system-settings](https://github.com/RetroboxProject/retrobox-console-settings)'s. Each thing has one owner:
 
 | | retrobox-core | retrobox-system-settings |
 |---|---|---|
@@ -373,7 +373,7 @@ It installs the same layout as the package: `/opt/retrobox` (or `/var/opt/retrob
 
 ### Components
 
-The core is modular. EmulationStation ([`retrostation`](https://github.com/RetroboxProject/retrostation)) and the patched MangoHud ([`retrobox-mangohud`](https://github.com/RetroboxProject/retrobox-mangohud)) are separate projects; so are the overlay ([`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay)), with its input daemon and pad-to-keyboard mapper, the console sessions and the machine's settings ([`retrobox-system-settings`](https://github.com/RetroboxProject/retrobox-system-settings)) and the greeter, lock screen and power manager ([`retrobox-greeter`](https://github.com/RetroboxProject/retrobox-greeter)). `retrobox-core` ships no frontend, no MangoHud, no theme and compiles nothing.
+The core is modular. EmulationStation ([`retrostation`](https://github.com/RetroboxProject/retrostation)) and the patched MangoHud ([`retrobox-mangohud`](https://github.com/RetroboxProject/retrobox-mangohud)) are separate projects; so are the overlay ([`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay)), with its input daemon and pad-to-keyboard mapper, the console sessions and the machine's settings ([`retrobox-system-settings`](https://github.com/RetroboxProject/retrobox-console-settings)) and the greeter, lock screen and power manager ([`retrobox-greeter`](https://github.com/RetroboxProject/retrobox-greeter)). `retrobox-core` ships no frontend, no MangoHud, no theme and compiles nothing.
 
 Each component describes itself in a manifest, `component.ini`: the commands and capabilities it provides, the components it needs (and from which version), the daemons Retrobox runs for it while EmulationStation runs (the overlay's input daemon is one) and the pages it adds to the settings window (the overlay's `overlay.ini`). retrobox-core reads the manifests instead of knowing the components by name; `retrobox --components` lists them and what each one lacks, and `retrobox --doctor` checks them. The format, and the tarball a component is installed from, are in [components/README.md](components/README.md).
 
