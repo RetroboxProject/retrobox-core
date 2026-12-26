@@ -25,7 +25,6 @@ with (`bin/retrobox`). Its content is not part of the repository.
 
 ```bash
 bin/retrobox --install-component retrostation-x86_64.AppImage                    # a file or a URL
-bin/retrobox --install-component retrobox-console-settings-0.5-all.tar.gz
 bin/retrobox --components                 # what is installed, from where, and what it lacks
 bin/retrobox --remove-component overlay
 ```
@@ -48,8 +47,8 @@ root (`component.ini` next to `AppRun`). It brings the libraries that a distribu
 unpacked it needs no FUSE. The user units of its daemons are in its `share/`: Retrobox installs them
 while it runs.
 
-One that is only scripts has a tarball, `retrobox-<package-suffix>-<version>-<arch>.tar.gz` (`<arch>`:
-`amd64`, `arm64` or `all`). It holds **one folder**, which becomes `components/<name>/`:
+A tarball, `.tar.gz`, holds **one folder**, which becomes `components/<name>/`. No component of Retrobox
+has one: they are for the ones of others.
 
 ```
 <name>/
