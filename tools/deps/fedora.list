@@ -10,7 +10,6 @@ python3-ruamel-yaml
 python3-tomlkit
 python3-requests
 python3-typing-extensions
-freeimage
 SDL2_mixer
 libnotify
 inotify-tools
