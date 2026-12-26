@@ -100,9 +100,7 @@ ignored, so a manifest can be newer than the core reading it.
 ### What a component's package installs besides
 
 * `/usr/share/retrobox/components/<name>/`: the manifest and what it names (settings pages,
-  session steps), never configuration: the machine's goes in `/etc/retrobox`;
-* `/usr/share/retrobox/releases.d/<NN>-<package>.list`: the GitHub repository its releases come
-  from, so that system-settings' `retrobox-update` updates it without a central list.
+  session steps), never configuration: the machine's goes in `/etc/retrobox`.
 
 ### Where retrobox-core looks
 
