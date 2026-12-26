@@ -422,7 +422,7 @@ packaging/deb/build-deb.sh           # dist/retrobox-core_<version>_all.deb
 packaging/rpm/build-rpm.sh           # dist/retrobox-core-<version>-1.noarch.rpm (needs rpmbuild)
 ```
 
-The GitHub Actions workflow runs the checks below, builds both and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. Every push to `main` publishes the continuous pre-release; run by hand with a `version` (e.g. `v0.3`), it publishes the packages and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release), and without one it only builds and tests. The *Try install.sh* workflow installs what a push has published in clean containers of those distributions, Arch and openSUSE. The `release.sh` of [RetroboxProject/apt](https://github.com/RetroboxProject/apt) runs all of them at once.
+The GitHub Actions workflow runs the checks below, builds both and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. Every push to `main` publishes the continuous pre-release; run by hand with a `version` (e.g. `v0.3`), it publishes the packages and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release), and without one it only builds and tests. The *Try install.sh* workflow installs what a push has published, without packages, in clean containers of Debian 12, Fedora, Arch and openSUSE. The `release.sh` of [RetroboxProject/apt](https://github.com/RetroboxProject/apt) runs all of them at once.
 
 ### Tests and checks
 
