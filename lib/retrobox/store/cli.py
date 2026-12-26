@@ -4,10 +4,11 @@ EmulationStation runs these, reading the output: ``list`` prints XML (a table on
 a terminal), and the operations print progress lines ``<text> >>><percent>``;
 when one fails, its last line says why (EmulationStation shows the last line).
 
-Two repositories are behind it: batocera's store, and RetroArch's cores from
-the libretro buildbot (retrobox.cores), whose packages are named after the
-core's file (``snes9x_libretro``). A repository that can't be reached doesn't
-hide the other one: ``list`` adds an ``<error>`` for it.
+Several repositories are behind it: the RetroBat bezels and Retrobox's shaders
+(.github), batocera's store, and RetroArch's cores from the libretro buildbot
+(retrobox.cores), whose packages are named after the core's file
+(``snes9x_libretro``). A repository that can't be reached doesn't hide the
+others: ``list`` adds an ``<error>`` for it.
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ from retrobox.configgen.utils.logger import setup_logging
 from retrobox.cores import CoreError, Cores, migrate_legacy_cores
 from retrobox.paths import LOGS
 
-from .store import REPOSITORY_NAME, Store, StoreError
+from .github import github_stores
+from .store import Store, StoreError
 from .xmlout import (
     CORE_PACKAGE_SUFFIX,
     CORES_REPOSITORY,
@@ -62,7 +64,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--repository",
         metavar="URL",
-        help="package repository (default: batocera's store, or $RETROBOX_STORE_REPO)",
+        help="batocera's repository (default: its store, or $RETROBOX_STORE_REPO)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="list the packages (XML unless on a terminal)")
@@ -82,36 +84,40 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 class _Repositories:
-    """The two repositories: batocera's store and RetroArch's cores."""
+    """The stores (the last one, batocera's) and RetroArch's cores."""
 
-    def __init__(self, store: Store, cores: Cores) -> None:
-        self.store = store
+    def __init__(self, stores: list[Store], cores: Cores) -> None:
+        self.stores = stores
         self.cores = cores
         # cores still inside RetroArch's app/ (older installs) are listed as installed too
         migrate_legacy_cores(cores=cores.cores)
+
+    def _store_of(self, name: str) -> Store:
+        """The store of a package (batocera's takes any name)."""
+        return next(store for store in self.stores if store.offers(name))
 
     def install(self, name: str) -> None:
         """Install (or update) a package or a core."""
         if name.endswith(CORE_PACKAGE_SUFFIX):
             self.cores.install(name.removesuffix(CORE_PACKAGE_SUFFIX))
         else:
-            self.store.install(name)
+            self._store_of(name).install(name)
 
     def remove(self, name: str) -> None:
         """Remove a package or a core."""
         if name.endswith(CORE_PACKAGE_SUFFIX):
             self.cores.remove(name.removesuffix(CORE_PACKAGE_SUFFIX))
         else:
-            self.store.remove(name)
+            self._store_of(name).remove(name)
 
     def listing(self) -> str:
-        """``<packages>`` with both repositories, and an ``<error>`` for each one that failed."""
+        """``<packages>`` with every repository, and an ``<error>`` for each one that failed."""
         root = new_listing()
-        try:
-            add_packages(root, self.store.catalog(), self.store.installed.all(),
-                         REPOSITORY_NAME, self.store.repository)
-        except StoreError as error:
-            add_error(root, REPOSITORY_NAME, str(error))
+        for store in self.stores:
+            try:
+                add_packages(root, store)
+            except StoreError as error:
+                add_error(root, store.name, str(error))
         installed = self.cores.installed()
         try:
             catalog = self.cores.catalog()
@@ -131,12 +137,17 @@ class _Repositories:
             return 0
 
     def table(self) -> None:
-        """Both repositories as plain text, for a person."""
-        catalog = self.store.catalog()
-        installed = self.store.installed.all()
-        for name in sorted(catalog):
-            mark = "*" if name in installed else " "
-            print(f"{mark} {name} {catalog[name].version}\n      {catalog[name].description}")
+        """Every repository as plain text, for a person."""
+        for store in self.stores:
+            installed = store.installed.all()
+            try:
+                catalog = store.catalog()
+            except StoreError as error:
+                _fail(error)
+                continue
+            for name, package in sorted(catalog.items()):
+                mark = "*" if name in installed else " "
+                print(f"{mark} {name} {package.version}\n      {package.description}")
         cores = self.cores.installed()
         for core, build in sorted(self.cores.catalog().items()):
             mark = "*" if core in cores else " "
@@ -144,26 +155,26 @@ class _Repositories:
             print(f"{mark} {core}{CORE_PACKAGE_SUFFIX} {build.date}\n      {description}")
 
     def refresh(self) -> int:
-        """Download the lists of both again; 1 if one of them failed."""
-        failures = 0
-        for refresh in (self.store.refresh, self.cores.refresh):
+        """Download the lists again; 1 if one of them failed."""
+        status = 0
+        for repository in (*self.stores, self.cores):
             try:
-                refresh()
+                repository.refresh()
             except (StoreError, CoreError) as error:
                 _fail(error)
-                failures += 1
-        return 1 if failures else 0
+                status = 1
+        return status
 
     def update(self) -> int:
         """Update every installed package and core that has a newer version."""
         status = self.refresh()
         updates: list[tuple[Callable[[str], None], str]] = []
-        try:
-            updates += [(self.store.install, name) for name in self.store.outdated()]
-            updates += [(self.cores.install, core) for core in self.cores.outdated()]
-        except (StoreError, CoreError) as error:
-            _fail(error)
-            status = 1
+        for repository in (*self.stores, self.cores):
+            try:
+                updates += [(repository.install, name) for name in repository.outdated()]
+            except (StoreError, CoreError) as error:
+                _fail(error)
+                status = 1
         for install, name in updates:
             try:
                 install(name)
@@ -191,7 +202,6 @@ def _install_base_cores(cores: Cores) -> int:
 
 def _run(args: argparse.Namespace, repositories: _Repositories) -> int:
     """Run the command; StoreError and CoreError are for the caller to report."""
-    store = repositories.store
     match args.command:
         case "list":
             if sys.stdout.isatty():
@@ -199,7 +209,7 @@ def _run(args: argparse.Namespace, repositories: _Repositories) -> int:
             else:
                 print(repositories.listing())
         case "list-repositories":
-            print(render_repositories(REPOSITORY_NAME, store.repository))
+            print(render_repositories(repositories.stores))
         case "refresh":
             return repositories.refresh()
         case "update":
@@ -210,10 +220,9 @@ def _run(args: argparse.Namespace, repositories: _Repositories) -> int:
                 change(name)
         case "install-base-cores":
             return _install_base_cores(repositories.cores)
-        case "clean":
-            store.clean()
-        case "clean-all":
-            store.clean(everything=True)
+        case "clean" | "clean-all":
+            for store in repositories.stores:
+                store.clean(everything=args.command == "clean-all")
     return 0
 
 
@@ -233,7 +242,8 @@ def main(argv: list[str] | None = None) -> int:
         if quiet:
             _keep_logs_off_stdout()
         report = None if quiet else _make_reporter()
-        repositories = _Repositories(Store(args.repository, report=report), Cores(report=report))
+        stores = [*github_stores(report), Store(args.repository, report=report)]
+        repositories = _Repositories(stores, Cores(report=report))
         try:
             return _run(args, repositories)
         except (StoreError, CoreError) as error:

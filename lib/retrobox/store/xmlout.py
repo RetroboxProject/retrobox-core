@@ -1,26 +1,22 @@
 """The listings of the store, in the XML EmulationStation reads.
 
-Besides batocera's packages, ``<packages>`` lists RetroArch's cores (their own
-``libretro`` repository, a tab of the Content Downloader) and an ``<error>``
-for each repository that could not be read, which retrobox-emulationstation
-shows (patch 0016).
+``<packages>`` lists the packages of every store and RetroArch's cores, each one
+with its repository (a tab of the Content Downloader, but the cores', which
+retrostation leaves out), and an ``<error>`` for each repository that could not
+be read, which it shows.
 """
 
 from __future__ import annotations
 
-import urllib.parse
 import xml.etree.ElementTree as ET
 from typing import TYPE_CHECKING
 
-from .catalog import compare_versions
-
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
     from retrobox.cores.buildbot import Build
 
-    from .catalog import Package
-    from .state import Installed
+    from .store import Store
 
 CORES_REPOSITORY = "libretro"
 """The repository (Content Downloader tab) of RetroArch's cores."""
@@ -32,44 +28,18 @@ def _text(parent: ET.Element, tag: str, value: object) -> None:
     ET.SubElement(parent, tag).text = str(value)
 
 
-def _status(parent: ET.Element, package: Package, installed: Installed | None) -> None:
-    """The ``<status>`` of a package: ``none``, or ``installed`` with its version."""
-    status = ET.SubElement(parent, "status")
-    if installed is None:
-        status.text = "none"
-        return
-    status.text = "installed"
-    status.set("version", installed.version)
-    newer = compare_versions(package.version, installed.version) > 0
-    status.set("need_update", "true" if newer else "false")
-
-
 def new_listing() -> ET.Element:
     """An empty ``<packages>``."""
     return ET.Element("packages")
 
 
-def add_packages(
-    root: ET.Element,
-    catalog: Mapping[str, Package],
-    installed: Mapping[str, Installed],
-    repository_name: str,
-    repository_url: str,
-) -> None:
-    """Add the packages of a repository to ``<packages>``.
-
-    Args:
-        root: The ``<packages>`` element.
-        catalog: The packages of the repository.
-        installed: The installed packages, to tell which are.
-        repository_name: The name of the repository.
-        repository_url: Its address, where the preview pictures are.
-    """
-    for name in sorted(catalog):
-        package = catalog[name]
+def add_packages(root: ET.Element, store: Store) -> None:
+    """Add the packages of a store to ``<packages>``."""
+    all_installed = store.installed.all()
+    for name, package in sorted(store.catalog().items()):
         element = ET.SubElement(root, "package")
         _text(element, "name", package.name)
-        _text(element, "repository", repository_name)
+        _text(element, "repository", store.name)
         _text(element, "available_version", package.version)
         _text(element, "description", package.description)
         _text(element, "url", package.url)
@@ -77,11 +47,15 @@ def add_packages(
         _text(element, "download_size", package.download_size_kb)
         _text(element, "installed_size", package.installed_size_kb)
         _text(element, "arch", package.arch)
-        preview = urllib.parse.urljoin(
-            repository_url, f"thumbnails/{urllib.parse.quote(package.name)}.png"
-        )
-        _text(element, "preview_url", preview)
-        _status(element, package, installed.get(name))
+        _text(element, "preview_url", store.preview_url(package))
+        status = ET.SubElement(element, "status")
+        if (installed := all_installed.get(name)) is None:
+            status.text = "none"
+        else:
+            status.text = "installed"
+            status.set("version", installed.version)
+            newer = store.is_newer(package.version, installed.version)
+            status.set("need_update", "true" if newer else "false")
         for group in package.groups:
             _text(element, "group", group)
         for licence in package.licenses:
@@ -142,9 +116,10 @@ def to_text(root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode", xml_declaration=False)
 
 
-def render_repositories(name: str, url: str) -> str:
+def render_repositories(stores: Iterable[Store]) -> str:
     """The repositories as ``<repositories>``."""
     root = ET.Element("repositories")
-    ET.SubElement(root, "repository", name=name, server=url)
+    for store in stores:
+        ET.SubElement(root, "repository", name=store.name, server=store.repository)
     ET.indent(root)
     return ET.tostring(root, encoding="unicode")

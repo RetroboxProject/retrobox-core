@@ -236,7 +236,7 @@ def check_components() -> Iterator[Check]:
         yield Check(section, "Themes", Status.OK, ", ".join(themes))
     else:
         yield Check(section, "Themes", Status.WARN, "none yet",
-                    "retrobox --download theme (or it comes on the next start)")
+                    "download one in EmulationStation: DOWNLOADS > THEMES")
 
     yield from _manifest_checks(section)
 

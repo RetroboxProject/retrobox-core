@@ -20,8 +20,8 @@ if TYPE_CHECKING:
 _logger = logging.getLogger(__name__)
 
 DEFAULT_REPOSITORY: Final = "https://store.batocera.org/"
-REPOSITORY_NAME: Final = "batocera"
 REPOSITORY_ENV: Final = "RETROBOX_STORE_REPO"
+
 
 class StoreError(Exception):
     """An operation of the store failed; the message says why."""
@@ -32,7 +32,9 @@ def _no_report(_text: str, _percent: int) -> None:
 
 
 class Store:
-    """A package repository and what is installed from it."""
+    """A package repository (batocera's) and what is installed from it."""
+
+    name = "batocera"  # its tab in the Content Downloader
 
     def __init__(
         self,
@@ -53,10 +55,26 @@ class Store:
     @property
     def database_path(self) -> Path:
         """Where the downloaded catalog is kept."""
-        return self.cache / f"{REPOSITORY_NAME}.db"
+        return self.cache / f"{self.name}.db"
 
-    def _url(self, filename: str) -> str:
-        return urllib.parse.urljoin(self.repository, urllib.parse.quote(filename))
+    def _url(self, path: str) -> str:
+        return urllib.parse.urljoin(self.repository, urllib.parse.quote(path))
+
+    def package_url(self, package: Package) -> str:
+        """Where the file of a package is."""
+        return self._url(package.filename)
+
+    def preview_url(self, package: Package) -> str:
+        """Where the picture of a package is ("": it has none)."""
+        return self._url(f"thumbnails/{package.name}.png")
+
+    def offers(self, _name: str) -> bool:
+        """Whether a package can only be of this store (this one is asked the last)."""
+        return True
+
+    def is_newer(self, available: str, installed: str) -> bool:
+        """Whether a version of the catalog replaces the installed one."""
+        return compare_versions(available, installed) > 0
 
     def refresh(self) -> None:
         """Download the catalog again.
@@ -66,7 +84,7 @@ class Store:
         """
         self._report("Updating the list of content", -1)
         try:
-            download(self._url(f"{REPOSITORY_NAME}.db"), self.database_path)
+            download(self._url(self.database_path.name), self.database_path)
         except DownloadError as error:
             raise StoreError(str(error)) from error
 
@@ -92,12 +110,14 @@ class Store:
         destination = self.cache / package.filename
 
         def progress(done: int, total: int) -> None:
-            percent = min(99, done * 100 // total) if total else -1
-            self._report(f"Downloading {package.name}", percent)
+            if total:
+                self._report(f"Downloading {package.name}", min(99, done * 100 // total))
+            else:
+                self._report(f"Downloading {package.name}: {done >> 20} MiB", -1)
 
         try:
             download(
-                self._url(package.filename),
+                self.package_url(package),
                 destination,
                 expected_size=package.download_size,
                 expected_sha256=package.sha256,
@@ -179,7 +199,7 @@ class Store:
         return [
             name
             for name, manifest in self.installed.all().items()
-            if name in catalog and compare_versions(catalog[name].version, manifest.version) > 0
+            if name in catalog and self.is_newer(catalog[name].version, manifest.version)
         ]
 
     def clean(self, everything: bool = False) -> None:

@@ -5,11 +5,10 @@ the question, the installer's output (and takes the keyboard for it) and the
 buttons, in the frontend's own look. It runs in a process of its own, so none
 of it stays resident while a game runs. Without
 the frontend installed nothing is run: whoever prefers that installs and
-updates the emulators and the default content by hand
-(``retrobox --install-emulator NAME``, ``retrobox --download theme``...).
+updates the emulators by hand (``retrobox --install-emulator NAME``).
 
-Only the downloads done before the frontend starts use it from here: once EmulationStation
-runs, it shows its task screen itself (emulators missing or to update, the system update).
+Only what a Windows game needs before it starts uses it from here: EmulationStation
+shows its task screen itself for the rest (emulators missing or to update, the system update).
 
 Exit status of the screen: 0 done, 10 declined (or a download cancelled),
 11 failed, 12 no screen could be opened.
@@ -61,11 +60,6 @@ def _frontend_path() -> str | None:
         _logger.warning("%s is too old for the task screen: update it", ES_EXECUTABLE)
         return None
     return str(ES_EXECUTABLE)
-
-
-def task_screen_available() -> bool:
-    """Whether the frontend is installed and can show the task screen."""
-    return _frontend_path() is not None
 
 
 def run_task(  # pylint: disable=too-many-arguments

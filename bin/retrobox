@@ -75,8 +75,6 @@ Actions (one per call; each runs and exits):
                                 for that update; fails if there is no installer
   --install-bezels [NAME...]    install or update bezel packs (no name: list)
   --remove-bezels NAME...       remove bezel packs
-  --download [WHAT...]          download the default theme, bezels or shaders
-                                again, in this terminal (no name: list)
   --components                  list the components (EmulationStation, the
                                 overlay...) and what each one lacks
   --install-component SRC...    install or update components from their
@@ -160,12 +158,6 @@ case "${action}" in
         ;;
     --install-bezels) each_installer decorations -i "${action}" "$@" ;;
     --remove-bezels) each_installer decorations -u "${action}" "$@" ;;
-    --download)
-        for name in "$@"; do
-            [[ "${name}" != -* ]] || usage_error "--download takes names, not '${name}' (one action per call)."
-        done
-        exec "${RETROBOX_PYTHON}" -m retrobox.startup.downloads "$@"
-        ;;
     --components)
         [[ $# -eq 0 ]] || usage_error "--components takes no arguments."
         exec "${RETROBOX_PYTHON}" -m retrobox.components list

@@ -167,18 +167,19 @@ def test_legacy_cores_are_moved(tmp_path: Path) -> None:
 
 def _store(root: Path, bot: Path, *args: str) -> tuple[int, str]:
     env = {"RETROBOX_BUILDBOT": bot.as_uri(), "RETROBOX_CORES_ARCH": "x86_64",
-           "RETROBOX_STORE_REPO": (root / "no-store").as_uri()}
+           "RETROBOX_STORE_REPO": (root / "no-store").as_uri(),
+           "RETROBOX_GITHUB": (root / "no-github").as_uri()}
     result = run_retrobox_module(root, "retrobox.store", *args, env=env, check=False)
     return result.returncode, result.stdout
 
 
 def test_content_downloader(bot: Path, tmp_path: Path) -> None:
-    """retrobox-store lists the cores in their tab, with an <error> for the store it can't reach."""
+    """retrobox-store lists the cores in their tab, with an <error> per store out of reach."""
     status, out = _store(tmp_path, bot, "list")
     assert status == 0
     root = ET.fromstring(out)
     errors = {e.get("repository"): e.text for e in root.iter("error")}
-    assert set(errors) == {"batocera"}
+    assert set(errors) == {"batocera", "retrobox"}
     cores = {p.findtext("name"): p for p in root.iter("package")
              if p.findtext("repository") == "libretro"}
     assert set(cores) == {"snes9x_libretro", "flycast_libretro", "mgba_libretro"}

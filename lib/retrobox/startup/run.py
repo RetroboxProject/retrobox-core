@@ -9,11 +9,7 @@ The ROM folder of every system is created if it is missing, with an
 Installed PC games (Steam, Heroic, Lutris) are synced into their
 EmulationStation ROM directories before startup as retrobox.ini says
 ([core] steam_sync, heroic_sync, lutris_sync: none, on-base-dir or
-follow-roms-dir; none by default). If EmulationStation has no theme at all,
-the default one is downloaded first, and so are the default bezels and
-shaders the first time they are on offer (see retrobox.startup.downloads),
-showing the progress on the frontend's task screen (without the frontend installed,
-nothing is downloaded).
+follow-roms-dir; none by default).
 
 While EmulationStation runs, so do the daemons the installed components
 declare in their manifest (see retrobox.components.services), such as the
@@ -75,9 +71,7 @@ from retrobox.startup.frontend_conf.features_list_generator import generate_es_f
 from retrobox.startup.frontend_conf.system_list_generator import generate_es_systems
 from retrobox.startup.frontend_conf.pcgames_utils import sync_pcgames
 from retrobox.startup.frontend_conf.roms_dirs import create_roms_dirs
-from retrobox.startup.downloads import install_all, labels, pending
 from retrobox.components.services import start_services, stop_services
-from retrobox.utils.task_screen import EXIT_UNAVAILABLE, task_screen_available, run_task
 
 _logger = logging.getLogger(__name__)
 
@@ -135,32 +129,6 @@ def setup_emulationstation_config(console_mode: bool) -> None:
     migrate_legacy_cores()
 
 
-def download_before_start() -> None:
-    """Download the default theme, bezels and shaders if due (see downloads.pending).
-
-    The download runs on the frontend's task screen, so its progress is visible
-    (and it can be cancelled). Without a frontend that has one nothing is
-    downloaded (``retrobox --download`` does it by hand); if it is there but
-    cannot open a screen, it runs here, in the log.
-    """
-    keys = pending()
-    if not keys:
-        return
-    if not task_screen_available():
-        _logger.info("the frontend cannot show the task screen: not downloading %s", labels(keys))
-        return
-    _logger.info("Downloading before starting: %s", labels(keys))
-    status = run_task(
-        labels(keys),
-        LOGS / "retrobox-downloads.log",
-        [sys.executable, "-m", "retrobox.startup.downloads", *keys],
-        download=True,
-    )
-    if status == EXIT_UNAVAILABLE:
-        _logger.warning("The task screen could not be shown: downloading without it")
-        install_all(keys)
-
-
 def run_emulationstation(args: list[str], console_mode: bool) -> int:
     """
     Execute the EmulationStation binary with the provided arguments.
@@ -185,8 +153,6 @@ def run_emulationstation(args: list[str], console_mode: bool) -> int:
     if not ES_EXECUTABLE.is_file():
         _logger.error("EmulationStation binary not found at %s", ES_EXECUTABLE)
         return 1
-
-    download_before_start()
 
     # Force SDL2 to use the native Wayland backend instead of falling back
     # to XWayland/XRandR. "wayland,x11" keeps x11 as a fallback in case the

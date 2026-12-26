@@ -32,7 +32,7 @@ def test_help_and_version(tmp_path: Path) -> None:
 @pytest.mark.parametrize("args", [
     ("--foo",),
     ("--install-emulator", "cemu", "--doctor"),
-    ("--download", "theme", "--settings"),
+    ("--download", "theme"),
     ("--version", "--help"),
     ("--setup-emulator",),
     ("--update-default-theme",),
@@ -51,7 +51,6 @@ def test_lists(tmp_path: Path) -> None:
     assert "retroarch" in emulators.stdout
     assert "dolphin-emu    appimage,source" in emulators.stdout
     assert "switch-online" in _retrobox(tmp_path, "--install-bezels").stdout
-    assert "theme" in _retrobox(tmp_path, "--download").stdout
 
 
 def test_unknown_installer(tmp_path: Path) -> None:
