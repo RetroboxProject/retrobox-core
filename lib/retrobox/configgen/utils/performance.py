@@ -1,8 +1,8 @@
 """The "performance" power profile as a bundle of performance settings.
 
 Choosing ``power_profile = performance`` makes the launcher switch
-power-profiles-daemon (and nvidia-powerd) to performance, and makes the
-emulators that support Feral's GameMode turn it on. Any other profile leaves
+power-profiles-daemon to performance, and makes the emulators that support
+Feral's GameMode turn it on. Any other profile leaves
 GameMode off: it would otherwise hold power-profiles-daemon's performance
 profile for the whole game and override the profile the user chose.
 """

@@ -7,7 +7,6 @@ sharedFeatures:
   - hud_corner
   - discordrpc
   - power_profile
-  - tdp
 groups:
   GENERAL:
     submenus:

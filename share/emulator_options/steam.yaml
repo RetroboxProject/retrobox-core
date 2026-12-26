@@ -1,5 +1,4 @@
 emulator_name: steam
 sharedFeatures:
   - power_profile
-  - tdp
   - videomode

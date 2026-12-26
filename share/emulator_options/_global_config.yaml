@@ -333,8 +333,6 @@ sharedFeatures:
   - display_fps
   - discordrpc
   - power_profile
-  - batterymode
-  - tdp
   - videomode
   - shaderset
   - smooth

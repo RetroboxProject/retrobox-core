@@ -110,7 +110,6 @@ core_features:
     - arduous
 sharedFeatures:
   - power_profile
-  - tdp
   - shaderset
   - smooth
   - integerscale

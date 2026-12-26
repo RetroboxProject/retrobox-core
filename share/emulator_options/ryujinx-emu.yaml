@@ -5,7 +5,6 @@ sharedFeatures:
   - discordrpc
   - videomode
   - power_profile
-  - tdp
 groups:
   GENERAL:
     submenus:

@@ -1,7 +1,6 @@
 emulator_name: ares
 sharedFeatures:
   - power_profile
-  - tdp
   - videomode
   - bezel
   - bezel_stretch
