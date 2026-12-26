@@ -84,7 +84,7 @@ cat > "${DESTDIR}${SYSCONF_DIR}/retrobox.ini" <<'EOF'
 ## Systems to hide from the menu, e.g. gba,psp
 #ignore_systems =
 ## Console mode's system settings program (time zone, keyboard layout), which
-## EmulationStation's system settings run; default: retrobox-system-settings
+## EmulationStation's system settings run; default: retrobox-console-settings
 ## from the PATH, if there is one (see the README).
 #system_settings =
 ## Add the installed PC games of each launcher to its system on every start:

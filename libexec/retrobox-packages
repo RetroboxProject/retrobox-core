@@ -6,7 +6,7 @@
 #   update               the lists of the packages
 #   install PACKAGE...   plain names (with =VERSION if need be): no options, paths or addresses
 #
-# It ends with the installer. On a Retrobox console no password is asked for (the polkit rule of retrobox-system-settings).
+# It ends with the installer. On a Retrobox console no password is asked for (the polkit rule of retrobox-console-settings).
 set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive
 readonly NAME='^[A-Za-z0-9][A-Za-z0-9+.:_=~-]*$'

@@ -9,7 +9,7 @@ project of its own that plugs into it and says what it is in a manifest, `compon
 | `emulationstation` | retrostation | the frontend: its binary, resources and themes |
 | `mangohud` | retrobox-mangohud | bezels, HUD and tattoos outside RetroArch |
 | `overlay` | retrobox-overlay | the in-game overlay, the on-screen keyboard, and the input daemon (hotkeys, pad-to-keyboard) |
-| `system-settings` | retrobox-system-settings | turning a machine into a console: its sessions (labwc, Openbox), the machine's settings, `retrobox-update` |
+| `console-settings` | retrobox-console-settings | turning a machine into a console: its sessions (labwc, Openbox), the machine's settings, `retrobox-update` |
 | `greeter` | retrobox-greeter | the LightDM greeter, the lock screen and the power manager |
 
 retrobox-core does not know a component by name: what it needs from one, it reads from its manifest
@@ -86,11 +86,11 @@ env_file = inputd.env           ; the environment for the unit, in $XDG_RUNTIME_
 pages = share/settings/overlay.yaml   ; format: lib/retrobox/settings/component_pages.py
 i18n = share/settings/i18n            ; <language>.yaml, en.yaml the reference
 
-[session]                       ; for the console sessions of system-settings
+[session]                       ; for the console sessions of console-settings
 steps = session.d               ; executables run at every start (retrobox-session-steps)
 ```
 
-The session steps of every component are run by system-settings' sessions together with
+The session steps of every component are run by console-settings' sessions together with
 `/etc/retrobox/session.d` and `~/.config/retrobox/session.d`, in the order of their names: a step of
 the same name there replaces the component's, and a link to `/dev/null` turns it off.
 

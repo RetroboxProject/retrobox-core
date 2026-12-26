@@ -10,7 +10,7 @@ the game's window has to be found. What can be known depends on the display:
   title, without its process. The game's window is the one that is none of
   Retrobox's own (EmulationStation, the overlay), see ``own_app_ids``.
 
-Those are the two sessions of retrobox-system-settings; there is no other
+Those are the two sessions of retrobox-console-settings; there is no other
 desktop's way of finding a window here.
 
 ``es_in_front()`` tells whether EmulationStation is the window in front: the

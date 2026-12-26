@@ -16,11 +16,11 @@ Console mode is turned on only by the ``--console`` argument to ``retrobox``
 
 The machine's own settings (time zone, keyboard layout, language) are not
 Retrobox's: a system settings program provided by what turns the machine into a
-console (retrobox-system-settings) sets them. In console mode its path goes
+console (retrobox-console-settings) sets them. In console mode its path goes
 into es_settings.cfg (``RetroboxSystemSettings``), and EmulationStation's
 system settings then offer them (patches 0019 and 0020); with no such program,
 they don't. It is ``[core] system_settings`` in retrobox.ini, else
-``retrobox-system-settings`` from the PATH. EmulationStation runs it as::
+``retrobox-console-settings`` from the PATH. EmulationStation runs it as::
 
     <program> timezone get | set ZONE
     <program> keyboard get | list-layouts | list-variants LAYOUT | set LAYOUT [VARIANT]
@@ -44,7 +44,7 @@ from retrobox.utils.es_settings import write_es_setting
 
 _logger = logging.getLogger(__name__)
 
-SYSTEM_SETTINGS_PROGRAM: Final = "retrobox-system-settings"
+SYSTEM_SETTINGS_PROGRAM: Final = "retrobox-console-settings"
 """The system settings program looked for in the PATH."""
 
 
@@ -52,7 +52,7 @@ def system_settings_program() -> str:
     """The system settings program, or ``""`` if there is none.
 
     ``[core] system_settings`` in retrobox.ini (a path, or a name in the PATH),
-    else ``retrobox-system-settings`` from the PATH; only an executable file counts.
+    else ``retrobox-console-settings`` from the PATH; only an executable file counts.
     """
     configured = get_ini_value("core", "system_settings", "").strip()
     name = os.path.expanduser(configured) if configured else SYSTEM_SETTINGS_PROGRAM

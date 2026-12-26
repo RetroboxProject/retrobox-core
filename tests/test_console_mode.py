@@ -66,8 +66,8 @@ def test_console_argument_turns_it_on_and_off(tmp_path: Path) -> None:
 
 
 def test_system_settings_program(tmp_path: Path) -> None:
-    """In console mode only: [core] system_settings, else retrobox-system-settings in the PATH."""
-    program = tmp_path / "tools" / "retrobox-system-settings"
+    """In console mode only: [core] system_settings, else retrobox-console-settings in the PATH."""
+    program = tmp_path / "tools" / "retrobox-console-settings"
     program.parent.mkdir()
     program.write_text("#!/bin/sh\n", encoding="utf-8")
     program.chmod(0o755)
