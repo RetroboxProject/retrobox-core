@@ -35,7 +35,7 @@ EXIT_DECLINED: Final = 10
 EXIT_FAILED: Final = 11
 EXIT_UNAVAILABLE: Final = 12
 
-_HELP_TIMEOUT_S: Final = 15
+_HELP_TIMEOUT_S: Final = 5
 
 
 def _frontend_path() -> str | None:

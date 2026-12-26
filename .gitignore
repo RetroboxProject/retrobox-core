@@ -177,7 +177,7 @@ __marimo__/
 *.gb
 
 # ==============================================================================
-# RETROBOX: COMPONENTS INSTALLED FROM THEIR TARBALL (components/README.md)
+# RETROBOX: COMPONENTS INSTALLED WITHOUT A PACKAGE (components/README.md)
 # ==============================================================================
 /components/*
 !/components/README.md

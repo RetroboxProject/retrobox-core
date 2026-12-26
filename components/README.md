@@ -17,16 +17,15 @@ retrobox-core does not know a component by name: what it needs from one, it read
 components' commands are their interface). A machine image (nx-debian) is not a component: it
 configures them through `/etc/retrobox`.
 
-This folder is for the components that run **without their package**: retrostation and the overlay in
-the tarball of all of Retrobox (`packaging/tarball/build-tarball.sh`), and whatever a checkout of
-retrobox-core is tried with (`bin/retrobox`). Its content is not part of the repository.
+This folder is for the components that run **without their package**: retrostation and the overlay
+when `install.sh` installs Retrobox without packages, and whatever a checkout of retrobox-core is tried
+with (`bin/retrobox`). Its content is not part of the repository.
 
 ## Putting a component here
 
 ```bash
-../retrobox-overlay/scripts/package.sh --outdir components component             # built here
-../retrostation/packaging/build-component.sh ../retrostation components          # (after its build.sh)
-bin/retrobox --install-component retrobox-console-settings-0.5-all.tar.gz        # a tarball: a file or a URL
+bin/retrobox --install-component retrostation-x86_64.AppImage                    # a file or a URL
+bin/retrobox --install-component retrobox-console-settings-0.5-all.tar.gz
 bin/retrobox --components                 # what is installed, from where, and what it lacks
 bin/retrobox --remove-component overlay
 ```
@@ -35,15 +34,22 @@ A component installed here wins over the same component installed from its packa
 run a newer build than the system's. `RETROBOX_COMPONENTS_DIR` (`:`-separated) moves this folder.
 Installing into an `/opt/retrobox` tree needs `sudo`.
 
-A tarball only brings what can run from a folder: what needs root and a fixed place on the system
+This only brings what can run from a folder: what needs root and a fixed place on the system
 (udev rules, polkit, PAM, sudoers, LightDM, logind, system units) only comes with the component's
 `.deb`/`.rpm`. `retrobox --doctor` says what each component lacks.
 
-## The tarball
+## The AppImage and the tarball
 
-`retrobox-<package-suffix>-<version>-<arch>.tar.gz` (`<arch>`: `amd64`, `arm64`, or `all` for
-scripts), with a `SHA256SUMS` next to it in the release. It holds **one folder**, named after the
-component, which becomes `components/<name>/`:
+Both are unpacked here, checked against the `SHA256SUMS` next to them in the release when there is one,
+and the new folder replaces the old one in one rename.
+
+A component with programs has an AppImage, `<package>-<x86_64|aarch64>.AppImage`: the folder below is its
+root (`component.ini` next to `AppRun`). It brings the libraries that a distribution may lack, and once
+unpacked it needs no FUSE. The user units of its daemons are in its `share/`: Retrobox installs them
+while it runs.
+
+One that is only scripts has a tarball, `retrobox-<package-suffix>-<version>-<arch>.tar.gz` (`<arch>`:
+`amd64`, `arm64` or `all`). It holds **one folder**, which becomes `components/<name>/`:
 
 ```
 <name>/
@@ -57,8 +63,7 @@ component, which becomes `components/<name>/`:
 ```
 
 It is unpacked with tar's `data` filter (no absolute paths, nothing outside its folder, no device
-files, no links leaving it), checked against `SHA256SUMS` when there is one, and the new folder
-replaces the old one in one rename.
+files, no links leaving it).
 
 ## The manifest
 
@@ -80,7 +85,7 @@ capabilities = overlay task-screen input-daemon on-screen-keyboard
 
 [service:inputd]                ; a daemon Retrobox runs while EmulationStation runs (any number)
 exec = retrobox-inputd --parent {parent_pid}  ; must stop when that process ends
-systemd_unit = retrobox-inputd.service        ; optional: its user unit, which a tarball has in share/
+systemd_unit = retrobox-inputd.service        ; optional: its user unit, which an AppImage has in share/
 env_file = inputd.env           ; the environment for the unit, in $XDG_RUNTIME_DIR/retrobox
 
 [settings]                      ; pages for retrobox --settings, for a file of its own
@@ -105,7 +110,7 @@ ignored, so a manifest can be newer than the core reading it.
 
 ### Where retrobox-core looks
 
-1. `$RETROBOX_COMPONENTS_DIR`, else this folder: `<name>/component.ini` (tarballs);
+1. `$RETROBOX_COMPONENTS_DIR`, else this folder: `<name>/component.ini`;
 2. `<dir>/retrobox/components/<name>/component.ini` for each of `$XDG_DATA_DIRS` (`/usr/local/share`,
    `/usr/share`): a component's package installs its manifest and data there, its commands in
    `/usr/bin`;

@@ -1,5 +1,5 @@
 # Spec for retrobox-core. The file tree is not built here: build-rpm.sh stages
-# it with packaging/stage.sh (shared with the .deb and the install.sh tarball)
+# it with packaging/stage.sh (shared with the .deb)
 # and this spec only packs it. Placeholders (@...@) are filled by build-rpm.sh.
 %global debug_package %{nil}
 %global __os_install_post %{nil}

@@ -2,7 +2,7 @@
 
     python3 -m retrobox.components list               the components found, and what they lack
     python3 -m retrobox.components install SRC...     install or update components from their
-                                                      tarballs (files or URLs)
+                                                      AppImages or tarballs (files or URLs)
     python3 -m retrobox.components remove NAME...     remove components installed from a tarball
 """
 
@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="retrobox", description="Retrobox's components")
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list", help="list the components and what they lack")
-    to_install = actions.add_parser("install", help="install or update components from tarballs")
+    to_install = actions.add_parser("install", help="install or update components")
     to_install.add_argument("sources", nargs="+", metavar="FILE|URL")
     to_install.add_argument("--sha256", default="", help="the tarball's SHA-256 (one tarball)")
     to_install.add_argument(

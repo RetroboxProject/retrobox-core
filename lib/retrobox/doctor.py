@@ -31,7 +31,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 from retrobox import components, paths
-from retrobox.utils import frontend
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -213,15 +212,11 @@ def check_components() -> Iterator[Check]:
     """EmulationStation, the overlay, MangoHud and a theme."""
     section = "Components"
     executable = paths.ES_EXECUTABLE
-    if not os.access(executable, os.X_OK):
+    if os.access(executable, os.X_OK):
+        yield Check(section, "EmulationStation", Status.OK, str(executable))
+    else:
         yield Check(section, "EmulationStation", Status.ERROR, f"not found at {executable}",
                     "install retrostation")
-    elif frontend.is_appimage() and not frontend.has_fuse():
-        yield Check(section, "EmulationStation", Status.WARN,
-                    f"{executable}: an AppImage, and with no FUSE it unpacks itself at every start",
-                    "install fuse3")
-    else:
-        yield Check(section, "EmulationStation", Status.OK, str(executable))
 
     yield _overlay_check(section)
 

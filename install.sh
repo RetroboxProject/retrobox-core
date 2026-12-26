@@ -1,299 +1,323 @@
 #!/usr/bin/env bash
-# Retrobox installer for any distribution, immutable ones included (Bazzite,
-# Silverblue...): it needs nothing of the system's package manager. Debian,
-# Ubuntu and Fedora have packages instead, with their updates:
-# https://github.com/RetroboxProject/apt
+# Retrobox's installer. Run it again to update.
 #
-#   curl -fsSL https://raw.githubusercontent.com/RetroboxProject/retrobox-core/main/install.sh | bash
-#   curl -fsSL .../install.sh | bash -s -- --user
+#   curl -fsSL https://retroboxproject.github.io/install.sh | bash
+#   curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- OPTIONS
 #
-# It unpacks the tarball of the last release that has it (the ones whose tag ends
-# in -tarball): retrobox-core with a Python of its own, retrostation as an
-# AppImage and retrobox-overlay. And it puts in the system what they need there:
-# a launcher, the menu entry, the udev rules and the template of /etc/retrobox.
-# Run it again to update. The user's data is never touched: it is in
-# ~/.config/retrobox and ~/.local/share/retrobox.
-#
-# Options:
-#   --prefix DIR      install in DIR (default: /opt/retrobox, or
-#                     /var/opt/retrobox if /opt is not writable)
-#   --user            no root: install under ~/.local (opt/retrobox, bin/,
-#                     share/), with no udev rules and no /etc
-#   --version X.Y     that release instead of the last one
-#   --tarball FILE    that tarball instead of downloading it (checked if there
-#                     is a SHA256SUMS next to it)
-#   --uninstall       remove what this script installed (the user's data and
-#                     /etc/retrobox are kept)
-#   -h, --help
+# (that address runs this file, from the main branch). See usage() below.
 set -euo pipefail
 
-REPO="RetroboxProject/retrobox-core"
+GITHUB=https://github.com/RetroboxProject
+REPOSITORY=https://retroboxproject.github.io/apt
+PYTHON_VERSION=3.13
 
-PREFIX=""
+usage() {
+    cat <<'EOF'
+Retrobox's installer. Run it again, with the same options, to update.
+
+How it is installed (by default --packages, or --tarball in the systems without them):
+  --packages        with Retrobox's repository of apt or dnf: Debian, Ubuntu LTS and
+                    Fedora. The updates come with the ones of the system.
+  --console SESSION the packages, and Retrobox as the machine's only interface with
+                    retrobox-console-settings: labwc or openbox. Only for Debian.
+  --tarball         with nothing of the package manager, for any distribution, immutable
+                    ones included: the last release of retrobox-core in /opt/retrobox,
+                    with a virtual environment of its own (its Python too), and the
+                    AppImages of retrostation and the overlay, unpacked.
+
+Options:
+  --prerelease      the build of the last push, if it is newer than the last release. With
+                    packages, it adds the repository of the pre-releases.
+  --user            --tarball under ~/.local, without root: no udev rules
+  --uninstall       remove what --tarball installed (with --user, if it was with it). Your
+                    data stays: ~/.config/retrobox and ~/.local/share/retrobox.
+  -h, --help
+EOF
+}
+
+MODE="" # packages or tarball; empty: whatever there is for this system
+CONSOLE=""
+PRERELEASE=0
 USER_MODE=0
-VERSION=""
-TARBALL=""
 UNINSTALL=0
+SUDO=()
 
-if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then B=$'\033[1m'; R=$'\033[0m'; else B=""; R=""; fi
-info() { echo "${B}[INFO]${R} $*"; }
-ok()   { echo "${B}[ OK ]${R} $*"; }
-warn() { echo "${B}[WARN]${R} $*" >&2; }
-die()  { echo "${B}[ERR ]${R} $*" >&2; exit 1; }
+log() { printf '==> %s\n' "$*"; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
-usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]:-$0}" 2>/dev/null | sed '$d; s/^# \{0,1\}//'; }
+set_mode() {
+    [[ -z "${MODE}" || "${MODE}" == "$1" ]] || die "the options for packages and for the tarball do not go together"
+    MODE="$1"
+}
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --prefix)     PREFIX="${2:?--prefix needs a directory}"; shift 2 ;;
-        --user)       USER_MODE=1; shift ;;
-        --version)    VERSION="${2:?--version needs a value}"; shift 2 ;;
-        --tarball)    TARBALL="${2:?--tarball needs a file}"; shift 2 ;;
-        --uninstall)  UNINSTALL=1; shift ;;
-        -h|--help)    usage; exit 0 ;;
-        *) die "unknown option: $1 (see --help)" ;;
+parse_args() {
+    while (($# > 0)); do
+        case "$1" in
+            --packages) set_mode packages ;;
+            --console)
+                [[ "${2:-}" == labwc || "${2:-}" == openbox ]] || die "--console needs a session: labwc or openbox"
+                set_mode packages
+                CONSOLE="$2"
+                shift
+                ;;
+            --tarball) set_mode tarball ;;
+            --prerelease) PRERELEASE=1 ;;
+            --user) set_mode tarball; USER_MODE=1 ;;
+            --uninstall) set_mode tarball; UNINSTALL=1 ;;
+            -h | --help) usage; exit 0 ;;
+            *) die "unknown option: $1 (see --help)" ;;
+        esac
+        shift
+    done
+}
+
+get() { curl -fsSL --retry 3 "$@"; }
+
+# --- packages -----------------------------------------------------------------
+KIND=""  # apt or dnf
+SUITE="" # of apt
+
+# Whether Retrobox's repositories have packages for this system.
+find_packages() {
+    local index
+    [[ ! -e /run/ostree-booted ]] || return 1 # (an immutable one takes no plain packages)
+    if command -v apt-get >/dev/null; then
+        KIND=apt
+        # (the one it is based on, in a derivative)
+        SUITE="${UBUNTU_CODENAME:-${DEBIAN_CODENAME:-${VERSION_CODENAME:-none}}}"
+        index="dists/${SUITE}/InRelease"
+    elif command -v dnf >/dev/null; then
+        KIND=dnf
+        index="fedora/$(rpm --eval '%{?fedora}')/repodata/repomd.xml"
+    else
+        return 1
+    fi
+    case "$(curl -sL --retry 3 -o /dev/null -w '%{http_code}' "${REPOSITORY}/releases/${index}")" in
+        200) ;;
+        404) return 1 ;;
+        *) die "cannot reach ${REPOSITORY}" ;;
     esac
-done
+}
 
-[[ "$(uname -s)" == "Linux" ]] || die "Retrobox only runs on Linux."
+# add_file FILE: writes a file of the system with what comes in.
+add_file() { "${SUDO[@]}" install -D -m 644 /dev/stdin "$1"; }
 
-case "$(uname -m)" in
-    x86_64|amd64)  ARCH="amd64" ;;
-    aarch64|arm64) ARCH="arm64" ;;
-    *) die "There are no builds for $(uname -m)." ;;
-esac
-ASSET="retrobox-${ARCH}.tar.gz"
+install_packages() {
+    local channel suffix
+    local -a channels=(releases) packages=(retrobox-core retrostation retrobox-overlay)
+    ((PRERELEASE == 0)) || channels+=(prereleases)
+    # it brings the other ones of the console
+    [[ -z "${CONSOLE}" ]] || packages+=("retrobox-session-${CONSOLE}")
 
-# --- privileges --------------------------------------------------------------
-# priv CMD...: run as root (directly, or through sudo).
-if [[ "${EUID}" -eq 0 ]]; then
-    priv() { "$@"; }
-    HAVE_ROOT=1
-elif [[ "${USER_MODE}" -eq 0 ]] && command -v sudo >/dev/null 2>&1; then
-    priv() { sudo "$@"; }
-    HAVE_ROOT=1
-else
-    HAVE_ROOT=0
-fi
-if [[ "${HAVE_ROOT}" -eq 0 && "${USER_MODE}" -eq 0 ]]; then
-    warn "Not root and no sudo available: falling back to a per-user install (--user)."
-    USER_MODE=1
-fi
-if [[ "${USER_MODE}" -eq 1 ]]; then
-    HAVE_ROOT=0
-    priv() { "$@"; }  # nothing is installed outside $HOME
-fi
+    [[ ! -e /opt/retrobox/.install-manifest ]] ||
+        die "Retrobox is in /opt/retrobox without packages: remove it first, with --uninstall"
+    [[ "${KIND}" != apt ]] || get "${REPOSITORY}/releases/retrobox.asc" | add_file /etc/apt/keyrings/retrobox.asc
+    for channel in "${channels[@]}"; do
+        log "Adding ${REPOSITORY}/${channel}"
+        suffix="${channel#releases}"
+        suffix="retrobox${suffix:+-${suffix}}"
+        if [[ "${KIND}" == dnf ]]; then
+            get "${REPOSITORY}/${suffix}.repo" | add_file "/etc/yum.repos.d/${suffix}.repo"
+        else
+            add_file "/etc/apt/sources.list.d/${suffix}.sources" <<EOF
+Types: deb
+URIs: ${REPOSITORY}/${channel}
+Suites: ${SUITE}
+Architectures: $(dpkg --print-architecture)
+Components: main
+Signed-By: /etc/apt/keyrings/retrobox.asc
+EOF
+        fi
+    done
 
-# can_write DIR: can we really create files in DIR (or its nearest existing
-# parent)? Probed with an actual write, since read-only mounts, ostree and
-# SELinux make permission bits unreliable.
+    log "Installing ${packages[*]}"
+    if [[ "${KIND}" == dnf ]]; then
+        # libvlc, for retrostation, is in RPM Fusion
+        rpm --quiet -q rpmfusion-free-release || "${SUDO[@]}" dnf install -y \
+            "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm --eval '%{fedora}').noarch.rpm"
+        "${SUDO[@]}" dnf install -y --refresh "${packages[@]}"
+    else
+        "${SUDO[@]}" apt-get update
+        "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+    fi
+    [[ -z "${CONSOLE}" ]] || log "Restart the computer to start the ${CONSOLE} session"
+}
+
+# --- tarball ------------------------------------------------------------------
+# Whether files can be made in a folder (in its nearest parent that exists). Tried, as the
+# permissions say nothing in a read-only mount.
 can_write() {
     local dir="$1" probe
     while [[ ! -d "${dir}" ]]; do dir="$(dirname "${dir}")"; done
-    probe="$(priv mktemp "${dir}/.retrobox-probe.XXXXXX" 2>/dev/null)" || return 1
-    priv rm -f "${probe}"
+    probe="$("${SUDO[@]}" mktemp "${dir}/.retrobox-XXXXXX" 2>/dev/null)" && "${SUDO[@]}" rm -f "${probe}"
 }
 
-# --- layout -------------------------------------------------------------------
-if [[ "${USER_MODE}" -eq 1 ]]; then
-    PREFIX="${PREFIX:-${HOME}/.local/opt/retrobox}"
+set_layout() {
     BIN_DIR="${HOME}/.local/bin"
     SHARE_DIR="${HOME}/.local/share"
-    UDEV_DIR=""
-    SYSCONF_DIR=""
-else
-    if [[ -z "${PREFIX}" ]]; then
-        if can_write /opt; then
-            PREFIX="/opt/retrobox"
-        elif can_write /var/opt; then
-            PREFIX="/var/opt/retrobox"
-            info "/opt is not writable here; using /var/opt/retrobox."
-        else
-            die "Neither /opt nor /var/opt is writable. Use --prefix DIR or --user."
-        fi
-    fi
-    BIN_DIR="/usr/local/bin"
-    can_write "${BIN_DIR}" || BIN_DIR="${HOME}/.local/bin"
-    SHARE_DIR="/usr/local/share"
-    can_write "${SHARE_DIR}" || SHARE_DIR="${HOME}/.local/share"
-    UDEV_DIR=/etc/udev/rules.d
-    SYSCONF_DIR="/etc/retrobox"
-fi
-PREFIX="$(realpath -m "${PREFIX}")"
-case "${PREFIX}" in
-    /|/usr|/usr/*|/etc|/etc/*|/home|"${HOME}") die "Refusing to install into ${PREFIX}." ;;
-esac
-can_write "${PREFIX}" || die "${PREFIX} is not writable. Choose another --prefix, or --user."
-MANIFEST="${PREFIX}/.install-manifest"
-
-# Let the menus notice the entry and the icon now rather than at next login
-# (best effort: each tool is only there on some desktops).
-refresh_desktop_caches() {
-    if command -v update-desktop-database >/dev/null 2>&1; then
-        priv update-desktop-database -q "${SHARE_DIR}/applications" 2>/dev/null || true
-    fi
-    # touching the theme directory makes icon caches look again
-    [[ -d "${SHARE_DIR}/icons/hicolor" ]] && priv touch "${SHARE_DIR}/icons/hicolor"
-    if [[ -f "${SHARE_DIR}/icons/hicolor/icon-theme.cache" ]] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
-        priv gtk-update-icon-cache -q -f -t "${SHARE_DIR}/icons/hicolor" 2>/dev/null || true
-    fi
-    if [[ "${EUID}" -ne 0 ]]; then
-        local kbuild
-        for kbuild in kbuildsycoca6 kbuildsycoca5; do
-            if command -v "${kbuild}" >/dev/null 2>&1; then
-                "${kbuild}" --noincremental >/dev/null 2>&1 || true
-                break
-            fi
-        done
-    fi
-    return 0
-}
-
-# --- uninstall ----------------------------------------------------------------
-if [[ "${UNINSTALL}" -eq 1 ]]; then
-    [[ -f "${MANIFEST}" ]] || die "No install found in ${PREFIX} (missing .install-manifest)."
-    info "Removing Retrobox from ${PREFIX}..."
-    while IFS= read -r f; do
-        [[ -n "${f}" ]] && priv rm -f "${f}"
-    done < "${MANIFEST}"
-    priv rm -rf "${PREFIX}"
-    refresh_desktop_caches
-    command -v udevadm >/dev/null 2>&1 && priv udevadm control --reload-rules >/dev/null 2>&1 || true
-    ok "Removed. Your data in ~/.config/retrobox and ~/.local/share/retrobox, and ${SYSCONF_DIR:-/etc/retrobox}, were kept."
-    exit 0
-fi
-
-# --- fetch --------------------------------------------------------------------
-WORK="$(mktemp -d)"
-trap 'priv rm -rf "${WORK}"' EXIT
-
-fetch() {  # fetch URL DEST
-    if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 3 -o "$2" "$1"
-    elif command -v wget >/dev/null 2>&1; then wget -q -O "$2" "$1"
-    else die "Neither curl nor wget is installed."; fi
-}
-
-if [[ -n "${TARBALL}" ]]; then
-    [[ -f "${TARBALL}" ]] || die "${TARBALL}: no such file"
-    ASSET="$(basename "${TARBALL}")"
-    cp "${TARBALL}" "${WORK}/"
-    [[ -f "$(dirname "${TARBALL}")/SHA256SUMS" ]] && cp "$(dirname "${TARBALL}")/SHA256SUMS" "${WORK}/SHA256SUMS"
-else
-    if [[ -n "${VERSION}" ]]; then
-        TAG="v${VERSION#v}-tarball"
+    if ((USER_MODE)); then
+        PREFIX="${HOME}/.local/opt/retrobox"
     else
-        fetch "https://api.github.com/repos/${REPO}/releases?per_page=100" "${WORK}/releases.json" \
-            || die "Could not read the releases of ${REPO}."
-        TAG="$(grep -oE '"tag_name": *"v[^"]*-tarball"' "${WORK}/releases.json" | head -n1 | cut -d'"' -f4 || true)"
-        [[ -n "${TAG}" ]] || die "No release of ${REPO} has the tarball."
+        PREFIX=/opt/retrobox
+        can_write /opt || PREFIX=/var/opt/retrobox
+        can_write "${PREFIX}" || die "neither /opt nor /var/opt can be written to: try --user"
+        ! can_write /usr/local/bin || BIN_DIR=/usr/local/bin
+        ! can_write /usr/local/share || SHARE_DIR=/usr/local/share
     fi
-    URL="https://github.com/${REPO}/releases/download/${TAG}"
-    info "Downloading ${URL}/${ASSET}..."
-    fetch "${URL}/${ASSET}" "${WORK}/${ASSET}" || die "Download failed."
-    fetch "${URL}/SHA256SUMS" "${WORK}/SHA256SUMS" || die "Could not download SHA256SUMS."
-fi
-if [[ -f "${WORK}/SHA256SUMS" ]]; then
-    (cd "${WORK}" && grep " ${ASSET}\$" SHA256SUMS | sha256sum -c --quiet -) \
-        || die "Checksum mismatch for ${ASSET}."
-    ok "Checksum verified."
-else
-    warn "No SHA256SUMS next to the tarball: not verifying it."
-fi
+    MANIFEST="${PREFIX}/.install-manifest"
+}
 
-tar -xzf "${WORK}/${ASSET}" -C "${WORK}"
-TREE="${WORK}/retrobox"
-[[ -x "${TREE}/bin/retrobox" && -x "${TREE}/venv/bin/python3" ]] || die "The tarball doesn't look like a Retrobox release."
-NEW_VERSION="$(head -n1 "${TREE}/VERSION")"
-info "Installing Retrobox ${NEW_VERSION} into ${PREFIX}..."
+# Lets the system see the udev rules and the menu entry (what there is of it).
+refresh() {
+    if ((USER_MODE == 0)) && command -v udevadm >/dev/null; then
+        "${SUDO[@]}" udevadm control --reload-rules 2>/dev/null || true
+        "${SUDO[@]}" udevadm trigger --action=change \
+            --subsystem-match=input --subsystem-match=hidraw --subsystem-match=misc 2>/dev/null || true
+    fi
+    "${SUDO[@]}" touch "${SHARE_DIR}/icons/hicolor" 2>/dev/null || true
+    "${SUDO[@]}" update-desktop-database -q "${SHARE_DIR}/applications" 2>/dev/null || true
+}
 
-# --- install the tree (the old one stays in place until the new one is complete) --
-priv mkdir -p "$(dirname "${PREFIX}")"
-STAGING="${PREFIX}.new.$$"
-priv rm -rf "${STAGING}"
-priv cp -a "${TREE}" "${STAGING}"
-if [[ "${HAVE_ROOT}" -eq 1 ]]; then priv chown -R root:root "${STAGING}"; fi
-# the components installed by hand (retrobox --install-component) come along
-for dir in "${PREFIX}"/components/*/; do
-    [[ ! -d "${dir}" || -e "${STAGING}/components/$(basename "${dir}")" ]] || priv cp -a "${dir}" "${STAGING}/components/"
-done
-priv chmod -R a+rX,go-w "${STAGING}"
-if [[ -e "${PREFIX}" ]]; then priv mv "${PREFIX}" "${PREFIX}.old.$$"; fi
-priv mv "${STAGING}" "${PREFIX}"
-priv rm -rf "${PREFIX}.old.$$"
+uninstall() {
+    local file
+    [[ -f "${MANIFEST}" ]] || die "there is nothing of this script in ${PREFIX}"
+    while IFS= read -r file; do "${SUDO[@]}" rm -f "${file}"; done <"${MANIFEST}"
+    "${SUDO[@]}" rm -rf "${PREFIX}"
+    refresh
+    log "Removed. Your data is still in ~/.config/retrobox and ~/.local/share/retrobox"
+}
 
-# --- the rest of the system -------------------------------------------------------
-: > "${WORK}/manifest"
-record() { echo "$1" >> "${WORK}/manifest"; }
+# "VERSION URL" of the release of a project to install, and of its files: the last one or,
+# with --prerelease, the build of the last push if it is newer. The names of its packages
+# have its version.
+find_release() {
+    local url found
+    local -a urls=("${GITHUB}/$1/releases/latest/download")
+    ((PRERELEASE == 0)) || urls+=("${GITHUB}/$1/releases/download/continuous")
+    found="$(for url in "${urls[@]}"; do
+        get "${url}/SHA256SUMS" 2>/dev/null | sed -nE "s|^[^_]*_([0-9.]+)[-_].*\.deb$|\1 ${url}|p" || true
+    done | sort -V | tail -n1)"
+    [[ -n "${found}" ]] || die "cannot find the release of $1"
+    echo "${found}"
+}
 
-priv mkdir -p "${BIN_DIR}"
-priv ln -sfn "${PREFIX}/bin/retrobox" "${BIN_DIR}/retrobox"
-record "${BIN_DIR}/retrobox"
+# make_venv DIR: its virtual environment, DIR/venv, with a Python that is in it too: it does
+# not see the one of the system nor its modules.
+make_venv() {
+    local uv="${WORK}/uv" venv="$1/venv"
+    export UV_CACHE_DIR="$1/.uv" # (in the same disk: the files are linked, not copied)
+    get "https://github.com/astral-sh/uv/releases/latest/download/uv-$(uname -m)-unknown-linux-musl.tar.gz" |
+        tar -xz --strip-components=1 -C "${WORK}"
+    "${uv}" python install --quiet --no-bin --install-dir "$1/.python" "${PYTHON_VERSION}"
+    mv "$1/.python/cpython-${PYTHON_VERSION}."* "${venv}"
+    echo "include-system-site-packages = false" >"${venv}/pyvenv.cfg"
+    "${uv}" pip install --quiet --python "${venv}/bin/python3" --break-system-packages --compile-bytecode \
+        -r "$1/requirements.txt"
+    "${venv}/bin/python3" -m compileall -q "$1/lib" || true
+    rm -rf "$1/.uv" "$1/.python"
+}
 
-# Application menu entry: /usr/local/share (~/.local/share with --user).
-# The icon is a set of PNGs, not the SVG: Qt (KDE) doesn't draw the logo's
-# glow filter. The 512 px one is the logo inside the tree, linked.
-priv mkdir -p "${SHARE_DIR}/applications"
-sed "s|@BIN@|${BIN_DIR}/retrobox|g" "${TREE}/extras/retrobox.desktop.in" > "${WORK}/retrobox.desktop"
-priv install -m 644 "${WORK}/retrobox.desktop" "${SHARE_DIR}/applications/retrobox.desktop"
-record "${SHARE_DIR}/applications/retrobox.desktop"
-ICON_DIR="${SHARE_DIR}/icons/hicolor"
-for icon in "${TREE}"/extras/icons/hicolor/*/apps/retrobox.png; do
-    dest="${ICON_DIR}/$(basename "$(dirname "$(dirname "${icon}")")")/apps/retrobox.png"
-    priv install -D -m 644 "${icon}" "${dest}"
-    record "${dest}"
-done
-priv mkdir -p "${ICON_DIR}/512x512/apps"
-priv ln -sfn "${PREFIX}/share/icons/retrobox_logo.png" "${ICON_DIR}/512x512/apps/retrobox.png"
-record "${ICON_DIR}/512x512/apps/retrobox.png"
-# The fonts of Retrobox's screens at a fixed path (as the packages do), for
-# the components that run outside a Retrobox session.
-priv mkdir -p "${SHARE_DIR}/retrobox"
-priv ln -sfn "${PREFIX}/share/fonts" "${SHARE_DIR}/retrobox/fonts"
-record "${SHARE_DIR}/retrobox/fonts"
-# the SVG icon of older versions would win over the PNGs in some desktops
-priv rm -f "${ICON_DIR}/scalable/apps/retrobox.svg"
-refresh_desktop_caches
+# link TARGET FILE, put SOURCE FILE: something out of the folder, which --uninstall removes.
+link() {
+    "${SUDO[@]}" mkdir -p "$(dirname "$2")"
+    "${SUDO[@]}" ln -sfn "$1" "$2"
+    echo "$2" >>"${WORK}/manifest"
+}
+put() {
+    "${SUDO[@]}" install -D -m 644 "$1" "$2"
+    echo "$2" >>"${WORK}/manifest"
+}
 
-if [[ -n "${UDEV_DIR}" ]]; then
-    for rules in "${TREE}"/extras/udev/*.rules; do
-        priv install -D -m 644 "${rules}" "${UDEV_DIR}/$(basename "${rules}")"
-        record "${UDEV_DIR}/$(basename "${rules}")"
+install_tarball() {
+    local release version tag new dir name file policy
+    local -a appimages=()
+    [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
+        die "${PREFIX} is not of this script: remove it first (if it is of a package, with the package manager)"
+
+    release="$(find_release retrobox-core)"
+    version="${release%% *}"
+    tag="v${version}"
+    [[ "${release}" != */continuous ]] || tag=continuous
+    for name in retrostation retrobox-overlay; do
+        release="$(find_release "${name}")"
+        appimages+=("${release#* }/${name}-$(uname -m).AppImage")
     done
-    priv install -D -m 644 "${TREE}/extras/modules-load.d/retrobox.conf" /etc/modules-load.d/retrobox.conf
-    record /etc/modules-load.d/retrobox.conf
-    if command -v udevadm >/dev/null 2>&1; then
-        priv modprobe uinput 2>/dev/null || true
-        priv udevadm control --reload-rules >/dev/null 2>&1 || true
-        priv udevadm trigger --subsystem-match=input --subsystem-match=hidraw --subsystem-match=misc --action=change >/dev/null 2>&1 || true
+
+    # what there is stays in its place until the new one is complete
+    log "Downloading Retrobox ${version}"
+    new="${PREFIX}.new"
+    "${SUDO[@]}" rm -rf "${new}"
+    "${SUDO[@]}" install -d -o "$(id -u)" "${new}"
+    get "${GITHUB}/retrobox-core/archive/refs/tags/${tag}.tar.gz" | tar -xz --strip-components=1 -C "${new}"
+    echo "${version}" >"${new}/VERSION"
+    log "Making its virtual environment"
+    make_venv "${new}"
+    log "Downloading retrostation and the overlay"
+    PYTHONPATH="${new}/lib" "${new}/venv/bin/python3" -m retrobox.components install "${appimages[@]}"
+    # (the ones that were installed by hand)
+    for dir in "${PREFIX}"/components/*/; do
+        [[ ! -d "${dir}" || -e "${new}/components/$(basename "${dir}")" ]] || cp -a "${dir}" "${new}/components/"
+    done
+    chmod -R a+rX,go-w "${new}"
+    ((USER_MODE)) || "${SUDO[@]}" chown -R root:root "${new}"
+    "${SUDO[@]}" rm -rf "${PREFIX}"
+    "${SUDO[@]}" mv "${new}" "${PREFIX}"
+
+    link "${PREFIX}/bin/retrobox" "${BIN_DIR}/retrobox"
+    link "${PREFIX}/share/fonts" "${SHARE_DIR}/retrobox/fonts"
+    sed "s|@BIN@|${BIN_DIR}/retrobox|g" "${PREFIX}/packaging/retrobox.desktop.in" >"${WORK}/retrobox.desktop"
+    put "${WORK}/retrobox.desktop" "${SHARE_DIR}/applications/retrobox.desktop"
+    for file in "${PREFIX}"/packaging/icons/hicolor/*/apps/retrobox.png; do
+        put "${file}" "${SHARE_DIR}/icons/${file#*/packaging/icons/}"
+    done
+    link "${PREFIX}/share/icons/retrobox_logo.png" "${SHARE_DIR}/icons/hicolor/512x512/apps/retrobox.png"
+    if ((USER_MODE == 0)); then
+        for file in "${PREFIX}"/system/udev/*.rules; do put "${file}" "/etc/udev/rules.d/${file##*/}"; done
+        put "${PREFIX}/system/modules-load.d/retrobox.conf" /etc/modules-load.d/retrobox.conf
+        "${SUDO[@]}" modprobe uinput 2>/dev/null || true
+        # what the installers of the emulators say when they ask for the password
+        policy=/usr/share/polkit-1/actions/org.retroboxproject.core.policy
+        if can_write "$(dirname "${policy}")"; then
+            sed "s|@PREFIX@|${PREFIX}|g" "${PREFIX}/system/polkit/${policy##*/}.in" >"${WORK}/policy"
+            put "${WORK}/policy" "${policy}"
+        fi
+        # RetroArch reads the keyboard as a member of this group
+        "${SUDO[@]}" "${PREFIX}/libexec/retrobox-input-group" || warn "could not add your user to the input group"
     fi
-fi
+    "${SUDO[@]}" install -m 644 "${WORK}/manifest" "${MANIFEST}"
+    refresh
+    [[ ":${PATH}:" == *":${BIN_DIR}:"* ]] || warn "${BIN_DIR} is not in your PATH"
+}
 
-# What the installers of the emulators say when they ask for the password
-if [[ "${USER_MODE}" -eq 0 ]] && can_write /usr/share/polkit-1/actions; then
-    policy=/usr/share/polkit-1/actions/org.retroboxproject.core.policy
-    sed "s|@PREFIX@|${PREFIX}|g" "${TREE}/extras/$(basename "${policy}").in" >"${WORK}/policy"
-    priv install -D -m 644 "${WORK}/policy" "${policy}"
-    record "${policy}"
-fi
+main() {
+    local family
+    parse_args "$@"
+    [[ "$(uname -s)" == Linux ]] || die "Retrobox is only for Linux"
+    [[ "$(uname -m)" == x86_64 || "$(uname -m)" == aarch64 ]] || die "there is nothing for $(uname -m)"
+    # shellcheck disable=SC1091
+    [[ ! -r /etc/os-release ]] || . /etc/os-release
+    family=" ${ID:-} ${ID_LIKE:-} "
+    [[ -z "${CONSOLE}" || ("${family}" == *" debian "* && "${family}" != *" ubuntu "*) ]] ||
+        die "--console is only for Debian"
+    if ((EUID != 0 && USER_MODE == 0)); then
+        command -v sudo >/dev/null || die "run it as root, or install sudo (or --user, without root)"
+        SUDO=(sudo)
+    fi
+    WORK="$(mktemp -d)"
+    trap 'rm -rf "${WORK}"' EXIT
 
-# Keyboards and mice are not covered by the seat ACLs: without the "input"
-# group RetroArch's udev driver cannot read the keyboard. With sudo the helper
-# picks the invoking user from SUDO_USER.
-if [[ "${USER_MODE}" -eq 0 ]]; then
-    priv "${PREFIX}/libexec/retrobox-input-group" \
-        || warn "Could not add your user to the 'input' group; run: sudo usermod -aG input ${SUDO_USER:-${USER}}"
-elif ! id -nG | tr ' ' '\n' | grep -qx input; then
-    warn "Per-user install: add yourself to the 'input' group so RetroArch can read the keyboard:"
-    warn "  sudo usermod -aG input ${USER}   (then log out and back in)"
-fi
+    if [[ "${MODE}" != tarball ]] && find_packages; then
+        install_packages
+    elif [[ "${MODE}" == packages ]]; then
+        die "there are no packages for ${PRETTY_NAME:-this system}"
+    else
+        set_layout
+        if ((UNINSTALL)); then uninstall; return; fi
+        [[ -n "${MODE}" ]] || log "There are no packages for ${PRETTY_NAME:-this system}: installing it without them"
+        install_tarball
+    fi
+    log "Retrobox is installed. Start it with: retrobox"
+}
 
-if [[ -n "${SYSCONF_DIR}" && ! -e "${SYSCONF_DIR}/retrobox.ini" ]]; then
-    priv mkdir -p "${SYSCONF_DIR}"
-    priv cp -a "${TREE}/extras/etc/." "${SYSCONF_DIR}/"
-fi
-
-priv cp "${WORK}/manifest" "${MANIFEST}"
-priv chmod 644 "${MANIFEST}"
-
-ok "Retrobox ${NEW_VERSION} installed in ${PREFIX}."
-[[ ":${PATH}:" == *":${BIN_DIR}:"* ]] || warn "${BIN_DIR} is not in your PATH; run ${BIN_DIR}/retrobox."
+main "$@"

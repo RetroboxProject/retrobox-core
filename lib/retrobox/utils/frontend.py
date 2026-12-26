@@ -1,40 +1,13 @@
-"""How EmulationStation is started, wherever it comes from.
-
-It is an ordinary program when retrostation is installed from its package, and
-an AppImage in the tarball of all of Retrobox (``components/emulationstation``).
-"""
+"""How EmulationStation is started."""
 
 from __future__ import annotations
 
 import os
-import shutil
-from typing import Final
-
-from retrobox.paths import ES_EXECUTABLE
-
-_APPIMAGE_MAGIC: Final = b"AI\x02"  # at the byte 8
-_FUSE_DEVICE: Final = "/dev/fuse"
-
-
-def is_appimage() -> bool:
-    """Whether EmulationStation is an AppImage."""
-    try:
-        with ES_EXECUTABLE.open("rb") as stream:
-            return stream.read(11)[8:] == _APPIMAGE_MAGIC
-    except OSError:
-        return False
-
-
-def has_fuse() -> bool:
-    """Whether an AppImage can be mounted, which is how it starts."""
-    return os.access(_FUSE_DEVICE, os.R_OK | os.W_OK) and any(
-        shutil.which(name) for name in ("fusermount3", "fusermount")
-    )
 
 
 def frontend_environment() -> dict[str, str]:
     """The environment for EmulationStation: this process's, and what it needs over it."""
-    env = {
+    return {
         **os.environ,
         # SDL2's native Wayland backend instead of XWayland, with x11 as the
         # fallback in case it fails to initialize for any reason
@@ -49,7 +22,3 @@ def frontend_environment() -> dict[str, str]:
         # controller ids.
         "SDL_JOYSTICK_HIDAPI": "0",
     }
-    if is_appimage() and not has_fuse():
-        # it unpacks itself in a temporary folder instead, at every start
-        env["APPIMAGE_EXTRACT_AND_RUN"] = "1"
-    return env

@@ -1,0 +1,56 @@
+name: Try install.sh
+
+# Installs the pre-releases with install.sh in clean containers, once the build of a push
+# is published, or by hand: from the packages where there are some, else without them.
+
+on:
+  workflow_run:
+    workflows: [Build packages]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    name: ${{ matrix.image }} ${{ matrix.options }} (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04]
+        image: ["debian:trixie", "ubuntu:24.04", "fedora:latest", "debian:bookworm", "archlinux:latest", "opensuse/tumbleweed:latest"]
+        options: [""]
+        include:
+          - { runner: ubuntu-24.04, image: "fedora:latest", options: "--tarball" }
+          - { runner: ubuntu-24.04-arm, image: "debian:bookworm", options: "" }
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    steps:
+      # what any computer has (the compiler is for evdev, on arm64)
+      - name: Tools
+        run: |
+          if command -v apt-get; then apt-get update; apt-get install -y curl ca-certificates gcc libc6-dev
+          elif command -v dnf; then dnf install -y tar gzip findutils
+          elif command -v zypper; then zypper --non-interactive install curl tar gzip gawk
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Install, and install again
+        env:
+          OPTIONS: ${{ matrix.options }}
+        run: |
+          # shellcheck disable=SC2086
+          for _ in 1 2; do bash install.sh --prerelease ${OPTIONS}; done
+          retrobox --version
+          retrobox --components
+
+      - name: Uninstall what has no package
+        run: |
+          [ -e /opt/retrobox/.install-manifest ] || exit 0
+          bash install.sh --uninstall
+          test ! -e /opt/retrobox
+          test ! -e /usr/local/bin/retrobox

@@ -45,7 +45,7 @@ bin/retrobox  (python3 -m retrobox.startup: paths, retrobox.ini, es_systems/es_f
                     └── retrobox-inputd  (overlay component: hotkeys and pad2key profiles while the game runs)
 ```
 
-retrobox-core is the host: paths, configuration, systems, configgen, the launcher and the startup. The frontend, MangoHud, the overlay, the console sessions and the greeter are [components](#components), each describing itself in a `component.ini`. This repo runs from a checkout, with the components installed from their tarballs into `components/`, or installed into `/opt/retrobox` with the `.deb`, the `.rpm` or `install.sh`, with the components' packages. Its paths replace batocera's `/userdata` hierarchy: see [Paths](#paths).
+retrobox-core is the host: paths, configuration, systems, configgen, the launcher and the startup. The frontend, MangoHud, the overlay, the console sessions and the greeter are [components](#components), each describing itself in a `component.ini`. This repo runs from a checkout, with the components installed from their AppImages into `components/`, or installed into `/opt/retrobox` with the `.deb`, the `.rpm` or `install.sh`, with the components' packages. Its paths replace batocera's `/userdata` hierarchy: see [Paths](#paths).
 
 ## Key changes vs upstream batocera-configgen
 
@@ -156,7 +156,7 @@ Retrobox only tells EmulationStation where the program with those settings is: `
 
 A replacement for evmapy: the input daemon of the overlay (`retrobox-inputd`, in the [`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay) package, 0.5.5 or later). For each game the launcher composes its profile (see below) and names it in `session.json` (`pad_profile`); while the game runs, the daemon maps each player's controller with it to keys, shortcuts, commands and mouse events, using evmapy-style JSON profiles (`share/pad2key/profiles/*.keys`, overridable in `~/.config/retrobox/pad2key/profiles`). Without the overlay the game still runs, but with no gamepad hotkeys.
 
-**The daemon.** Retrobox runs it as long as EmulationStation runs, as it does with every daemon a component declares in its manifest (`[service:inputd]` of the overlay's `component.ini`; see [components/README.md](components/README.md)). Where systemd is the init and the user manager is reachable, as the user unit `retrobox-inputd.service` (installed by the overlay, never enabled): before starting it, Retrobox writes `$XDG_RUNTIME_DIR/retrobox/inputd.env` (the environment EmulationStation runs with, and `RETROBOX_PARENT_PID`), and stops it when EmulationStation ends; its log is in the journal (`journalctl --user -u retrobox-inputd`). Elsewhere, or when the overlay was installed from its tarball, it runs as a child of Retrobox (`retrobox-inputd --parent PID`, log in `<state dir>/logs/inputd.log`). Either way it stops on its own if Retrobox's process ends without stopping it.
+**The daemon.** Retrobox runs it as long as EmulationStation runs, as it does with every daemon a component declares in its manifest (`[service:inputd]` of the overlay's `component.ini`; see [components/README.md](components/README.md)). Where systemd is the init and the user manager is reachable, as the user unit `retrobox-inputd.service` (installed by the overlay, never enabled): before starting it, Retrobox writes `$XDG_RUNTIME_DIR/retrobox/inputd.env` (the environment EmulationStation runs with, and `RETROBOX_PARENT_PID`), and stops it when EmulationStation ends; its log is in the journal (`journalctl --user -u retrobox-inputd`). Elsewhere it runs as a child of Retrobox (`retrobox-inputd --parent PID`, log in `<state dir>/logs/inputd.log`). Either way it stops on its own if Retrobox's process ends without stopping it.
 
 **Standard hotkeys.** Every emulator gets the same combinations for player 1, from `share/pad2key/hotkeys.yaml` (copy it to `~/.config/retrobox/pad2key/hotkeys.yaml` to change them):
 
@@ -360,30 +360,39 @@ sudo apt install ./retrobox-core_<version>_all.deb   # use apt, not dpkg -i: it 
 sudo dnf install ./retrobox-core-<version>-1.noarch.rpm   # same layout as the .deb; vlc-libs (RPM Fusion) is only recommended
 ```
 
-**Any other distribution (install.sh), immutable ones included (Bazzite, Silverblue...):**
+**With `install.sh`, in any distribution:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/RetroboxProject/retrobox-core/main/install.sh | bash
-# options: --prefix DIR  --user  --version X.Y  --tarball FILE  --uninstall  (see --help)
+curl -fsSL https://retroboxproject.github.io/install.sh | bash
+curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --console labwc   # with options
 ```
 
-It installs the tarball of all of Retrobox (`retrobox-amd64.tar.gz`, `retrobox-arm64.tar.gz`), which asks nothing of the system's package manager: this repository with a Python of its own in `venv/`, retrostation as an AppImage and the overlay, both in `components/`. Run it again to update. It also runs from wherever it is unpacked: `retrobox/bin/retrobox`. It is in releases of its own, whose tag ends in `-tarball` (`v0.12-tarball`), so the ones of the packages never have it.
+| | |
+|---|---|
+| `--packages` (the default) | Adds Retrobox's [repository](https://github.com/RetroboxProject/apt) of apt or dnf and installs the packages. In a system without them, the next one is used, unless the option is given: then it is an error. |
+| `--tarball` (the default elsewhere: Arch, openSUSE, Bazzite, Silverblue...) | The source of the last release, in `/opt/retrobox`, with a virtual environment of its own in `venv/`, and the AppImages of retrostation and the overlay unpacked in `components/`. |
+| `--console labwc`, `--console openbox` | Only on Debian: the packages, and [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings) with that session. |
+| `--prerelease` | The build of the last push, if it is newer than the last release. With packages, it adds the repository of the pre-releases. |
+| `--user` | `--tarball` under `~/.local`, without root. |
+| `--uninstall` | Removes what `--tarball` installed. |
+
+Run it again to update. `--tarball` uses nothing of the system's Python: [uv](https://github.com/astral-sh/uv) downloads one for `venv/`, with the modules of `requirements.txt`. All of them come built, but evdev on arm64, which needs a C compiler. The AppImages are unpacked, so they need no FUSE.
 
 Every push to `main` publishes a rolling **continuous** pre-release (`X.Y.Z.<UTC timestamp>`, above the last release, below the next), so each build installs over the previous one, with the [repositories of apt and dnf](https://github.com/RetroboxProject/apt) of the pre-releases. Real releases are published by hand: run the *build* workflow with a tag.
 
-`install.sh` leaves the same layout as the package: `/opt/retrobox` (or `/var/opt/retrobox` if `/opt` isn't writable, or `--prefix`), a `retrobox` launcher in `/usr/local/bin`, the application menu entry and its icon in `/usr/local/share` (the packages use `/usr/share`; `--user`, `~/.local/share`), the udev rules and uinput in `/etc`, and the optional `/etc/retrobox`. Without root, `--user` installs under `~/.local`: you have to be in the `input` group already, or the distribution has to give its users uinput (as the udev rules of Steam do). What it can't bring is what works with the desktop, which most of them have (`libxkbcommon`, `libnotify`, `wmctrl`, `scrot` or `grim`, `7z`...): `retrobox --doctor` says what is missing.
+`install.sh --tarball` leaves the same layout as the package: `/opt/retrobox` (or `/var/opt/retrobox` if `/opt` isn't writable), a `retrobox` launcher in `/usr/local/bin`, the application menu entry and its icon in `/usr/local/share` (the packages use `/usr/share`; `--user`, `~/.local/share`), and the udev rules and uinput in `/etc`. Without root, `--user` installs under `~/.local`: you have to be in the `input` group already, or the distribution has to give its users uinput (as the udev rules of Steam do). What it can't bring is what works with the desktop, which most of them have (`libxkbcommon`, `libnotify`, `wmctrl`, `scrot` or `grim`, `7z`...): `retrobox --doctor` says what is missing.
 
 ### Components
 
 The core is modular. EmulationStation ([`retrostation`](https://github.com/RetroboxProject/retrostation)) and the patched MangoHud ([`retrobox-mangohud`](https://github.com/RetroboxProject/retrobox-mangohud)) are separate projects; so are the overlay ([`retrobox-overlay`](https://github.com/RetroboxProject/retrobox-overlay)), with its input daemon and pad-to-keyboard mapper, the console sessions and the machine's settings ([`retrobox-console-settings`](https://github.com/RetroboxProject/retrobox-console-settings)) and the greeter, lock screen and power manager ([`retrobox-greeter`](https://github.com/RetroboxProject/retrobox-greeter)). `retrobox-core` ships no frontend, no MangoHud, no theme and compiles nothing.
 
-Each component describes itself in a manifest, `component.ini`: the commands and capabilities it provides, the components it needs (and from which version), the daemons Retrobox runs for it while EmulationStation runs (the overlay's input daemon is one) and the pages it adds to the settings window (the overlay's `overlay.ini`). retrobox-core reads the manifests instead of knowing the components by name; `retrobox --components` lists them and what each one lacks, and `retrobox --doctor` checks them. The format, and the tarball a component is installed from, are in [components/README.md](components/README.md).
+Each component describes itself in a manifest, `component.ini`: the commands and capabilities it provides, the components it needs (and from which version), the daemons Retrobox runs for it while EmulationStation runs (the overlay's input daemon is one) and the pages it adds to the settings window (the overlay's `overlay.ini`). retrobox-core reads the manifests instead of knowing the components by name; `retrobox --components` lists them and what each one lacks, and `retrobox --doctor` checks them. The format, and what a component is installed from, are in [components/README.md](components/README.md).
 
-- **In `components/`:** a component is a folder in `components/<name>` of the install, or of a checkout (`RETROBOX_COMPONENTS_DIR` moves it). The tarball of all of Retrobox has retrostation and the overlay there; in a checkout, their own scripts build it (see [Running from the repo](#running-from-the-repo-development)), and `retrobox --install-component FILE|URL` unpacks one from a tarball, checked against the `SHA256SUMS` next to it. Their commands go first in the PATH of everything Retrobox starts. A component there wins over its package, so a checkout can try a newer build.
-- **The frontend** is `components/emulationstation` when it is there, whose program is an AppImage, and else `frontend/`, where retrostation's package puts an ordinary one. Both start the same way; an AppImage needs FUSE, and without it it unpacks itself in a temporary folder at every start, which `retrobox --doctor` warns about.
+- **In `components/`:** a component is a folder in `components/<name>` of the install, or of a checkout (`RETROBOX_COMPONENTS_DIR` moves it). `retrobox --install-component FILE|URL` unpacks one there from its AppImage (retrostation and the overlay have one in each release) or its tarball, checked against the `SHA256SUMS` next to it; `--remove-component NAME` removes it. Their commands go first in the PATH of everything Retrobox starts. A component there wins over its package, so a checkout can try a newer build.
+- **The frontend** is `components/emulationstation` when it is there, and else `frontend/`, where retrostation's package puts it.
 
 - **Packages (.deb/.rpm):** `retrobox-core` only *recommends* `retrostation`, `retrobox-mangohud` and `retrobox-overlay` (0.5.5 or later); install them with the package manager. Those packages are built per architecture (amd64, arm64); the core is architecture-independent (`_all.deb`, `noarch.rpm`).
-- **Daemons:** the ones that a component declares (the overlay's input daemon) run as systemd user units while EmulationStation runs, also the ones of a tarball: Retrobox puts their unit in `$XDG_RUNTIME_DIR/systemd/user`, which needs no root nor a writable `/usr`. Without systemd they run as child processes.
+- **Daemons:** the ones that a component declares (the overlay's input daemon) run as systemd user units while EmulationStation runs, also the ones of `components/`: Retrobox puts their unit in `$XDG_RUNTIME_DIR/systemd/user`, which needs no root nor a writable `/usr`. Without systemd they run as child processes.
 
 `retrobox` warns at startup if EmulationStation is missing, if no component provides an input daemon and if a component lacks what it needs; without the patched MangoHud it falls back to a system-wide `mangohud`.
 
@@ -395,8 +404,10 @@ Retrobox keeps the *operational* part (this tree: code, `share/`, `libexec/`, in
 
 ```bash
 git clone https://github.com/RetroboxProject/retrobox-core && cd retrobox-core
-../retrobox-overlay/scripts/package.sh --outdir components component
-../retrostation/packaging/build.sh && ../retrostation/packaging/build-component.sh ../retrostation components
+RELEASES=https://github.com/RetroboxProject           # (or files: the ones built in their checkouts)
+bin/retrobox --install-component \
+    $RELEASES/retrostation/releases/latest/download/retrostation-x86_64.AppImage \
+    $RELEASES/retrobox-overlay/releases/latest/download/retrobox-overlay-x86_64.AppImage
 bin/retrobox --components                             # what is there, and what it lacks
 bin/retrobox --doctor
 bin/retrobox
@@ -409,10 +420,9 @@ You need the dependencies of `tools/deps/*.list` (and `pip install -r requiremen
 ```bash
 packaging/deb/build-deb.sh           # dist/retrobox-core_<version>_all.deb
 packaging/rpm/build-rpm.sh           # dist/retrobox-core-<version>-1.noarch.rpm (needs rpmbuild)
-packaging/tarball/build-tarball.sh   # dist/retrobox-<amd64|arm64>.tar.gz, with ../retrostation and ../retrobox-overlay
 ```
 
-The GitHub Actions workflow runs the checks below, builds the first two and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. Every push to `main` publishes the continuous pre-release; run by hand with a `version` (e.g. `v0.3`), it publishes the packages and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release), and without one it only builds and tests. The *Tarball* workflow makes the third one, with the main branches of the other two repositories, only by hand. The `release.sh` of [RetroboxProject/apt](https://github.com/RetroboxProject/apt) runs all of them at once.
+The GitHub Actions workflow runs the checks below, builds both and smoke-tests them in Ubuntu 24.04, Debian 13 and Fedora containers. Every push to `main` publishes the continuous pre-release; run by hand with a `version` (e.g. `v0.3`), it publishes the packages and `SHA256SUMS` as a GitHub Release (tick `prerelease` for a pre-release), and without one it only builds and tests. The *Try install.sh* workflow installs what a push has published in clean containers of those distributions, Arch and openSUSE. The `release.sh` of [RetroboxProject/apt](https://github.com/RetroboxProject/apt) runs all of them at once.
 
 ### Tests and checks
 
@@ -440,8 +450,8 @@ retrobox --emulator-install-info NAME print what the frontend shows to install a
 retrobox --install-bezels [NAME...]   install or update bezel packs (no name: list them)
 retrobox --remove-bezels NAME...      remove bezel packs
 retrobox --components                 list the components, where they come from and what they lack
-retrobox --install-component SRC...   install or update components from their tarballs (files or URLs)
-retrobox --remove-component NAME...   remove components installed from a tarball
+retrobox --install-component SRC...   install or update components from their AppImages or tarballs (files or URLs)
+retrobox --remove-component NAME...   remove components installed that way
 retrobox --settings                   open the settings window (edits ~/.config/retrobox/retrobox.ini)
 retrobox --credentials list           scraper credentials: list what is set
 retrobox --credentials set NAME       set one (ScreenScraper, IGDB, SteamGridDB); saved when ES exits if it runs
@@ -468,9 +478,9 @@ Install directory (read-only):
 ├── share/                     # read-only defaults (the lowest config layer): systems/, emulator_options/, configgen/, hooks/, pad2key/...
 ├── tools/                     # installers (emulators/, decorations/, lib/installer.sh), deps/*.list, setup.sh
 ├── frontend/                  # EmulationStation seed config (the retrostation package installs here)
-├── components/                # components installed from their tarball (<name>/component.ini); see components/README.md
+├── components/                # components installed without a package (<name>/component.ini); see components/README.md
 ├── VERSION                    # (packages only)
-└── venv/                      # its own Python (install.sh only)
+└── venv/                      # its virtual environment (install.sh --tarball)
 ```
 
 Only in the repository (not installed): `dev/` (helper scripts, `check.sh` and notes for developers), `docs/` (the README's screenshots), `tests/`, `packaging/`, `system/` (installed into `/usr/lib/udev` and polkit instead), `install.sh`, `.github/`, `.vscode/`. Python modules are run with `PYTHONPATH=<install dir>/lib`: `python3 -m retrobox.startup` (what `bin/retrobox` runs) and `python3 -m retrobox.launcher` (`bin/retrobox-launch`).

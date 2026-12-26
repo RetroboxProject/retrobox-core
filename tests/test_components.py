@@ -208,10 +208,10 @@ def test_install_and_update_from_a_tarball(
     [
         ({"a/component.ini": _manifest("a"), "b/x": ""}, None, "exactly one folder"),
         ({"tool/x": ""}, None, "not a Retrobox component"),
-        ({"tool/component.ini": _manifest("other")}, None, "matching"),
+        ({"tool/component.ini": _manifest("Bad Name")}, None, "no valid name"),
         ({"tool/component.ini": _manifest("tool", arch="sparc64")}, None, "built for sparc64"),
-        ({"tool/component.ini": _manifest("tool"), "tool/../../evil": ""}, None, "usable"),
-        ({"tool/component.ini": _manifest("tool")}, {"tool/link": "/etc/passwd"}, "usable"),
+        ({"tool/component.ini": _manifest("tool"), "tool/../../evil": ""}, None, "cannot unpack"),
+        ({"tool/component.ini": _manifest("tool")}, {"tool/link": "/etc/passwd"}, "cannot unpack"),
     ],
 )
 def test_bad_tarballs_install_nothing(
@@ -225,6 +225,24 @@ def test_bad_tarballs_install_nothing(
         component_install.install(str(tarball))
     assert not list(tarballs.iterdir())
     assert not (tmp_path.parent / "evil").exists()
+
+
+def test_install_from_an_appimage(dirs: tuple[Path, Path], tmp_path: Path) -> None:
+    """It unpacks itself, also when it is not executable; one that cannot is refused."""
+    appimage = tmp_path / "tool-x86_64.AppImage"
+    appimage.write_text(
+        '#!/bin/sh\n[ "$1" = --appimage-extract ] || exit 1\n'
+        "mkdir -p squashfs-root/bin\n"
+        f"cat > squashfs-root/component.ini <<EOF\n{_manifest('tool')}\nEOF\n",
+        encoding="utf-8",
+    )
+    assert component_install.install(str(appimage)).component.name == "tool"
+    assert [path.name for path in dirs[0].iterdir()] == ["tool"]
+    assert (dirs[0] / "tool" / "bin").is_dir()
+    appimage.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    with pytest.raises(component_install.InstallError, match="cannot unpack"):
+        component_install.install(str(appimage))
+    assert (dirs[0] / "tool" / "bin").is_dir()
 
 
 def test_a_wrong_checksum_is_refused(dirs: tuple[Path, Path], tmp_path: Path) -> None:

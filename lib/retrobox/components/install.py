@@ -1,20 +1,21 @@
-"""Install a component from its tarball into the components directory, or remove it.
+"""Install a component from its AppImage or its tarball, or remove it.
 
-The tarball (``retrobox-<name>-<version>-<arch>.tar.gz``, see
-``components/README.md``) holds one folder, ``<name>/``, with the
-component's ``component.ini`` at its root. It is unpacked as
-``<components dir>/<name>``, where retrobox-core finds it (a checkout's
-``components/`` by default; ``RETROBOX_COMPONENTS_DIR`` moves it). Nothing
-else is written: what needs root (udev rules, polkit, PAM, systemd units)
+An AppImage (``retrostation-<machine>.AppImage``) has the component's
+``component.ini`` at its root, and a tarball
+(``retrobox-<name>-<version>-<arch>.tar.gz``) in the one folder it holds: see
+``components/README.md``. Either is unpacked as ``<components dir>/<name>``,
+where retrobox-core finds it (a checkout's ``components/`` by default;
+``RETROBOX_COMPONENTS_DIR`` moves it). An AppImage needs no FUSE then. Nothing
+else is written: what needs root (udev rules, polkit, PAM, system units)
 only comes with the component's package.
 
-A tarball is not trusted: its members are unpacked with the ``data`` filter
-of :mod:`tarfile` (no absolute paths, nothing outside the folder, no device
-files, no links that leave it), it must hold exactly one folder and a valid
-manifest of the same name, for this machine's architecture, and when a
-``SHA256SUMS`` sits next to it (or ``--sha256`` is given) it must match. The
-new folder replaces the old one in one rename, so a failed install leaves the
-installed component as it was.
+It must have a valid manifest, for this machine's architecture, and when a
+``SHA256SUMS`` sits next to it (or ``--sha256`` is given) it must match, which
+is checked first: an AppImage unpacks itself, so it runs. The members of a
+tarball are unpacked with the ``data`` filter of :mod:`tarfile` (no absolute
+paths, nothing outside the folder, no device files, no links that leave it).
+The new folder replaces the old one in one rename, so a failed install leaves
+the installed component as it was.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import platform
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import urllib.parse
@@ -122,24 +124,37 @@ def _top_folder(archive: tarfile.TarFile) -> str:
     return names.pop()
 
 
-def _unpack(tarball: Path, workdir: Path) -> Path:
+def _unpack_appimage(appimage: Path, workdir: Path) -> Path:
+    program = workdir / appimage.name  # a copy: it may not be executable where it is
+    shutil.copyfile(appimage, program)
+    program.chmod(0o755)
+    subprocess.run([program, "--appimage-extract"], cwd=workdir, check=True, capture_output=True)
+    return workdir / "squashfs-root"
+
+
+def _unpack_tarball(tarball: Path, workdir: Path) -> Path:
+    with tarfile.open(tarball) as archive:
+        top = _top_folder(archive)
+        archive.extractall(workdir, filter="data")
+    return workdir / top
+
+
+def _unpack(source: Path, workdir: Path) -> Path:
     """Unpack into ``workdir``; the component's folder."""
+    unpack = _unpack_appimage if source.suffix == ".AppImage" else _unpack_tarball
     try:
-        with tarfile.open(tarball) as archive:
-            top = _top_folder(archive)
-            archive.extractall(workdir, filter="data")
-    except (tarfile.TarError, OSError) as err:
-        raise InstallError(f"{tarball.name}: not a usable tarball: {err}") from err
-    folder = workdir / top
+        folder = unpack(source, workdir)
+    except (tarfile.TarError, subprocess.CalledProcessError, OSError) as err:
+        raise InstallError(f"{source.name}: cannot unpack it: {err}") from err
     if not (folder / MANIFEST).is_file():
-        raise InstallError(f"{tarball.name}: no {top}/{MANIFEST}: not a Retrobox component")
+        raise InstallError(f"{source.name}: no {MANIFEST}: not a Retrobox component")
     return folder
 
 
 def install(  # pylint: disable=too-many-locals  # one transaction, step by step
     source: str, *, sha256: str = "", force_arch: bool = False
 ) -> Installed:
-    """Install (or update) the component of the tarball ``source`` (a file or a URL)."""
+    """Install (or update) the component of ``source``, a file or a URL."""
     destination = target_dir()
     try:
         destination.mkdir(parents=True, exist_ok=True)
@@ -159,10 +174,8 @@ def install(  # pylint: disable=too-many-locals  # one transaction, step by step
             raise InstallError(f"{tarball.name} does not match its SHA-256 sum")
         folder = _unpack(tarball, unpack_dir)
         component = read_manifest(folder / MANIFEST, from_tarball=True)
-        if component is None or component.name != folder.name:
-            raise InstallError(
-                f"{tarball.name}: its {MANIFEST} has no valid name matching {folder.name}/"
-            )
+        if component is None:
+            raise InstallError(f"{tarball.name}: its {MANIFEST} has no valid name")
         if component.arch not in ("all", machine_arch()) and not force_arch:
             raise InstallError(
                 f"{component.name} is built for {component.arch}, this machine is {machine_arch()}"

@@ -3,8 +3,7 @@ name: Build packages
 # Runs the checks of dev/check.sh (pytest on Ubuntu 24.04, Debian 13 and
 # Fedora; pylint and shellcheck), builds retrobox-core_<version>_all.deb,
 # retrobox-core-<version>-1.noarch.rpm, and smoke-tests them on the same
-# distributions. The tarball for the rest of the distributions is made by
-# tarball.yml, by hand.
+# distributions. install.sh is tried afterwards (install.yml).
 #
 # * a push to main publishes the continuous pre-release (tag "continuous", made
 #   again on each push): version <last release>.<UTC time>, which installs over

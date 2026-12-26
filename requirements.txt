@@ -1,5 +1,5 @@
-# Retrobox's Python dependencies: what the tarball brings in its own Python
-# (packaging/tarball/build-tarball.sh), and for virtual environments.
+# Retrobox's Python dependencies, for virtual environments: the one of install.sh
+# (--tarball), or the one of a checkout.
 #
 # Usage:
 #   pip install -r requirements.txt
@@ -8,10 +8,14 @@
 
 pyudev
 pysdl2
+# SDL2 itself, for pysdl2: it is not in every distribution
+pysdl2-dll
 PyYAML
 qrcode[pil]
 Pillow
-evdev
+# evdev, already built: only for x86_64 (on arm64 it is built here, with a C compiler)
+evdev-binary; platform_machine == "x86_64"
+evdev; platform_machine != "x86_64"
 ruamel.yaml
 tomlkit
 requests
