@@ -14,7 +14,7 @@ from ._components import component_root
 
 # FRONTEND_DIR: the (read-only) frontend: binary, resources and the themes that
 # there are in it (retrobox-core ships none). It is the root of the
-# `emulationstation` component, retrostation's AppImage.
+# `retrostation` component.
 # FRONTEND_SEED_DIR: retrobox-core's own seed of EmulationStation's home
 # (collections...), copied into FRONTEND_HOME; it is not the frontend's.
 # FRONTEND_HOME: EmulationStation's writable home (settings, generated
@@ -23,7 +23,11 @@ from ._components import component_root
 # THEMES_DIR / MUSIC_DIR: user content, under ~/.local/share/retrobox. The
 # themes of FRONTEND_DIR/themes are found by EmulationStation itself through `system.themes` in
 # emulationstation.ini; nothing is linked.
-FRONTEND_DIR: Final = component_root("emulationstation") or RETROBOX_ROOTDIR / "frontend"
+FRONTEND_DIR: Final = (
+    component_root("retrostation")
+    or component_root("emulationstation")  # its name before
+    or RETROBOX_ROOTDIR / "frontend"
+)
 FRONTEND_SEED_DIR: Final = RETROBOX_ROOTDIR / "frontend" / ".emulationstation"
 FRONTEND_HOME: Final = CONFIG_DIR / "frontend"
 THEMES_DIR: Final = DATA_DIR / "themes"

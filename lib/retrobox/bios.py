@@ -31,6 +31,11 @@ emulator really can't run without does. A file may be a glob
 bytes) counts the files too small to be one as missing, when there is no MD5
 to check.
 
+What batocera has learnt of since is added to that (see
+:mod:`retrobox.batocera_bios`): the other dumps of a file are good ones too,
+and a file that is not declared is an alternative to the ones of its folder
+or, when there are none, an optional one.
+
 This module is the only one that reads those declarations: the doctor asks
 it about every system, and the launcher, through require(), about the game
 it starts, which stops with a RetroboxException (EmulationStation shows its
@@ -47,11 +52,13 @@ import logging
 import os
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
+from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
+from retrobox import batocera_bios
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.paths import BIOS, CACHE, CONFIG_LAYERS, ROMS
 from retrobox.utils.game_settings import GameSettings, load_game_settings
@@ -208,6 +215,50 @@ def parse(system: str, content: Mapping[str, Any]) -> list[Requirement]:
     return [_requirement(entry, system) for entry in block]
 
 
+def _are_alternatives(requirement: Requirement, path: PurePosixPath) -> bool:
+    """Whether ``path`` looks like one more of the files that meet ``requirement``."""
+    others = [PurePosixPath(file.path) for file in requirement.files]
+    return len(others) > 1 and any(
+        (other.parent, other.suffix) == (path.parent, path.suffix) for other in others
+    )
+
+
+def requirements_of(system: str, content: Mapping[str, Any]) -> list[Requirement]:
+    """parse(), with what batocera knows and the declarations do not yet.
+
+    Raises:
+        BiosError: When the block does not follow the format.
+    """
+    requirements = parse(system, content)
+    entry = batocera_bios.saved_systems().get(system)
+    if entry is None:
+        return requirements
+    theirs = batocera_bios.files_of(entry, content.get("emulators") or {})
+    declared = [file.path for requirement in requirements for file in requirement.files]
+    requirements = [
+        replace(requirement, files=tuple(
+            replace(file, md5=(*file.md5, *theirs.get(file.path, ()))) if file.md5 else file
+            for file in requirement.files
+        ))
+        for requirement in requirements
+    ]
+    for path, md5 in theirs.items():
+        if any(fnmatchcase(path, pattern) for pattern in declared):
+            continue
+        try:
+            file = _bios_file({"file": path, "md5": list(md5)}, system)
+        except BiosError as error:
+            _logger.debug("Ignoring a BIOS of batocera: %s", error)
+            continue
+        for index, requirement in enumerate(requirements):
+            if _are_alternatives(requirement, PurePosixPath(path)):
+                requirements[index] = replace(requirement, files=(*requirement.files, file))
+                break
+        else:
+            requirements.append(Requirement(system, path, (file,), optional=True))
+    return requirements
+
+
 def default_emulator(content: Mapping[str, Any]) -> tuple[str, str]:
     """The emulator and core a system runs with, unless the user picks another."""
     first: tuple[str, str] | None = None
@@ -239,7 +290,7 @@ def load_requirements(
     requirements = {}
     for name, content in systems:
         try:
-            found = parse(name, content)
+            found = requirements_of(name, content)
         except BiosError as error:
             _logger.error("Ignoring the BIOS of %s: %s", name, error)
             continue
@@ -391,7 +442,8 @@ def require(system: str, emulator: str, core: str = "") -> None:
     if content is None:
         return
     try:
-        requirements = [r for r in parse(system, content) if r.required_by(emulator, core)]
+        requirements = [r for r in requirements_of(system, content)
+                        if r.required_by(emulator, core)]
     except BiosError as error:
         _logger.error("Ignoring the BIOS of %s: %s", system, error)
         return

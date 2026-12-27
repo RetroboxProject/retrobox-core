@@ -6,7 +6,7 @@ project of its own that plugs into it and says what it is in a manifest, `compon
 
 | Component | Repository | What it is responsible for |
 |---|---|---|
-| `emulationstation` | retrostation | the frontend: its binary, resources and themes |
+| `retrostation` | retrostation | the frontend: its binary, resources and themes |
 | `mangohud` | retrobox-mangohud | bezels, HUD and tattoos outside RetroArch |
 | `overlay` | retrobox-overlay | the in-game overlay, the on-screen keyboard, and the input daemon (hotkeys, pad-to-keyboard) |
 | `console-settings` | retrobox-console-settings | turning a machine into a console: its sessions (labwc, Openbox), the machine's settings, `retrobox-update` |
@@ -58,14 +58,14 @@ Retrobox puts the units of the daemons in place while it runs.
 ```ini
 [component]
 name = overlay                  ; a-z, 0-9 and -; the folder's name too
-package = retrobox-overlay      ; the name of its files
+package = retrobox-overlay      ; the name of its files: it replaces any other with the same one
 summary = In-game overlay and input daemon
 version = @VERSION@             ; filled in by its build (a checkout leaves it: "unknown")
 arch = @ARCH@                   ; filled in by its build: amd64, arm64 or all
 
 [requires]                      ; the components it needs, with their minimum version (empty: any)
 core = 0.8
-emulationstation =
+retrostation =
 
 [provides]
 commands = retrobox-overlay retrobox-inputd   ; looked up in its bin/, else the PATH

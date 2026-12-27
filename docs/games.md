@@ -19,6 +19,9 @@ with their exact name, and `retrobox --doctor` too.
 When a game cannot start without one, Retrobox says which file to put where. If the file only improves
 something, it asks and starts the game anyway.
 
+That list is Retrobox's own, with the files and the versions that Batocera has added to its own since: it is brought
+each time Retrobox starts, if there is network.
+
 ## Options
 
 ![The options of a game](screenshots/game-options.webp)

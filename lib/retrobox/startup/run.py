@@ -16,6 +16,9 @@ declare in their manifest (see retrobox.components.services), such as the
 overlay's input daemon (``retrobox-inputd``), which opens the overlay and maps
 the game's controllers to keys while a game runs.
 
+The list of the BIOS files that batocera knows is brought meanwhile (see
+retrobox.batocera_bios).
+
 Every argument is forwarded to EmulationStation untouched (``retrobox --
 ARGS...``). Before anything else, what Retrobox needs is checked and what is
 missing is reported (see retrobox.doctor.startup_warnings), without stopping.
@@ -56,6 +59,7 @@ from retrobox.paths import (
     DirectoryCreationError,
     mkdir_if_not_exists,
 )
+from retrobox.batocera_bios import update_in_background as update_batocera_bios
 from retrobox.configgen.utils.logger import setup_logging
 from retrobox.credentials import apply_pending
 from retrobox.utils.frontend import frontend_environment
@@ -292,6 +296,7 @@ def _main() -> int:
         return 1
 
     create_roms_dirs()
+    update_batocera_bios()
 
     try:
         return run_emulationstation(args, console_mode)

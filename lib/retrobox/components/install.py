@@ -128,6 +128,14 @@ def _unpack(appimage: Path, workdir: Path) -> Path:
     return folder
 
 
+def _remove_renamed(component: Component) -> None:
+    """Remove what the same package had installed with another name."""
+    for manifest in component.root.parent.glob(f"*/{MANIFEST}"):
+        other = read_manifest(manifest, unpacked=True)
+        if other and other.root != component.root and other.package == component.package != "":
+            shutil.rmtree(other.root, ignore_errors=True)
+
+
 def install(  # pylint: disable=too-many-locals  # one transaction, step by step
     source: str, *, sha256: str = "", force_arch: bool = False
 ) -> Installed:
@@ -170,6 +178,7 @@ def install(  # pylint: disable=too-many-locals  # one transaction, step by step
             raise InstallError(f"cannot install into {final}: {err}") from err
         installed = read_manifest(final / MANIFEST, unpacked=True)
         assert installed is not None  # it was read above
+        _remove_renamed(installed)
         replaced = "" if not old.exists() else (previous.version or "?") if previous else "?"
         return Installed(installed, replaced)
 

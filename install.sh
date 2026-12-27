@@ -143,7 +143,7 @@ installed_version() {
     local package="${CONSOLE:+retrobox-session-${CONSOLE}}"
     case "$1" in
         retrobox-core) cat "${PREFIX}/VERSION" ;;
-        retrostation) component_version "${PREFIX}/components/emulationstation" ;;
+        retrostation) component_version "${PREFIX}/components/retrostation" ;;
         retrobox-overlay) component_version "${PREFIX}/components/overlay" ;;
         retrobox-mangohud) component_version "${MANGOHUD}" ;;
         retrobox-console-settings) package_version "${package:-$1}" ;;

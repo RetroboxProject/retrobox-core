@@ -67,7 +67,7 @@ def test_a_manifest_is_read_and_checked(dirs: tuple[Path, Path]) -> None:
         version="@VERSION@",
         arch="@ARCH@",
         extra=(
-            "[requires]\ncore = 0.8\nemulationstation =\n"
+            "[requires]\ncore = 0.8\nretrostation =\n"
             "[provides]\ncommands = a-cmd b-cmd\ncapabilities = overlay, input-daemon\n"
             "[service:inputd]\nexec = b-cmd --parent {parent_pid}\n"
             "systemd_unit = b.service ; a comment\nenv_file = b.env\n"
@@ -77,7 +77,7 @@ def test_a_manifest_is_read_and_checked(dirs: tuple[Path, Path]) -> None:
     _component(unpacked, "overlay", text)
     component = _components.discover()["overlay"]
     assert (component.version, component.arch) == ("", "all")
-    assert component.requires == {"core": "0.8", "emulationstation": ""}
+    assert component.requires == {"core": "0.8", "retrostation": ""}
     assert component.commands == ("a-cmd", "b-cmd")
     assert component.capabilities == ("overlay", "input-daemon")
     (service,) = component.services
@@ -174,6 +174,21 @@ def test_install_update_and_remove(dirs: tuple[Path, Path], tmp_path: Path) -> N
     assert not (unpacked / "tool").exists()
     with pytest.raises(component_install.InstallError):
         component_install.remove("tool")
+
+
+def test_a_component_with_another_name_replaces_the_old_one(
+    dirs: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """The package says that they are the same one."""
+    unpacked, _ = dirs
+    for name, package in (("before", "tool"), ("other", "other"), ("none", "")):
+        text = _manifest(name).replace("[component]\n", f"[component]\npackage = {package}\n")
+        _component(unpacked, name, text)
+    manifest = _manifest("after").replace("[component]\n", "[component]\npackage = tool\n")
+    component_install.install(
+        str(_appimage(tmp_path / "t.AppImage", {"component.ini": manifest}))
+    )
+    assert sorted(p.name for p in unpacked.iterdir()) == ["after", "none", "other"]
 
 
 @pytest.mark.parametrize(

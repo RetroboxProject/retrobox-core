@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from conftest import run_python, run_retrobox_module
-from retrobox import bios
+from retrobox import batocera_bios, bios
 from retrobox.startup.frontend_conf.system_list_generator import load_systems
 
 
@@ -314,3 +314,51 @@ def test_emulationstation_list_flags_bad_dumps(tmp_path: Path) -> None:
     _write_es_settings(tmp_path, lynx__emulator="libretro", lynx__core="mednafen_lynx")
     md5 = "fcd403db69f54290b51035d82f835e7b"
     assert _es_list(tmp_path, "--filter", "lynx") == ["> lynx", f"INVALID {md5} lynxboot.img"]
+
+
+_BATOCERA = """
+systems = {
+    "lynx": {"name": "Lynx", "biosFiles": [
+        {"md5": "%(new)s", "file": "bios/lynxboot.img"},
+        {"md5": "", "file": "bios/lynx/extra.rom"},
+        {"md5": "", "file": "bios/other.rom", "emulator": "not-in-retrobox"},
+        {"md5": "", "file": "../outside.rom"} ] },
+    "ps2": {"name": "PS2", "biosFiles": [ {"md5": "%(new)s", "file": "bios/ps2/new-dump.bin"} ] },
+}
+raise SystemExit("this is never run")
+"""
+
+
+def test_what_batocera_knows_is_added(tmp_path: Path) -> None:
+    """Its new dumps are good, its new files alternatives or optional ones; it stops no game."""
+    folder = _bios_root(tmp_path)
+    dump = b"a dump that only batocera knows"
+    (folder / "lynxboot.img").write_bytes(dump)
+    _write_es_settings(tmp_path, lynx__emulator="libretro", lynx__core="mednafen_lynx")
+    assert _es_list(tmp_path, "--filter", "lynx")[1].startswith("INVALID")
+
+    systems = batocera_bios.read_systems(_BATOCERA % {"new": _md5(dump)})
+    (folder.parent / "batocera-bios.json").write_text(json.dumps(systems), encoding="utf-8")
+    assert _es_list(tmp_path, "--filter", "lynx") == ["> lynx", "MISSING - lynx/extra.rom"]
+    assert _require(tmp_path, "lynx", "libretro", "mednafen_lynx").strip() == "OK"
+
+    assert "one of 83 files" in _es_list(tmp_path, "--filter", "ps2")[1]
+    (folder / "pcsx2" / "bios").mkdir(parents=True)
+    (folder / "pcsx2" / "bios" / "new-dump.bin").write_bytes(dump)
+    assert not _es_list(tmp_path, "--filter", "ps2")
+
+
+def test_a_bad_list_of_batocera_leaves_the_last_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without network, or when the format is another one."""
+    saved = tmp_path / "batocera-bios.json"
+    monkeypatch.setattr(batocera_bios, "_FILE", saved)
+    good = {"lynx": {"biosFiles": [{"md5": "", "file": "bios/lynxboot.img"}]}}
+    monkeypatch.setattr(batocera_bios, "download", lambda: good)
+    assert batocera_bios.update()
+    monkeypatch.setattr(batocera_bios, "download", lambda: {"lynx": {"files": []}})
+    assert not batocera_bios.update()
+    assert json.loads(saved.read_text(encoding="utf-8")) == good
+    with pytest.raises(ValueError):
+        batocera_bios.read_systems("<html>")

@@ -10,9 +10,9 @@ this tool only says where batocera knows more::
     python3 dev/batocera_bios.py --source FILE # a local copy instead of downloading it
 
 A file batocera lists is reported when no declaration of the same system
-names it, and a MD5 when the declaration of that file lacks it. Some of what
-batocera lists is for emulators Retrobox doesn't have (XRoar, the openMSX
-machines...) or outside the BIOS folder: _NOT_OURS leaves those out. A draft
+names it, and a MD5 when the declaration of that file lacks it. What batocera
+lists for emulators Retrobox doesn't have is left out, here and when Retrobox
+adds that list to its own (see lib/retrobox/batocera_bios.py). A draft
 makes every file optional: which ones an emulator can't run without, and
 which are alternatives of one another (one_of), is decided by hand.
 
@@ -24,9 +24,7 @@ be read, so CI (.github/workflows/upstream.yml) tells one from the other.
 from __future__ import annotations
 
 import argparse
-import ast
 import sys
-import urllib.request
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -34,55 +32,14 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "lib"))
 
-# pylint: disable-next=wrong-import-position  # needs the path above
+# pylint: disable=wrong-import-position  # they need the path above
+from retrobox.batocera_bios import download, files_of, read_systems
 from retrobox.bios import BiosError, parse
-
-SOURCE_URL = (
-    "https://raw.githubusercontent.com/batocera-linux/batocera.linux/master/"
-    "package/batocera/core/batocera-scripts/scripts/batocera-systems"
-)
-# path prefixes of batocera's list that are not for Retrobox's emulators
-_NOT_OURS = ("xroar/", "openmsx/", "../saves/", "saves/")
-# where Retrobox's emulators read what batocera keeps elsewhere
-_OUR_PATHS = {"ps2/": "pcsx2/bios/"}
 
 
 def read_batocera(source: str | None) -> dict[str, Any]:
-    """The ``systems`` dictionary of batocera-systems (read, never run)."""
-    if source:
-        text = Path(source).read_text(encoding="utf-8")
-    else:
-        with urllib.request.urlopen(SOURCE_URL, timeout=30) as response:
-            text = response.read().decode("utf-8")
-    start = text.index("{", text.index("systems = {"))
-    depth = 0
-    for index in range(start, len(text)):
-        depth += {"{": 1, "}": -1}.get(text[index], 0)
-        if depth == 0:
-            return ast.literal_eval(text[start:index + 1])
-    raise ValueError("no systems dictionary in batocera-systems")
-
-
-def batocera_files(entry: dict[str, Any]) -> dict[str, set[str]]:
-    """The files of one batocera system, relative to the BIOS folder, with their MD5s.
-
-    A zip counts as one file, without MD5: the MD5 of a set changes from one
-    MAME version (or one repack) to another while its content still works.
-    """
-    files: dict[str, set[str]] = defaultdict(set)
-    for bios_file in entry["biosFiles"]:
-        path = bios_file["file"].removeprefix("bios/")
-        if path.startswith(_NOT_OURS):
-            continue
-        for theirs, ours in _OUR_PATHS.items():
-            if path.startswith(theirs):
-                path = ours + path.removeprefix(theirs)
-        md5 = bios_file.get("md5") or ""
-        files[path].update(
-            set() if path.endswith(".zip") or not md5
-            else set(md5 if isinstance(md5, list) else [md5])
-        )
-    return dict(files)
+    """batocera's systems, from its repository or from a local copy of batocera-systems."""
+    return read_systems(Path(source).read_text(encoding="utf-8")) if source else download()
 
 
 def our_systems() -> dict[str, Path]:
@@ -90,12 +47,16 @@ def our_systems() -> dict[str, Path]:
     return {path.stem: path for path in (REPO_ROOT / "share" / "systems").rglob("*.yaml")}
 
 
-def declared(path: Path, system: str) -> dict[str, set[str]]:
-    """The files the bios: block of a system declares, with their MD5s."""
+def _content(path: Path) -> dict[str, Any]:
+    """The settings of the system of a YAML."""
     # pylint: disable-next=import-outside-toplevel
     import yaml
 
-    content = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get(system) or {}
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get(path.stem) or {}
+
+
+def declared(system: str, content: dict[str, Any]) -> dict[str, set[str]]:
+    """The files the bios: block of a system declares, with their MD5s."""
     files: dict[str, set[str]] = defaultdict(set)
     for requirement in parse(system, content):
         for bios_file in requirement.files:
@@ -110,18 +71,20 @@ def report(batocera: dict[str, Any]) -> int:
     for system in sorted(batocera):
         if system not in ours:
             continue
+        content = _content(ours[system])
         try:
-            have = declared(ours[system], system)
+            have = declared(system, content)
         except BiosError as error:
             print(f"{system}: invalid bios block: {error}")
             differences += 1
             continue
-        for path, md5s in sorted(batocera_files(batocera[system]).items()):
+        theirs = files_of(batocera[system], content.get("emulators") or {})
+        for path, md5s in sorted(theirs.items()):
             if path not in have:
                 print(f"{system}: {path} is not declared")
                 differences += 1
-            elif md5s - have[path]:
-                print(f"{system}: {path} lacks md5 {', '.join(sorted(md5s - have[path]))}")
+            elif set(md5s) - have[path]:
+                print(f"{system}: {path} lacks md5 {', '.join(sorted(set(md5s) - have[path]))}")
                 differences += 1
     print(f"{differences} difference(s) with batocera's list")
     return 1 if differences else 0
@@ -129,8 +92,10 @@ def report(batocera: dict[str, Any]) -> int:
 
 def draft(batocera: dict[str, Any], system: str) -> str:
     """A bios: block for ``system`` with every batocera file, all optional."""
+    ours = our_systems().get(system)
+    emulators = _content(ours).get("emulators") or {} if ours else {}
     lines = ["  bios:"]
-    for path, md5s in sorted(batocera_files(batocera[system]).items()):
+    for path, md5s in sorted(files_of(batocera[system], emulators).items()):
         lines.append(f"  - file: {path}")
         if len(md5s) == 1:
             lines.append(f"    md5: {next(iter(md5s))}")
