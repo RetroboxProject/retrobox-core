@@ -19,28 +19,31 @@ also enables RPM Fusion (free), where VLC's library is.
 
 **Without them** (`--tarball`), in any distribution, also the ones that cannot be changed (Bazzite,
 Silverblue, SteamOS...). Everything goes in `/opt/retrobox`, with a Python of its own; nothing is taken from
-the package manager. Run the installer again to update.
+the package manager. Run the installer again to update: it only downloads what has a new version.
 
 The installer picks the first one where it can, else the second one.
 
 | Option | |
 |---|---|
 | `--packages`, `--tarball` | One of the two ways, whatever the system |
+| `--check` | Only say what there is to install or update without packages |
 | `--prerelease` | The version in development: the build of the last change, if it is newer than the last release |
 | `--user` | Without packages and without root, in `~/.local` |
 | `--uninstall` | Remove what was installed without packages (with `--user` too, if it was with it) |
-| `--console labwc`, `--console openbox` | Only in Debian: make a computer that starts Retrobox and nothing else, with [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings) |
+| `--console labwc`, `--console openbox` | Only in Debian: make a computer that starts Retrobox and nothing else, with [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings). Retrobox is installed without packages, and `retrobox-update` updates it with the rest of the system |
+
+A computer that had Retrobox with packages has to be without them before `--tarball` or `--console`
+([how to remove them](#removing-it)). The games and the settings stay.
 
 ## Bezels outside RetroArch
 
 RetroArch draws the bezels itself. The other emulators need
-[retrobox-mangohud](https://github.com/RetroboxProject/retrobox-mangohud):
+[retrobox-mangohud](https://github.com/RetroboxProject/retrobox-mangohud), which comes with the installation
+without packages (not with `--user`). With them:
 
 ```bash
 sudo apt install retrobox-mangohud    # or: sudo dnf install retrobox-mangohud
 ```
-
-Without packages, it has [its own installer](https://github.com/RetroboxProject/retrobox-mangohud#install).
 
 ## The version in development
 
@@ -69,9 +72,11 @@ Without packages, two things may need your hand:
 ## Removing it
 
 ```bash
-sudo apt remove retrobox-core retrostation retrobox-overlay       # or: sudo dnf remove
+sudo apt remove retrobox-core retrostation retrobox-overlay retrobox-mangohud    # or: sudo dnf remove
 curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --uninstall   # without packages
 ```
+
+In a console, remove its packages too: `sudo apt remove retrobox-console-settings retrobox-greeter`.
 
 Your games and settings stay in `~/.local/share/retrobox`, `~/.config/retrobox` and
 `~/.local/state/retrobox`.

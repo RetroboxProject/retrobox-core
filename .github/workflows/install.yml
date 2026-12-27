@@ -1,6 +1,6 @@
 name: Try install.sh
 
-# Installs the pre-releases without packages (install.sh --tarball) in clean containers, once
+# Installs the pre-releases without packages (install.sh --tarball, --console) in clean containers, once
 # the build of a push is published, or by hand. With packages, the workflow of
 # RetroboxProject/apt tries it, every time that it publishes them.
 
@@ -49,3 +49,25 @@ jobs:
           bash install.sh --uninstall
           test ! -e /opt/retrobox
           test ! -e /usr/local/bin/retrobox
+
+  # A console, from a Debian with nothing (its session does not start: there is no screen)
+  console:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Tools
+        run: apt-get update && apt-get install -y curl ca-certificates && useradd -m player
+
+      - uses: actions/checkout@v7
+
+      - name: Install
+        run: |
+          bash install.sh --console labwc --prerelease
+          retrobox --version
+          retrobox --components
+          test -x /opt/retrobox-mangohud/bin/mangohud
+          dpkg-query -W retrobox-console-settings retrobox-session-labwc retrobox-greeter
+
+      - name: Nothing else to update
+        run: test -z "$(bash install.sh --check | tee /dev/stderr)"

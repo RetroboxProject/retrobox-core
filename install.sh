@@ -18,16 +18,18 @@ Retrobox's installer. Run it again, with the same options, to update.
 How it is installed (by default --packages, or --tarball in the systems without them):
   --packages        with Retrobox's repository of apt or dnf: Debian, Ubuntu LTS and
                     Fedora. The updates come with the ones of the system.
-  --console SESSION the packages, and Retrobox as the machine's only interface with
-                    retrobox-console-settings: labwc or openbox. Only for Debian.
   --tarball         with nothing of the package manager, for any distribution, immutable
                     ones included: the last release of retrobox-core in /opt/retrobox,
-                    with a virtual environment of its own (its Python too), and the
-                    AppImages of retrostation and the overlay, unpacked.
+                    with a virtual environment of its own (its Python too), the AppImages
+                    of retrostation and the overlay, unpacked, and retrobox-mangohud.
+  --console SESSION --tarball, and Retrobox as the machine's only interface with
+                    retrobox-console-settings: labwc or openbox. Only for Debian. Its
+                    updates come with the ones of the system: retrobox-update.
 
 Options:
   --prerelease      the build of the last push, if it is newer than the last release. With
                     packages, it adds the repository of the pre-releases.
+  --check           say what --tarball would install or update, and nothing else
   --user            --tarball under ~/.local, without root: no udev rules
   --uninstall       remove what --tarball installed (with --user, if it was with it). Your
                     data stays: ~/.config/retrobox and ~/.local/share/retrobox.
@@ -40,6 +42,7 @@ CONSOLE=""
 PRERELEASE=0
 USER_MODE=0
 UNINSTALL=0
+CHECK=0
 SUDO=()
 
 log() { printf '==> %s\n' "$*"; }
@@ -57,13 +60,14 @@ parse_args() {
             --packages) set_mode packages ;;
             --console)
                 [[ "${2:-}" == labwc || "${2:-}" == openbox ]] || die "--console needs a session: labwc or openbox"
-                set_mode packages
+                set_mode tarball
                 CONSOLE="$2"
                 shift
                 ;;
             --tarball) set_mode tarball ;;
             --prerelease) PRERELEASE=1 ;;
             --user) set_mode tarball; USER_MODE=1 ;;
+            --check) set_mode tarball; CHECK=1 ;;
             --uninstall) set_mode tarball; UNINSTALL=1 ;;
             -h | --help) usage; exit 0 ;;
             *) die "unknown option: $1 (see --help)" ;;
@@ -107,8 +111,6 @@ install_packages() {
     local channel suffix
     local -a channels=(releases) packages=(retrobox-core retrostation retrobox-overlay)
     ((PRERELEASE == 0)) || channels+=(prereleases)
-    # it brings the other ones of the console
-    [[ -z "${CONSOLE}" ]] || packages+=("retrobox-session-${CONSOLE}")
 
     [[ ! -e /opt/retrobox/.install-manifest ]] ||
         die "Retrobox is in /opt/retrobox without packages: remove it first, with --uninstall"
@@ -141,10 +143,14 @@ EOF
         "${SUDO[@]}" apt-get update
         "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
     fi
-    [[ -z "${CONSOLE}" ]] || log "Restart the computer to start the ${CONSOLE} session"
 }
 
 # --- tarball ------------------------------------------------------------------
+# Of retrobox-mangohud, which has its own installer
+MANGOHUD=/opt/retrobox-mangohud
+# While it exists, the pre-releases are brought too (retrobox-console-settings prereleases)
+PRERELEASES_FILE=/etc/retrobox/prereleases
+
 # Whether files can be made in a folder (in its nearest parent that exists). Tried, as the
 # permissions say nothing in a read-only mount.
 can_write() {
@@ -184,22 +190,59 @@ uninstall() {
     [[ -f "${MANIFEST}" ]] || die "there is nothing of this script in ${PREFIX}"
     while IFS= read -r file; do "${SUDO[@]}" rm -f "${file}"; done <"${MANIFEST}"
     "${SUDO[@]}" rm -rf "${PREFIX}"
+    if ((USER_MODE == 0)) && [[ -x "${MANGOHUD}/install.sh" ]]; then
+        "${SUDO[@]}" "${MANGOHUD}/install.sh" --uninstall
+    fi
     refresh
     log "Removed. Your data is still in ~/.config/retrobox and ~/.local/share/retrobox"
 }
 
 # "VERSION URL" of the release of a project to install, and of its files: the last one or,
-# with --prerelease, the build of the last push if it is newer. The names of its packages
-# have its version.
+# with --prerelease, the build of the last push if it is newer. The version is in its file
+# VERSION or, if it has none, in the names of its packages.
 find_release() {
-    local url found
+    local url version found
     local -a urls=("${GITHUB}/$1/releases/latest/download")
     ((PRERELEASE == 0)) || urls+=("${GITHUB}/$1/releases/download/continuous")
     found="$(for url in "${urls[@]}"; do
-        get "${url}/SHA256SUMS" 2>/dev/null | sed -nE "s|^[^_]*_([0-9.]+)[-_].*\.deb$|\1 ${url}|p" || true
+        version="$(get "${url}/VERSION" 2>/dev/null ||
+            get "${url}/SHA256SUMS" 2>/dev/null | sed -nE "0,/\.deb$/s|^[^_]*_([0-9.]+)[-_].*\.deb$|\1|p")" || true
+        [[ -z "${version}" ]] || echo "${version} ${url}"
     done | sort -V | tail -n1)"
     [[ -n "${found}" ]] || die "cannot find the release of $1"
     echo "${found}"
+}
+
+component_version() { sed -n 's/^version = //p' "$1/component.ini"; }
+package_version() { dpkg-query -W -f='${db:Status-Status} ${Version}' "$1" | sed -n 's/^installed //p'; }
+
+# The version of a project that is installed, or nothing.
+installed_version() {
+    local package="${CONSOLE:+retrobox-session-${CONSOLE}}"
+    case "$1" in
+        retrobox-core) cat "${PREFIX}/VERSION" ;;
+        retrostation) component_version "${PREFIX}/components/emulationstation" ;;
+        retrobox-overlay) component_version "${PREFIX}/components/overlay" ;;
+        retrobox-mangohud) component_version "${MANGOHUD}" ;;
+        retrobox-console-settings) package_version "${package:-$1}" ;;
+        *) package_version "$1" ;;
+    esac 2>/dev/null || true
+}
+
+# newer INSTALLED VERSION: whether VERSION is a later one.
+newer() { [[ "$1" != "$2" && "$(printf '%s\n' "$@" | sort -V | tail -n1)" == "$2" ]]; }
+
+# download URL FILE...: files of a release, checked, into ${WORK}/files.
+download() {
+    local url="$1" file
+    shift
+    mkdir -p "${WORK}/files"
+    get -o "${WORK}/SHA256SUMS" "${url}/SHA256SUMS"
+    for file in "$@"; do
+        get -o "${WORK}/files/${file}" "${url}/${file}"
+        (cd "${WORK}/files" && grep -F "  ${file}" "${WORK}/SHA256SUMS" | sha256sum --check --quiet --strict) ||
+            die "${file} is not the one of the release: try again"
+    done
 }
 
 # make_venv DIR: its virtual environment, DIR/venv, with a Python that is in it too: it does
@@ -229,35 +272,22 @@ put() {
     echo "$2" >>"${WORK}/manifest"
 }
 
-install_tarball() {
-    local release version tag new dir name file policy
-    local -a appimages=()
-    [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
-        die "${PREFIX} is not of this script: remove it first (if it is of a package, with the package manager)"
-
-    release="$(find_release retrobox-core)"
-    version="${release%% *}"
-    tag="v${version}"
-    [[ "${release}" != */continuous ]] || tag=continuous
-    for name in retrostation retrobox-overlay; do
-        release="$(find_release "${name}")"
-        appimages+=("${release#* }/${name}-$(uname -m).AppImage")
-    done
+# install_core VERSION URL: retrobox-core, with the components that there are.
+install_core() {
+    local version="$1" tag="v$1" new="${PREFIX}.new" dir file policy
+    [[ "$2" != */continuous ]] || tag=continuous
 
     # what there is stays in its place until the new one is complete
     log "Downloading Retrobox ${version}"
-    new="${PREFIX}.new"
+    : >"${WORK}/manifest"
     "${SUDO[@]}" rm -rf "${new}"
     "${SUDO[@]}" install -d -o "$(id -u)" "${new}"
     get "${GITHUB}/retrobox-core/archive/refs/tags/${tag}.tar.gz" | tar -xz --strip-components=1 -C "${new}"
     echo "${version}" >"${new}/VERSION"
     log "Making its virtual environment"
     make_venv "${new}"
-    log "Downloading retrostation and the overlay"
-    PYTHONPATH="${new}/lib" "${new}/venv/bin/python3" -m retrobox.components install "${appimages[@]}"
-    # (the ones that were installed by hand)
     for dir in "${PREFIX}"/components/*/; do
-        [[ ! -d "${dir}" || -e "${new}/components/$(basename "${dir}")" ]] || cp -a "${dir}" "${new}/components/"
+        [[ ! -d "${dir}" ]] || cp -a "${dir}" "${new}/components/"
     done
     chmod -R a+rX,go-w "${new}"
     ((USER_MODE)) || "${SUDO[@]}" chown -R root:root "${new}"
@@ -290,6 +320,92 @@ install_tarball() {
     [[ ":${PATH}:" == *":${BIN_DIR}:"* ]] || warn "${BIN_DIR} is not in your PATH"
 }
 
+# install_mangohud URL
+install_mangohud() {
+    local file
+    file="retrobox-mangohud-$(uname -m).tar.gz"
+    log "Downloading MangoHud, for the bezels"
+    download "$1" "${file}"
+    tar -xzf "${WORK}/files/${file}" -C "${WORK}"
+    "${SUDO[@]}" "${WORK}/retrobox-mangohud/install.sh"
+}
+
+# install_appimages URL...: retrostation and the overlay.
+install_appimages() {
+    log "Downloading ${*##*/}"
+    "${SUDO[@]}" env PYTHONPATH="${PREFIX}/lib" "${PREFIX}/venv/bin/python3" -m retrobox.components install "$@"
+    "${SUDO[@]}" chmod -R a+rX,go-w "${PREFIX}/components"
+}
+
+# install_console URL...: the packages of the console of these releases, the ones that there
+# are and the ones of the session asked for, and what Retrobox needs in a system with no desktop.
+install_console() {
+    local url file package arch wanted=""
+    local -a files dependencies
+    arch="$(dpkg --print-architecture)"
+    [[ -z "${CONSOLE}" ]] || wanted=" retrobox-console-settings retrobox-greeter retrobox-session-${CONSOLE} "
+    log "Downloading the packages of the console"
+    rm -rf "${WORK}/files"
+    for url in "$@"; do
+        files=()
+        while read -r _ file; do
+            package="${file%%_*}"
+            [[ "${file}" == *_all.deb || "${file}" == *"_${arch}.deb" ]] || continue
+            if [[ "${wanted}" == *" ${package} "* || -n "$(package_version "${package}" 2>/dev/null)" ]]; then
+                files+=("${file}")
+            fi
+        done < <(get "${url}/SHA256SUMS")
+        download "${url}" "${files[@]}"
+    done
+    "${SUDO[@]}" apt-get update
+    # shellcheck source=tools/lib/deps.sh
+    . "${PREFIX}/tools/lib/deps.sh"
+    mapfile -t dependencies < <(deps_apt_args "${PREFIX}/tools/deps/console-debian.list")
+    # (the configuration files that were changed by hand stay)
+    "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+        "${dependencies[@]}" "${WORK}"/files/*.deb
+    [[ -z "${CONSOLE}" ]] || log "Restart the computer to start the ${CONSOLE} session"
+}
+
+# Installs what there is not, and updates what has a later version.
+install_tarball() {
+    local project release version installed
+    local -a projects=(retrobox-core retrostation retrobox-overlay) appimages=() console=()
+    [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
+        die "${PREFIX} is not of this script: remove it first (if it is of a package, with the package manager)"
+    if [[ "${PREFIX}" == /opt/retrobox ]]; then
+        projects+=(retrobox-mangohud)
+        [[ -z "${CONSOLE}" || "${PRERELEASE}" -eq 0 ]] || "${SUDO[@]}" install -D -m 644 /dev/null "${PRERELEASES_FILE}"
+        [[ ! -e "${PRERELEASES_FILE}" ]] || PRERELEASE=1
+        if [[ -n "${CONSOLE}" || -n "$(installed_version retrobox-console-settings)" ]]; then
+            projects+=(retrobox-console-settings retrobox-greeter)
+        fi
+        # (the ones of --packages: they would mix with these)
+        ((CHECK)) || "${SUDO[@]}" rm -f /etc/apt/sources.list.d/retrobox{,-prereleases}.sources \
+            /etc/yum.repos.d/retrobox{,-prereleases}.repo
+    fi
+
+    for project in "${projects[@]}"; do
+        release="$(find_release "${project}")"
+        version="${release%% *}"
+        installed="$(installed_version "${project}")"
+        newer "${installed}" "${version}" || continue
+        if ((CHECK)); then
+            echo "${project} ${installed:-none} > ${version}"
+            continue
+        fi
+        case "${project}" in
+            retrobox-core) install_core "${version}" "${release#* }" ;;
+            retrobox-mangohud) install_mangohud "${release#* }" ;;
+            retrobox-console-settings | retrobox-greeter) console+=("${release#* }") ;;
+            *) appimages+=("${release#* }/${project}-$(uname -m).AppImage") ;;
+        esac
+    done
+    ((${#appimages[@]} == 0)) || install_appimages "${appimages[@]}"
+    ((${#console[@]} == 0)) || install_console "${console[@]}"
+}
+
 main() {
     local family
     parse_args "$@"
@@ -316,6 +432,7 @@ main() {
         if ((UNINSTALL)); then uninstall; return; fi
         [[ -n "${MODE}" ]] || log "There are no packages for ${PRETTY_NAME:-this system}: installing it without them"
         install_tarball
+        ((CHECK == 0)) || return 0
     fi
     log "Retrobox is installed. Start it with: retrobox"
 }

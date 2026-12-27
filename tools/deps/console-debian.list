@@ -1,0 +1,57 @@
+# What Retrobox needs of a Debian with no desktop when it is installed without packages
+# (install.sh --console): its virtual environment and its AppImages have the rest.
+# One package per line; "a | b" = either.
+unzip
+wget
+zstd
+7zip | p7zip-full
+fontconfig
+fonts-dejavu-core
+libnotify-bin
+inotify-tools
+# retrobox-screenshot, and closing the windows of a game: X11 sessions, and Wayland ones
+scrot
+wmctrl
+xclip
+grim
+wl-clipboard
+# which graphics APIs there are
+mesa-utils
+vulkan-tools
+power-profiles-daemon
+# the volume of retrostation: its ALSA mixer must be the sound server's one
+libasound2-plugins
+pipewire-pulse | pulseaudio
+# Windows games packed as .wsquashfs, mounted without root
+squashfuse
+fuse-overlayfs
+# the libraries that any desktop has, which the AppImages leave out
+libasound2t64 | libasound2
+libdrm2
+libfontconfig1
+libfreetype6
+libfribidi0
+libgbm1
+libgl1
+libharfbuzz0b
+libwayland-client0
+libx11-6
+libx11-xcb1
+libxcb-dri3-0
+libxkbcommon0
+# the settings window (Qt)
+libdbus-1-3
+libegl1
+libglib2.0-0t64 | libglib2.0-0
+libgssapi-krb5-2
+libwayland-cursor0
+libwayland-egl1
+libxcb-cursor0
+libxcb-icccm4
+libxcb-image0
+libxcb-keysyms1
+libxcb-randr0
+libxcb-render-util0
+libxcb-shape0
+libxcb-xkb1
+libxkbcommon-x11-0
