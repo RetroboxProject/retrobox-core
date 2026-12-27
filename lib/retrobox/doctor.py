@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 from retrobox import components, paths
+from retrobox.utils.game_settings import load_game_settings
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -468,15 +469,13 @@ def check_bios() -> Iterator[Check]:
         from retrobox import bios
         # pylint: disable-next=import-outside-toplevel
         from retrobox.startup.frontend_conf.system_list_generator import load_systems
-        # pylint: disable-next=import-outside-toplevel
-        from retrobox.utils.es_settings import read_es_settings
 
         systems = [(name, content) for name, content in load_systems() if _has_roms(name)]
     except (ImportError, OSError) as error:
         yield Check(section, "Systems", Status.INFO, f"not checked ({error})")
         return
 
-    settings = read_es_settings(paths.ES_SETTINGS_CFG)
+    settings = load_game_settings()
     requirements = bios.load_requirements(systems)
     if not requirements:
         yield Check(section, "Systems", Status.OK, "no system with ROMs needs a BIOS")
@@ -535,13 +534,10 @@ def _check_system_bios(bios: ModuleType, name: str, emulator: str, core: str,
 def check_achievements() -> Iterator[Check]:
     """RetroAchievements, as EmulationStation's menu set it (no secret is shown)."""
     section = "RetroAchievements"
-    # pylint: disable-next=import-outside-toplevel  # configgen is heavy for the rest
-    from retrobox.configgen.settings.unixSettings import UnixSettings
-
     if not paths.ES_SETTINGS_CFG.is_file():
         yield Check(section, "Account", Status.INFO, "EmulationStation has not run yet")
         return
-    settings = UnixSettings(paths.ES_SETTINGS_CFG).get_all("global")
+    settings = load_game_settings().get("global", {})
     if settings.get("retroachievements") not in ("1", "true", "on", "yes"):
         yield Check(section, "Account", Status.INFO, "off")
         return

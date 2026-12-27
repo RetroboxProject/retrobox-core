@@ -112,6 +112,7 @@ from ._frontend import (
     FRONTEND_DIR,
     FRONTEND_HOME,
     FRONTEND_SEED_DIR,
+    GAMES_INI,
     MUSIC_DIR,
     THEMES_DIR,
     _USER_ES_DIR,
@@ -222,6 +223,7 @@ __all__ = [
     "FRONTEND_DIR",
     "FRONTEND_SEED_DIR",
     "FRONTEND_HOME",
+    "GAMES_INI",
     "MUSIC_DIR",
     "THEMES_DIR",
     # _pad2key

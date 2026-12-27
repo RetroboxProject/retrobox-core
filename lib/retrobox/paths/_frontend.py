@@ -38,6 +38,8 @@ _USER_ES_DIR: Final = FRONTEND_HOME / ".emulationstation"
 # the emulator setup screen); StartupWMClass of retrobox.desktop.
 ES_WM_CLASS: Final = "retrobox-emulationstation"
 ES_SETTINGS_CFG: Final = _USER_ES_DIR / "es_settings.cfg"
+# The options of the games, which the menus write (see utils/game_settings.py)
+GAMES_INI: Final = CONFIG_DIR / "games.ini"
 ES_FEATURES_CFG: Final = _USER_ES_DIR / "es_features.cfg"
 ES_SYSTEMS_CFG: Final = _USER_ES_DIR / "es_systems.cfg"
 ES_FEATURES_TMP: Final = RUNTIME_DIR / "es_features.cfg"

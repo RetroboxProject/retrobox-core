@@ -54,6 +54,7 @@ from typing import Any, Final
 
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.paths import BIOS, CACHE, CONFIG_LAYERS, ROMS
+from retrobox.utils.game_settings import GameSettings, load_game_settings
 
 _logger = logging.getLogger(__name__)
 
@@ -413,13 +414,13 @@ def require(system: str, emulator: str, core: str = "") -> None:
 
 
 def chosen_emulator(system: str, content: Mapping[str, Any],
-                    settings: Mapping[str, str]) -> tuple[str, str]:
+                    settings: GameSettings) -> tuple[str, str]:
     """The emulator and core ``system`` runs with: the one chosen in EmulationStation
-    (``<system>.emulator`` / ``.core`` of es_settings.cfg), else its default."""
-    emulator = settings.get(f"{system}.emulator", "")
-    if not emulator or emulator == "auto":
+    (``emulator`` and ``core`` of its section of games.ini), else its default."""
+    options = settings.get(system, {})
+    if "emulator" not in options:
         return default_emulator(content)
-    return emulator, settings.get(f"{system}.core", "")
+    return options["emulator"], options.get("core", "")
 
 
 def _shown(file: BiosFile, folder: Path) -> str:
@@ -448,7 +449,7 @@ def _es_line(result: Result, folder: Path) -> str:
     return f"{status} {md5} {what}"
 
 
-def es_report(systems: Iterable[tuple[str, Mapping[str, Any]]], settings: Mapping[str, str],
+def es_report(systems: Iterable[tuple[str, Mapping[str, Any]]], settings: GameSettings,
               folder: Path = BIOS) -> list[str]:
     """EmulationStation's missing BIOS list, in batocera-systems' format.
 
@@ -475,9 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     # pylint: disable=import-outside-toplevel  # only for the command line
     import argparse
 
-    from retrobox.paths import ES_SETTINGS_CFG
     from retrobox.startup.frontend_conf.system_list_generator import load_systems
-    from retrobox.utils.es_settings import read_es_settings
 
     parser = argparse.ArgumentParser(
         prog="retrobox-bios",
@@ -487,7 +486,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="retrobox-bios: %(message)s")
     systems = load_systems(system=args.filter)
-    for line in es_report(systems, read_es_settings(ES_SETTINGS_CFG)):
+    for line in es_report(systems, load_game_settings()):
         print(line)
     return 0
 

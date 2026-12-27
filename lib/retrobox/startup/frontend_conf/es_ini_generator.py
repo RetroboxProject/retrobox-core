@@ -23,6 +23,7 @@ from retrobox.paths import (
     SAVES,
     SCREENSHOTS,
     FRONTEND_DIR,
+    GAMES_INI,
     THEMES_DIR,
 )
 
@@ -33,6 +34,9 @@ INI_CONTENT = f"""
 # ROOT AND LOGS
 root={DATA_DIR}
 log={LOGS}
+
+# OPTIONS OF THE GAMES
+config={GAMES_INI}
 
 # SAVES
 saves={SAVES}

@@ -5,10 +5,8 @@ what ``bezel`` is set to. Because the launcher builds the configuration by
 layering several sources, the option can be scoped at any level:
 
 * the option set in a system YAML or in ``defaults.yml`` (per emulator/core);
-* ``<system>.force_no_bezel=1`` (a whole console);
-* ``<system>.folder["<dir>"].force_no_bezel=1`` (a ROM folder);
-* ``<system>["<rom>"].force_no_bezel=1`` (a single game);
-* ``global.force_no_bezel=1`` (everything).
+* a section of games.ini: ``[<system>]`` (a whole console), ``[<system>/<dir>]``
+  (a ROM folder), ``[<system>/<rom>]`` (a single game) or ``[global]`` (everything).
 
 A generator that knows its emulator cannot cope with a bezel image (for
 example because it forces a stretched or custom aspect ratio) overrides

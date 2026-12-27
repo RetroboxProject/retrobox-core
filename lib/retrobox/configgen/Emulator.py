@@ -13,10 +13,11 @@ from pathlib import Path
 import yaml
 
 from retrobox.paths import CONFIG_LAYERS, layered_file, ES_SETTINGS_CFG, _SHADERS_DIR, configure_emulator
+from retrobox.utils.es_settings import read_es_settings
+from retrobox.utils.game_settings import load_game_settings
 
 from .config import Config, SystemConfig
 from .exceptions import MissingEmulator, RetroboxException
-from .settings.unixSettings import UnixSettings
 from .utils import shadersets
 
 if TYPE_CHECKING:
@@ -245,27 +246,14 @@ class Emulator:
         gsname = rom.name.replace('=', '').replace('#', '')
         _logger.info('game settings name: %s', gsname)
 
-        # load configuration from batocera.conf
-        settings = UnixSettings(ES_SETTINGS_CFG)
-
-        global_settings = settings.get_all('global')
-        system_settings = settings.get_all(args.system)
-        folder_settings = settings.get_all(f'{args.system}.folder["{rom.parent}"]')
-        game_settings = settings.get_all(f'{args.system}["{gsname}"]')
-
-        # update config
-        system_data.update(settings.get_all_iter('display', keep_name=True, keep_defaults=True))
-        system_data.update(settings.get_all_iter('controllers', keep_name=True))
-
-        language = settings.config.get('DEFAULT', 'system.language', fallback=None)
-        if language is not None:
-            # A few emulators have config options named "language", so "system.language" is chosen
-            # in order to prevent conflicts with config options from es_features.yaml
-            system_data['system.language'] = language
+        settings = load_game_settings()
+        global_settings = settings.get('global', {})
+        system_settings = settings.get(args.system, {})
+        game_settings = settings.get(f'{args.system}/{gsname}', {})
 
         system_data.update(global_settings)
         system_data.update(system_settings)
-        system_data.update(folder_settings)
+        system_data.update(settings.get(f'{args.system}/{rom.parent}', {}))
         system_data.update(game_settings)
 
         if not system_data['emulator']:
@@ -273,29 +261,9 @@ class Emulator:
                 _logger.error('no emulator defined. exiting.')
                 raise MissingEmulator
 
-        try:
-            es_config = ET.parse(ES_SETTINGS_CFG)
-
-            # showFPS
-            drawframerate_node = es_config.find('./bool[@name="DrawFramerate"]')
-            drawframerate_value = drawframerate_node.attrib['value'] if drawframerate_node is not None else 'false'
-            if drawframerate_value not in ['false', 'true']:
-                drawframerate_value = 'false'
-
-            system_data['showFPS'] = drawframerate_value == 'true'
-
-            # uimode
-            uimode_node = es_config.find('./string[@name="UIMode"]')
-            uimode_value = uimode_node.attrib['value'] if uimode_node is not None else 'Full'
-            if uimode_value not in ['Full', 'Kiosk', 'Kid']:
-                uimode_value = 'Full'
-
-            system_data['uimode'] = uimode_value
-        except Exception:
-            system_data['showFPS'] = False
-            system_data['uimode'] = 'Full'
-
-        _logger.debug('uimode: %s', system_data['uimode'])
+        # "system.language", as a few emulators have an option named "language"
+        if language := read_es_settings(ES_SETTINGS_CFG).get('Language'):
+            system_data['system.language'] = language
 
         system_data['emulator-forced'] = (
             'emulator' in global_settings
@@ -358,15 +326,4 @@ class Emulator:
             _SHADERS_DIR, args.system, self.config.get('shaderset', '')
         )
 
-        # es only allow to update systemSettings and gameSettings in fact for the moment
-
-        # for compatibility with earlier Batocera versions, let's keep -renderer
-        # but it should be reviewed when we refactor configgen (to Python3?)
-        # so that we can fetch them from system.shader without -renderer
-        try:
-            render_data.update(settings.get_all_iter(f'{args.system}-renderer'))
-            render_data.update(settings.get_all_iter(f'{args.system}["{gsname}"]-renderer'))
-        except:
-            pass
-
-        self.renderconfig = Config(render_data or {})
+        self.renderconfig = Config(render_data)

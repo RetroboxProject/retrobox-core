@@ -57,6 +57,43 @@ ignore_systems = gba,psp
 create_rom_folders = false
 ```
 
+## `games.ini`
+
+The options of the games: the ones that the menu has for all of them, for a system and for a game. The menu
+writes `~/.config/retrobox/games.ini`, with only what is different from the default:
+
+```ini
+[global]
+smooth = 1
+
+[psx]
+emulator = libretro
+core = swanstation
+
+# a game, by the name of its file, and a folder of games, by its whole path
+[psx/Game (Spain).m3u]
+ratio = 4/3
+
+[psx//media/games/roms/psx/Demos]
+bezel = none
+```
+
+The one of a game goes before the one of its folder, then the one of its system, and `[global]` is the last.
+
+These are read, and each one goes before the ones above it:
+
+1. `/etc/retrobox/games.ini`
+2. `/etc/retrobox/games.ini.d/*.ini`
+3. `~/.config/retrobox/games.ini.d/*.ini`
+4. `~/.config/retrobox/games.ini`
+
+So a distribution or an administrator can set other defaults, and what is chosen in the menu is always over them.
+`auto` cancels the option of another file. The menu does not keep the comments of its file: what you write by
+hand is better in `games.ini.d`.
+
+The settings of the menu itself (its language, its theme...) are apart, in
+`~/.config/retrobox/frontend/.emulationstation/es_settings.cfg`.
+
 ## Changing systems and options
 
 What Retrobox knows is in files of `/opt/retrobox/share`. Do not change them there: a file with the same name
