@@ -43,7 +43,8 @@ jobs:
           for _ in 1 2; do bash install.sh --tarball --prerelease; done
           retrobox --version
           retrobox --components
-          retrobox-overlay --version
+          # (these images have not the libraries of a desktop to run it)
+          test -x /usr/local/bin/retrobox-overlay
 
       - name: Uninstall
         run: |
@@ -68,6 +69,7 @@ jobs:
           bash install.sh --console labwc --prerelease
           retrobox --version
           retrobox --components
+          retrobox-overlay --version
           test -x /opt/retrobox-mangohud/bin/mangohud
           dpkg-query -W retrobox-console-settings retrobox-session-labwc retrobox-greeter
 
