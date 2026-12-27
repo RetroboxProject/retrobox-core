@@ -60,6 +60,9 @@ keyboard layout, language). With no --console, EmulationStation is a program
 to quit, as on a desktop.
 
 Actions (one per call; each runs and exits):
+  --update [prerelease]         update Retrobox to the last release or, with
+                                prerelease, to the build of the last change if
+                                it is newer
   --install-emulator [NAME...]  install or update emulators (no name: list
                                 the installers and how each installs)
   --remove-emulator NAME...     uninstall emulators (their configuration
@@ -142,6 +145,21 @@ case "${action}" in
         fi
         [[ "${1:-}" == "--" ]] && shift
         exec "${RETROBOX_PYTHON}" -m retrobox.startup --console "$@"
+        ;;
+    --update)
+        update_options=()
+        case "$*" in
+            "") ;;
+            prerelease | prereleases | --prerelease) update_options+=(--prerelease) ;;
+            *) usage_error "--update takes nothing or 'prerelease'." ;;
+        esac
+        # (what install.sh leaves; a checkout has none)
+        if [[ ! -f "${RETROBOX_ROOTDIR}/.install-manifest" ]]; then
+            log_err "${RETROBOX_ROOTDIR} is not of Retrobox's installer: it cannot be updated from here."
+            exit 1
+        fi
+        [[ "${EUID}" -eq 0 || ! -O "${RETROBOX_ROOTDIR}" ]] || update_options+=(--user)
+        exec bash "${RETROBOX_ROOTDIR}/install.sh" "${update_options[@]}"
         ;;
     --install-emulator) each_installer emulators -i "${action}" "$@" ;;
     --remove-emulator) each_installer emulators -u "${action}" "$@" ;;

@@ -13,7 +13,14 @@ curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --console l
 Everything goes in `/opt/retrobox`, with a Python of its own, and nothing is taken from the package manager: it works in
 any distribution, also in the ones that cannot be changed (Bazzite, Silverblue, SteamOS...).
 
-**To update it**, run the installer again. It only downloads what has a new version.
+**To update it:**
+
+```bash
+retrobox --update                # to the last release
+retrobox --update prerelease     # or to the version in development, if it is newer
+```
+
+It runs the installer again, which only downloads what has a new version.
 
 | Option | |
 |---|---|

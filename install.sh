@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Retrobox's installer. Run it again to update.
+# Retrobox's installer. Run it again to update (retrobox --update does).
 #
 #   curl -fsSL https://retroboxproject.github.io/install.sh | bash
 #   curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- OPTIONS
@@ -295,7 +295,7 @@ install_console() {
 
 # Installs what there is not, and updates what has a later version.
 install_all() {
-    local project package release version installed
+    local project package release version installed outdated=0
     local -a projects=(retrobox-core retrostation retrobox-overlay) appimages=() console=()
     [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
         die "${PREFIX} is not of this script: remove it first (if it is of a package, with the package manager)"
@@ -320,6 +320,7 @@ install_all() {
         version="${release%% *}"
         installed="$(installed_version "${project}")"
         newer "${installed}" "${version}" || continue
+        outdated=1
         if ((CHECK)); then
             echo "${project#*:} ${installed:-none} > ${version}"
             continue
@@ -331,6 +332,7 @@ install_all() {
             *) appimages+=("${release#* }/${project}-$(uname -m).AppImage") ;;
         esac
     done
+    ((outdated || CHECK)) || log "There is nothing to update"
     ((${#appimages[@]} == 0)) || install_appimages "${appimages[@]}"
     ((${#console[@]} == 0)) || install_console "${console[@]}"
 }

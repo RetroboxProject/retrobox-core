@@ -36,12 +36,35 @@ def test_help_and_version(tmp_path: Path) -> None:
     ("--version", "--help"),
     ("--setup-emulator",),
     ("--update-default-theme",),
+    ("--update", "nope"),
 ])
 def test_bad_command_lines_change_nothing(tmp_path: Path, args: tuple[str, ...]) -> None:
     """Unknown or combined options are an error before anything runs."""
     result = _retrobox(tmp_path, *args)
     assert result.returncode == 2, result.stderr
     assert "retrobox --help" in result.stderr
+
+
+def test_update(tmp_path: Path) -> None:
+    """--update runs the installer that made the install, as it was made; a checkout has none."""
+    assert _retrobox(tmp_path, "--update").returncode == 1
+
+    install = tmp_path / "install"
+    (install / "bin").mkdir(parents=True)
+    shutil.copy(_RETROBOX, install / "bin")
+    for folder in ("lib", "share", "tools"):
+        (install / folder).symlink_to(REPO_ROOT / folder)
+    (install / ".install-manifest").touch()
+    (install / "install.sh").write_text('echo "options:$*"\n', encoding="utf-8")
+    user = "--user" if os.geteuid() else ""
+    for args, options in (((), user), (("prerelease",), f"--prerelease {user}".strip()),
+                          (("prereleases",), f"--prerelease {user}".strip())):
+        result = subprocess.run(
+            [str(install / "bin" / "retrobox"), "--update", *args],
+            env=sandbox_environment(tmp_path),
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+        assert result.stdout.strip() == f"options:{options}", result.stderr
 
 
 def test_lists(tmp_path: Path) -> None:

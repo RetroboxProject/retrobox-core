@@ -14,7 +14,7 @@ curl -fsSL https://retroboxproject.github.io/install.sh | bash
 ```
 
 It works in any distribution (Debian, Ubuntu, Fedora, Arch, Bazzite...), for 64-bit PCs and ARM. Everything goes in a
-folder of its own, and running it again updates it. For a Nintendo Switch there are
+folder of its own, and `retrobox --update` updates it. For a Nintendo Switch there are
 [images with everything](https://github.com/manu-romero-411/nx-debian).
 
 Then:
