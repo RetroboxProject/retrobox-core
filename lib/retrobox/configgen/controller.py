@@ -269,47 +269,52 @@ class Controller:
         config.append('')
 
         return ','.join(config)
-    
-    @staticmethod
-    def find_device_path_sdl(guid: str, index: int) -> str | None:
-        try:
-            import sdl2
-        except ImportError:
-            return None
 
+    @staticmethod
+    def _sdl_joysticks() -> list[tuple[str, str]]:
+        """The device path and the GUID of every joystick, as our SDL sees them."""
         try:
+            import ctypes
+
+            import sdl2
+
             if sdl2.SDL_WasInit(sdl2.SDL_INIT_JOYSTICK) == 0:
                 sdl2.SDL_Init(sdl2.SDL_INIT_JOYSTICK)
 
-            import ctypes
-
-            matches: list[str] = []
+            joysticks: list[tuple[str, str]] = []
             for i in range(sdl2.SDL_NumJoysticks()):
-                joy = sdl2.SDL_JoystickOpen(i)
-                if not joy:
-                    continue
-
-                sdl_guid = sdl2.SDL_JoystickGetGUID(joy)
                 buf = ctypes.create_string_buffer(33)
-                sdl2.SDL_JoystickGetGUIDString(sdl_guid, buf, 33)
-                guid_str = buf.value.decode().lower()
+                sdl2.SDL_JoystickGetGUIDString(sdl2.SDL_JoystickGetDeviceGUID(i), buf, 33)
+                if path := sdl2.SDL_JoystickPathForIndex(i):
+                    joysticks.append((path.decode(), buf.value.decode().lower()))
+            return joysticks
+        except Exception as error:
+            _logger.warning("SDL cannot list the controllers: %s", error)
+            return []
 
-                if guid_str == guid and hasattr(sdl2, "SDL_JoystickPath"):
-                    path = sdl2.SDL_JoystickPath(joy)
-                    if path:
-                        matches.append(path.decode())
+    @classmethod
+    def find_sdl_device(
+        cls, guid: str, index: int, path: str | None = None
+    ) -> tuple[str, str] | None:
+        """
+        The device path and the GUID of a controller of EmulationStation, as our SDL sees them.
 
-            if not matches:
-                return None
+        The GUID may be another one: its second field is a CRC of the name of the controller, and
+        not every version of SDL gives it the same name. EmulationStation comes with an SDL of its
+        own, so without a path they are compared without it. Ours is the one to go on with: the
+        emulators have a recent SDL too.
+        """
+        def model(value: str) -> str:
+            return value[:4] + value[8:]
 
-            # `index` is not reliable across processes: it only tells apart
-            # controllers with the same GUID (duplicate models), never filters by absolute position.
-            return matches[min(index, len(matches) - 1)]
+        matches = [
+            joystick for joystick in cls._sdl_joysticks()
+            if (joystick[0] == path if path else model(joystick[1]) == model(guid.lower()))
+        ]
+        # `index` is not reliable across processes: it only tells apart
+        # controllers of the same model, never filters by absolute position.
+        return matches[min(index, len(matches) - 1)] if matches else None
 
-        except Exception:
-            pass
-
-        return None
     @staticmethod
     def find_device_path_evdev(
         real_name: str,
@@ -346,24 +351,6 @@ class Controller:
 
         return matches[min(index, len(matches) - 1)]
 
-
-    @staticmethod
-    def resolve_device_path(
-        guid: str,
-        index: int,
-        real_name: str,
-        axis_count: int,
-        button_count: int,
-    ) -> str | None:
-        if (path := Controller.find_device_path_sdl(guid, index)) is not None:
-            return path
-
-        return Controller.find_device_path_evdev(
-            real_name,
-            axis_count,
-            button_count,
-            index,
-        )
 
     def get_mapping_axis_relaxed_values(self) -> dict[str, _RelaxedDict]:
         import evdev
@@ -435,27 +422,24 @@ class Controller:
         print(f"[DEBUG] player{player_number}: encontrado deviceName={input_config.get('deviceName')} guid={input_config.get('deviceGUID')}")
 
 
-        device_path_calc = getattr(args, f'p{player_number}devicepath', None)
+        device_path: str | None = getattr(args, f'p{player_number}devicepath', None)
         button_count_calc = getattr(args, f'p{player_number}nbbuttons')
         hat_count_calc = getattr(args, f'p{player_number}nbhats')
         axis_count_calc = getattr(args, f'p{player_number}nbaxes')
-        _logger.warning("resolve_device_path player=%s → %s", player_number, device_path_calc)
 
-        if not device_path_calc:
-            device_path_calc = cls.resolve_device_path(
-                guid,
-                index,
-                real_name,
-                axis_count_calc,
-                button_count_calc,
+        if (found := cls.find_sdl_device(guid, index, device_path)) is not None:
+            device_path, guid = found
+        elif not device_path:
+            device_path = cls.find_device_path_evdev(
+                real_name, axis_count_calc, button_count_calc, index
             )
 
-        if device_path_calc is None:
+        if device_path is None:
             raise ValueError(
                 f"Cannot resolve the device_path of player{player_number} "
                 f"(guid={guid}, name={real_name})"
             )
-            
+
         return cls(
             name=cast('str', input_config.get("deviceName")),
             type=cast('Literal["keyboard", "joystick"]', input_config.get("type")),
@@ -464,7 +448,7 @@ class Controller:
             player_number=player_number,
             index=index,
             real_name=real_name,
-            device_path=device_path_calc,
+            device_path=device_path,
             button_count=button_count_calc,
             hat_count=hat_count_calc,
             axis_count=axis_count_calc,
