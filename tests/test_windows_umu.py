@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from retrobox import proton
+from retrobox import proton, proton_download
 from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators import get_generator
@@ -65,44 +66,131 @@ def test_without_builds_umu_downloads_ge_proton(runners: Path) -> None:
     assert proton.choices() == ["GE-Proton", "UMU-Latest"]
 
 
-def test_a_download_is_needed_without_proton_or_its_runtime(
-    tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """umu fetches Proton first, and then the runtime that build asks for."""
+RELEASES = "https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest"
+RUNTIME = "https://repo.steampowered.com/steamrt4/images/latest-public-beta.txt"
+
+
+@pytest.fixture(name="network")
+def fixture_network(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """The answers of the network, by URL; none at first. The user's data is empty."""
+    answers: dict[str, str] = {}
+
+    def get(url: str) -> str:
+        if url not in answers:
+            raise OSError("no network")
+        return answers[url]
+
+    monkeypatch.setattr(proton_download, "_get", get)
+    monkeypatch.setattr(proton_download.platform, "machine", lambda: "x86_64")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
-    assert proton.needs_download("GE-Proton")
-    build = _build(runners, "GE-Proton11-20")
+    return answers
+
+
+def _ge_proton(runners: Path, name: str) -> Path:
+    build = _build(runners, name)
     _file(build / "toolmanifest.vdf", '"manifest"\n{\n  "require_tool_appid" "4183110"\n}\n')
+    return build
+
+
+def _runtime(tmp_path: Path, version: str) -> None:
+    folder = tmp_path / "data" / "umu" / "steamrt4"
+    (folder / "pressure-vessel").mkdir(parents=True)
+    _file(folder / "VERSIONS.txt", f"#Name\tVersion\nsteamrt4\t{version}\tsteamrt4\n")
+
+
+def _release(*names: str) -> str:
+    return json.dumps(
+        {"assets": [{"name": name, "browser_download_url": f"https://x/{name}"} for name in names]}
+    )
+
+
+def test_a_game_needs_proton_and_its_runtime(
+    tmp_path: Path, runners: Path, network: dict[str, str]
+) -> None:
+    """The runtime is the one that build asks for."""
+    assert not network
+    assert not proton_download.ready("GE-Proton")
+    build = _ge_proton(runners, "GE-Proton11-20")
     (tmp_path / "data" / "umu" / "steamrt3" / "pressure-vessel").mkdir(parents=True)
-    assert proton.needs_download("GE-Proton")
-    (tmp_path / "data" / "umu" / "steamrt4" / "pressure-vessel").mkdir(parents=True)
-    assert not proton.needs_download("GE-Proton")
-    assert not proton.needs_download(str(build))
+    assert not proton_download.ready("GE-Proton")
+    _runtime(tmp_path, "4.0.1")
+    assert proton_download.ready("GE-Proton")
+    assert proton_download.ready(str(build))
 
 
+def test_updates(tmp_path: Path, runners: Path, network: dict[str, str]) -> None:
+    """Of the runtime always; of Proton, only for a codename."""
+    build = _ge_proton(runners, "GE-Proton11-9-x86_64")
+    _runtime(tmp_path, "4.0.9")
+    assert not proton_download.outdated("GE-Proton"), "no network"
+
+    network[RUNTIME] = "4.0.9"
+    network[RELEASES] = _release("GE-Proton11-9-x86_64.tar.gz", "GE-Proton11-9-x86_64.sha512sum")
+    assert not proton_download.outdated("GE-Proton")
+
+    network[RELEASES] = _release(
+        "GE-Proton11-10-aarch64.sha512sum", "GE-Proton11-10-aarch64.tar.gz",
+        "GE-Proton11-10-x86_64.sha512sum", "GE-Proton11-10-x86_64.tar.gz",
+    )
+    assert proton_download.outdated("GE-Proton")
+    assert not proton_download.outdated(str(build))
+
+    network[RUNTIME] = "4.0.10"
+    assert proton_download.outdated(str(build))
+
+
+@pytest.fixture(name="steps")
+def fixture_steps(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The labels of the steps shown, all of which are cancelled."""
+    labels: list[str] = []
+
+    def step(label: str, *_: object) -> None:
+        labels.append(label)
+        raise RetroboxException("cancelled")
+
+    monkeypatch.setattr(umuGenerator, "_run_step", step)
+    return labels
+
+
+def _prepare(prefix: Path, environment: dict[str, str]) -> None:
+    # pylint: disable-next=protected-access
+    umuGenerator.UmuGenerator._prepare_proton("umu-run", prefix, environment)
+
+
+@pytest.mark.usefixtures("network")
 def test_the_download_is_shown_with_a_prefix_already_made(
-    tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, runners: Path, steps: list[str]
 ) -> None:
     """A .wine brought from another machine has a prefix, but no Proton to run it."""
-    steps: list[tuple[str, list[str]]] = []
-    monkeypatch.setattr(
-        umuGenerator, "_run_step", lambda label, command, _: steps.append((label, command))
-    )
-    prepare = umuGenerator.UmuGenerator._prepare_prefix  # pylint: disable=protected-access
     prefix = tmp_path / "game.wine"
-    environment = {"PROTONPATH": "GE-Proton"}
-
     _file(prefix / "system.reg")
-    prepare("umu-run", prefix, environment)
-    assert steps == [
-        ("Proton", ["env", "PROTONPATH=GE-Proton", "umu-run", "cmd", "/c", "exit"])
-    ]
+    with pytest.raises(RetroboxException):
+        _prepare(prefix, {"PROTONPATH": "GE-Proton"})
+    assert steps == ["Proton"]
 
-    _build(runners, "GE-Proton11-20")
-    prepare("umu-run", prefix, environment)
-    assert len(steps) == 1
-    prepare("umu-run", tmp_path / "new.wine", environment)
-    assert steps[1][0] == "Windows prefix"
+    build = _build(runners, "GE-Proton11-20")
+    environment = {"PROTONPATH": "GE-Proton"}
+    _prepare(prefix, environment)
+    assert steps == ["Proton"], "nothing to do"
+    assert environment == {"PROTONPATH": str(build), "UMU_RUNTIME_UPDATE": "0"}
+
+    with pytest.raises(RetroboxException):
+        _prepare(tmp_path / "new.wine", {"PROTONPATH": "GE-Proton"})
+    assert steps == ["Proton", "Windows prefix"]
+
+
+def test_a_cancelled_update_does_not_stop_the_game(
+    tmp_path: Path, runners: Path, network: dict[str, str], steps: list[str]
+) -> None:
+    """It runs with the installed version."""
+    build = _ge_proton(runners, "GE-Proton11-20")
+    _runtime(tmp_path, "4.0.1")
+    network[RUNTIME] = "4.0.2"
+    _file(tmp_path / "game.wine" / "system.reg")
+    environment = {"PROTONPATH": str(build)}
+    _prepare(tmp_path / "game.wine", environment)
+    assert steps == ["Proton"]
+    assert environment["PROTONPATH"] == str(build)
 
 
 def test_options_become_proton_variables() -> None:
@@ -161,7 +249,8 @@ def fixture_launch(tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(umu_paths, "PREFIXES", tmp_path / "prefixes")
     monkeypatch.setattr(umu_paths, "WINDOWS_ROMS", tmp_path / "roms" / "windows")
     monkeypatch.setattr(umuGenerator, "launcher_environment", lambda *_: {})
-    monkeypatch.setattr(umuGenerator.UmuGenerator, "_prepare_prefix", staticmethod(lambda *_: None))
+    monkeypatch.setattr(umuGenerator, "_run_step", lambda *_: None)
+    monkeypatch.setattr(proton_download, "outdated", lambda _: False)
     _build(runners, "GE-Proton10-1")
 
     def launch(rom: Path, system: str = "windows", **options: str):
