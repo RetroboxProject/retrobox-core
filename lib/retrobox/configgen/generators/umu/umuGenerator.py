@@ -166,25 +166,24 @@ class UmuGenerator(Generator):
             return
         if runner is None:
             # Proton has to be on disk to replace its DXVK: have umu download it
-            self._prepare_prefix(
-                umu, prefix, {**environment, "PROTON_USE_WINED3D": "1"}, always=True
-            )
+            self._prepare_prefix(umu, prefix, {**environment, "PROTON_USE_WINED3D": "1"})
             runner = proton.local_build(environment["PROTONPATH"])
             if runner is None:
                 raise RetroboxException("Proton was not downloaded: pick an installed version")
         environment["PROTONPATH"] = str(umu_dxvk.shadow(runner, build))
 
     @staticmethod
-    def _prepare_prefix(
-        umu: str, prefix: Path, environment: Mapping[str, object], always: bool = False
-    ) -> None:
-        """Create a missing prefix, which also downloads Proton and Steam's runtime."""
+    def _prepare_prefix(umu: str, prefix: Path, environment: Mapping[str, object]) -> None:
+        """Download Proton and Steam's runtime, and create the prefix, if any is missing."""
         registry = prefix / "system.reg"
-        if registry.exists() and not always:
+        download = proton.needs_download(str(environment["PROTONPATH"]))
+        if registry.exists() and not download:
             return
         prefix.mkdir(parents=True, exist_ok=True)
         variables = [f"{name}={value}" for name, value in environment.items() if value is not None]
-        _run_step("Windows prefix", ["env", *variables, umu, "createprefix"], registry)
+        # not umu's "createprefix": it runs no program, so Proton always ends with an error
+        command = ["env", *variables, umu, "cmd", "/c", "exit"]
+        _run_step("Proton" if download else "Windows prefix", command, registry)
 
     def _game(self, rom: Path, prefix: Path) -> tuple[list[str], Path, dict[str, str]]:
         """(arguments of umu-run, folder to run from, variables) of a game."""

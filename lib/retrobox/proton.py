@@ -23,11 +23,22 @@ _logger = logging.getLogger(__name__)
 CODENAMES: Final[tuple[str, ...]] = ("GE-Proton", "UMU-Latest")
 _AUTO_VALUES: Final = frozenset({"", "auto"})
 
+# the Steam app a Proton build asks for in its toolmanifest.vdf -> umu's folder for it
+_RUNTIMES: Final[dict[str, str]] = {
+    "1628350": "steamrt3",
+    "4183110": "steamrt4",
+    "4185400": "steamrt4-arm64",
+}
+
+
+def _data_home() -> Path:
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+
 
 def search_dirs() -> list[Path]:
     """The folders that may hold Proton builds, in order of preference."""
     home = Path.home()
-    data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
+    data = _data_home()
     config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
     steam_roots = (
         data / "Steam",
@@ -103,6 +114,20 @@ def local_build(value: str) -> Path | None:
     folders = (folder / value for folder in search_dirs()) if value in CODENAMES else ()
     return next((path for path in (*folders, Path(value)) if path.is_absolute()
                  and is_proton(path)), None)
+
+
+def needs_download(value: str) -> bool:
+    """Whether umu has to download Proton, or its Steam runtime, for a ``PROTONPATH``."""
+    build = local_build(value)
+    if build is None:
+        return True
+    manifest = (build / "toolmanifest.vdf").read_text(encoding="utf-8", errors="replace")
+    app = re.search(r'"require_tool_appid"\s+"(\d+)"', manifest)
+    runtime = _RUNTIMES.get(app[1]) if app else None
+    # umu moves the whole runtime into place once it is unpacked
+    return runtime is not None and not (
+        _data_home() / "umu" / runtime / "pressure-vessel"
+    ).is_dir()
 
 
 def choices() -> list[str]:

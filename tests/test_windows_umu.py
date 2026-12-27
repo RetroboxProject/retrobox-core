@@ -65,6 +65,46 @@ def test_without_builds_umu_downloads_ge_proton(runners: Path) -> None:
     assert proton.choices() == ["GE-Proton", "UMU-Latest"]
 
 
+def test_a_download_is_needed_without_proton_or_its_runtime(
+    tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """umu fetches Proton first, and then the runtime that build asks for."""
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    assert proton.needs_download("GE-Proton")
+    build = _build(runners, "GE-Proton11-20")
+    _file(build / "toolmanifest.vdf", '"manifest"\n{\n  "require_tool_appid" "4183110"\n}\n')
+    (tmp_path / "data" / "umu" / "steamrt3" / "pressure-vessel").mkdir(parents=True)
+    assert proton.needs_download("GE-Proton")
+    (tmp_path / "data" / "umu" / "steamrt4" / "pressure-vessel").mkdir(parents=True)
+    assert not proton.needs_download("GE-Proton")
+    assert not proton.needs_download(str(build))
+
+
+def test_the_download_is_shown_with_a_prefix_already_made(
+    tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A .wine brought from another machine has a prefix, but no Proton to run it."""
+    steps: list[tuple[str, list[str]]] = []
+    monkeypatch.setattr(
+        umuGenerator, "_run_step", lambda label, command, _: steps.append((label, command))
+    )
+    prepare = umuGenerator.UmuGenerator._prepare_prefix  # pylint: disable=protected-access
+    prefix = tmp_path / "game.wine"
+    environment = {"PROTONPATH": "GE-Proton"}
+
+    _file(prefix / "system.reg")
+    prepare("umu-run", prefix, environment)
+    assert steps == [
+        ("Proton", ["env", "PROTONPATH=GE-Proton", "umu-run", "cmd", "/c", "exit"])
+    ]
+
+    _build(runners, "GE-Proton11-20")
+    prepare("umu-run", prefix, environment)
+    assert len(steps) == 1
+    prepare("umu-run", tmp_path / "new.wine", environment)
+    assert steps[1][0] == "Windows prefix"
+
+
 def test_options_become_proton_variables() -> None:
     """AUTO leaves Proton's default; Reflex turns NVAPI on."""
     assert not option_environment(SystemConfig({"dxvk": "auto"}))
