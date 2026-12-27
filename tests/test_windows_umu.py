@@ -198,6 +198,20 @@ def test_a_pc_folder_runs_its_autorun(tmp_path: Path, launch) -> None:
     assert Path.cwd() == rom / "bin"
 
 
+def test_the_broken_links_of_another_wine_are_removed(tmp_path: Path, launch) -> None:
+    """Only those: the DLLs, the links that work and the game's files stay."""
+    rom = tmp_path / "game.wine"
+    system32 = rom / "drive_c" / "windows" / "system32"
+    dll = _file(system32 / "kernel32.dll")
+    (system32 / "good.dll").symlink_to(dll)
+    (system32 / "d3d10core.dll").symlink_to("/usr/wine/dxvk/x64/d3d10core.dll")
+    save = rom / "drive_c" / "save.lnk"
+    save.symlink_to("/nowhere")
+    launch(rom)
+    assert sorted(path.name for path in system32.iterdir()) == ["good.dll", "kernel32.dll"]
+    assert save.is_symlink()
+
+
 def test_a_missing_autorun_folder_is_an_error(tmp_path: Path, launch) -> None:
     """The message names the folder."""
     rom = tmp_path / "game.wine"

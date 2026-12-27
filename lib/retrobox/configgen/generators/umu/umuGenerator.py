@@ -83,6 +83,18 @@ def _unpack_wtgz(archive: Path, prefix: Path) -> None:
         shutil.rmtree(work, ignore_errors=True)
 
 
+def _drop_broken_links(prefix: Path) -> None:
+    """Remove the links to nowhere among the Windows files of a prefix.
+
+    batocera links its DXVK there. Without batocera they are broken, and Proton
+    fails when it puts its own DLLs over them.
+    """
+    for folder, _, files in os.walk(prefix / "drive_c" / "windows"):
+        for path in (Path(folder, name) for name in files):
+            if path.is_symlink() and not path.exists():
+                path.unlink()
+
+
 def _setup_program(folder: Path) -> Path | None:
     """The ``setup.exe`` at the top of an unpacked disc, whatever its case."""
     return next(
@@ -113,6 +125,7 @@ class UmuGenerator(Generator):
         environment = self._environment(system, playersControllers, prefix)
         if rom.suffix.lower() == ".wtgz" and not installing:
             _unpack_wtgz(rom, prefix)
+        _drop_broken_links(prefix)
         # Steam's runtime container does not show every disk: add the game's
         environment["PRESSURE_VESSEL_FILESYSTEMS_RW"] = f"{rom.parent}:{prefix}"
         if installing:
