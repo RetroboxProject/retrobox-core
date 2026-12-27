@@ -11,7 +11,8 @@ curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --console l
 ```
 
 Everything goes in `/opt/retrobox`, with a Python of its own, and nothing is taken from the package manager: it works in
-any distribution, also in the ones that cannot be changed (Bazzite, Silverblue, SteamOS...).
+any distribution as recent as Debian 13 (glibc 2.41), also in the ones that cannot be changed (Bazzite, Silverblue,
+SteamOS...).
 
 **To update it:**
 

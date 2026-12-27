@@ -29,7 +29,6 @@ from retrobox.paths import (
 )
 
 from . import control as control_channel
-from .controller_monitor import ControllerMonitor
 from .game_state import GameState, clear_state, process_start_time, write_state
 from .launch_phase import Phase, set_phase
 from .hooks import call_game_hooks
@@ -117,7 +116,6 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
     mkdir_if_not_exists(RUNTIME_DIR)
 
     player_controllers = Controller.load_for_players(max_players, args)
-    monitor = ControllerMonitor(player_controllers)
 
     # find the system to run
     _logger.debug("Running system: %s", args.system)
@@ -151,9 +149,7 @@ def start_rom(args: argparse.Namespace, max_players: int, rom: Path, original_ro
                     rom=generator.resolve_rom(system, game_rom),
                     resolution=videoMode.getCurrentResolution(),
                     metadata=game_metadata,
-                    inputs=GameInputs(
-                        controllers=controllers, wheels=wheels, monitor=monitor
-                    ),
+                    inputs=GameInputs(controllers=controllers, wheels=wheels),
                 )
             )
     return exit_code
@@ -310,7 +306,6 @@ def _run_emulator(session: GameSession) -> int:
 
     control = _control(session, cmd)
     with profiler.pause(), control_channel.serve(control):
-        session.inputs.monitor.start()
         return run_command(
             cmd,
             on_started=_publish_state(session, control, pad_profile),

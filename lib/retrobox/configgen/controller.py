@@ -234,8 +234,14 @@ class Controller:
         return replace(self, **changes, inputs_={name: input.replace() for name, input in self.inputs.items()})
 
     def generate_sdl_game_db_line(self, sdl_mapping: Mapping[str, str] = _DEFAULT_SDL_MAPPING, /, ignore_buttons: list[str] | None = None) -> str:
-        """Returns an SDL_GAMECONTROLLERCONFIG-formatted string for the given configuration."""
-        config = [self.guid, self.real_name.replace(",", "."), "platform:Linux"]
+        """
+        Returns an SDL_GAMECONTROLLERCONFIG-formatted string for the given configuration.
+
+        The GUID goes without the CRC of the name (see find_sdl_device): so it is for this
+        controller in any version of SDL, and each emulator has its own.
+        """
+        guid = self.guid[:4] + '0000' + self.guid[8:]
+        config = [guid, self.real_name.replace(",", "."), "platform:Linux"]
 
         def add_mapping(input: Input) -> None:
             key_name = sdl_mapping.get(input.name, None)

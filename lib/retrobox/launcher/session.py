@@ -14,16 +14,13 @@ if TYPE_CHECKING:
     from retrobox.configgen.Emulator import Emulator
     from retrobox.configgen.generators.Generator import Generator
 
-    from .controller_monitor import ControllerMonitor
-
 
 @dataclass
 class GameInputs:
-    """The input devices of a game, and the watcher that follows them."""
+    """The input devices of a game."""
 
     controllers: list[Controller]
     wheels: Any
-    monitor: ControllerMonitor
 
 
 @dataclass

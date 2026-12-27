@@ -13,7 +13,7 @@ the rest, as one more program of your desktop.
 curl -fsSL https://retroboxproject.github.io/install.sh | bash
 ```
 
-It works in any distribution (Debian, Ubuntu, Fedora, Arch, Bazzite...), for 64-bit PCs and ARM. Everything goes in a
+It works in any recent distribution (Debian 13, Ubuntu 26.04, Fedora, Arch, Bazzite...), for 64-bit PCs and ARM. Everything goes in a
 folder of its own, and `retrobox --update` updates it. For a Nintendo Switch there are
 [images with everything](https://github.com/manu-romero-411/nx-debian).
 

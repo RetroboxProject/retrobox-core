@@ -21,9 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04]
-        image: ["debian:bookworm", "fedora:latest", "archlinux:latest", "opensuse/tumbleweed:latest"]
+        image: ["debian:trixie", "fedora:latest", "archlinux:latest", "opensuse/tumbleweed:latest"]
         include:
-          - { runner: ubuntu-24.04-arm, image: "debian:bookworm" }
+          - { runner: ubuntu-24.04-arm, image: "debian:trixie" }
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
     steps:
