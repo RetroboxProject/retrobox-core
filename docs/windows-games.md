@@ -1,0 +1,61 @@
+# Windows games
+
+The `windows` system runs Windows games with [Proton](https://github.com/ValveSoftware/Proton), through
+[umu](https://github.com/Open-Wine-Components/umu-launcher). Retrobox offers to install umu with the first
+game, or do it with `retrobox --install-emulator umu`. The first launch downloads what Proton needs, so it
+needs the network and takes a while.
+
+## The files
+
+In `roms/windows`, with the same formats as Batocera:
+
+| File | What it is |
+| --- | --- |
+| `.exe` | A program |
+| `.pc` | A folder with a game and an `autorun.cmd` |
+| `.wine` | A folder with a Windows of its own (a Wine prefix) where the game is installed |
+| `.wtgz` | A `.wine` in a `tar.gz`: it is unpacked the first time |
+| `.wsquashfs` | A `.wine` in a squashfs: it is not unpacked, and what changes goes to `saves/windows/<name>` |
+
+What the games of `.exe`, `.pc` and `.wtgz` save is in `~/.local/share/retrobox/wine-prefixes/<system>/`.
+
+## Installing a game
+
+1. Put its installer (`.exe`, `.msi` or `.iso`) in `roms/windows_installers` and start it from Retrobox.
+2. Update the list of games. It is in *Windows*, as `<name of the installer>.wine`.
+3. The first launch writes its `autorun.cmd`. If it found several programs, open that file and uncomment the
+   right one.
+
+## `autorun.cmd`
+
+It says what to run:
+
+```
+DIR=drive_c/Games/Example
+CMD="Example Game.exe" -windowed
+```
+
+`LANG` and `ENV` set the language and variables. `GAMEID` and `STORE` apply the fixes that the
+[umu database](https://umu.openwinecomponents.org/) has for a game. Batocera's `SAVEDIR` and `SAVEFILES` are
+ignored.
+
+## Proton
+
+The option *Proton version*, for all the games or for one:
+
+- `AUTO`: the newest GE-Proton installed, else the newest Proton, else it downloads GE-Proton.
+- `GE-Proton`, `UMU-Latest`: always the last one of each.
+- The others are the ones found in `~/.local/share/retrobox/wine-runners`, Steam, Heroic and umu.
+
+Plain Wine cannot be used. Going back to an older Proton may break a game that a newer one has already opened.
+
+## Graphics
+
+Proton turns Direct3D into Vulkan with DXVK, which needs a graphics card with Vulkan 1.3. Retrobox checks it
+and says so, instead of starting a game that will not work. With an older card, turn the *DXVK* option off, or
+put an older DXVK in [`share/dxvk`](../share/dxvk/README.md).
+
+## Coming from Batocera
+
+A `.wine` made by Batocera has its saves in `drive_c/users/root`, and Proton looks for them in
+`drive_c/users/steamuser`: move them after copying it.
