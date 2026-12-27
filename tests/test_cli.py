@@ -56,15 +56,15 @@ def test_update(tmp_path: Path) -> None:
         (install / folder).symlink_to(REPO_ROOT / folder)
     (install / ".install-manifest").touch()
     (install / "install.sh").write_text('echo "options:$*"\n', encoding="utf-8")
-    user = "--user" if os.geteuid() else ""
-    for args, options in (((), user), (("prerelease",), f"--prerelease {user}".strip()),
-                          (("prereleases",), f"--prerelease {user}".strip())):
+    user = " --user" if os.geteuid() else ""
+    for args, options in (((), user), (("prereleases",), " --prerelease" + user),
+                          (("check", "prerelease"), " --check --prerelease" + user)):
         result = subprocess.run(
             [str(install / "bin" / "retrobox"), "--update", *args],
             env=sandbox_environment(tmp_path),
             capture_output=True, text=True, timeout=60, check=False,
         )
-        assert result.stdout.strip() == f"options:{options}", result.stderr
+        assert result.stdout.strip() == "options:" + options.strip(), result.stderr
 
 
 def test_lists(tmp_path: Path) -> None:

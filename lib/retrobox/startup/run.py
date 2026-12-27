@@ -24,6 +24,7 @@ missing is reported (see retrobox.doctor.startup_warnings), without stopping.
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import signal
 import subprocess
@@ -35,6 +36,7 @@ from pathlib import Path
 # retrobox.paths._base at import time, BEFORE its Final constants are
 # computed. No separate call is needed before this import.
 from retrobox.paths import (
+    BIN_DIR,
     ES_EXECUTABLE,
     ES_FEATURES_CFG,
     ES_FEATURES_TMP,
@@ -74,6 +76,9 @@ from retrobox.startup.frontend_conf.roms_dirs import create_roms_dirs
 from retrobox.components.services import start_services, stop_services
 
 _logger = logging.getLogger(__name__)
+
+# What EmulationStation leaves when it quits to be started again
+_RESTART_REQUEST = Path("/tmp/restart.please")
 
 # Global flag to ensure teardown runs only once
 _TEARDOWN_DONE: bool = False
@@ -225,14 +230,30 @@ def _handle_sigterm(signum: int, frame: types.FrameType | None) -> None:
     """
     raise SystemExit(128 + signum)
 
+def _take_restart_request() -> bool:
+    """Whether EmulationStation has asked to be restarted (once: it is removed)."""
+    try:
+        _RESTART_REQUEST.unlink()
+    except OSError:  # there is none, or it is of another user
+        return False
+    return True
+
+
 def main() -> int:
     """Run the Retrobox startup script, logging to stdout/stderr and
     LOGS/retrobox-startup.log.
 
-    See _main() for what it does.
+    See _main() for what it does. When EmulationStation asks to be restarted,
+    all of Retrobox is: it may have just been updated.
     """
     with setup_logging(LOGS / "retrobox-startup.log"):
-        return _main()
+        status = _main()
+
+    if _take_restart_request():
+        os.chdir("/")  # the folder it was in may be the one of the old version
+        command = str(BIN_DIR / "retrobox")
+        os.execv(command, [command, "--", *sys.argv[1:]])
+    return status
 
 
 def _main() -> int:

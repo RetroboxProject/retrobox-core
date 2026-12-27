@@ -132,7 +132,7 @@ extension. `_platform` as the game is for all the ones of the system, and `_glob
 
 ```
 retrobox                              start it
-retrobox --update [prerelease]        update it
+retrobox --update [prerelease]        update it (check: only say what there is)
 retrobox --settings                   edit retrobox.ini
 retrobox --doctor [--json]            check the computer
 retrobox --install-emulator [NAME]    install or update an emulator (no name: the list)

@@ -86,6 +86,9 @@ set_layout() {
     SHARE_DIR="${HOME}/.local/share"
     if ((USER_MODE)); then
         PREFIX="${HOME}/.local/opt/retrobox"
+    elif ((CHECK)); then # (only reading, which needs no root)
+        PREFIX=/opt/retrobox
+        [[ ! -d /var/opt/retrobox ]] || PREFIX=/var/opt/retrobox
     else
         PREFIX=/opt/retrobox
         can_write /opt || PREFIX=/var/opt/retrobox
@@ -347,7 +350,7 @@ main() {
     family=" ${ID:-} ${ID_LIKE:-} "
     [[ -z "${CONSOLE}" || ("${family}" == *" debian "* && "${family}" != *" ubuntu "*) ]] ||
         die "--console is only for Debian"
-    if ((EUID != 0 && USER_MODE == 0)); then
+    if ((EUID != 0 && USER_MODE == 0 && CHECK == 0)); then
         command -v sudo >/dev/null || die "run it as root, or install sudo (or --user, without root)"
         SUDO=(sudo)
     fi

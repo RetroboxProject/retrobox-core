@@ -18,6 +18,7 @@ any distribution, also in the ones that cannot be changed (Bazzite, Silverblue, 
 ```bash
 retrobox --update                # to the last release
 retrobox --update prerelease     # or to the version in development, if it is newer
+retrobox --update check          # only say what there is
 ```
 
 It runs the installer again, which only downloads what has a new version.
