@@ -2,8 +2,8 @@
 
     python3 -m retrobox.components list               the components found, and what they lack
     python3 -m retrobox.components install SRC...     install or update components from their
-                                                      AppImages or tarballs (files or URLs)
-    python3 -m retrobox.components remove NAME...     remove components installed from a tarball
+                                                      AppImages (files or URLs)
+    python3 -m retrobox.components remove NAME...     remove components installed from an AppImage
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .install import InstallError, install, machine_arch, remove, target_dir
 def _list() -> int:
     found = discover()
     version = core_version() or "(version unknown)"
-    print(f"core {version}; components from tarballs go in {target_dir()}")
+    print(f"core {version}; components from AppImages go in {target_dir()}")
     if not found:
         print("No components found.")
         return 0
@@ -29,8 +29,8 @@ def _list() -> int:
     for name, component in sorted(found.items()):
         if component.compat:
             where = "package (no manifest of its own)"
-        elif component.from_tarball:
-            where = f"tarball: {component.root}"
+        elif component.unpacked:
+            where = f"unpacked: {component.root}"
         else:
             where = f"package: {component.root}"
         print(f"{name.ljust(width)}  {component.version or '?':<14} {where}")
@@ -79,12 +79,12 @@ def main(argv: list[str] | None = None) -> int:
     actions.add_parser("list", help="list the components and what they lack")
     to_install = actions.add_parser("install", help="install or update components")
     to_install.add_argument("sources", nargs="+", metavar="FILE|URL")
-    to_install.add_argument("--sha256", default="", help="the tarball's SHA-256 (one tarball)")
+    to_install.add_argument("--sha256", default="", help="the AppImage's SHA-256 (one AppImage)")
     to_install.add_argument(
         "--any-arch", action="store_true",
-        help=f"install a tarball built for another architecture than {machine_arch()}",
+        help=f"install an AppImage built for another architecture than {machine_arch()}",
     )
-    to_remove = actions.add_parser("remove", help="remove components installed from a tarball")
+    to_remove = actions.add_parser("remove", help="remove components installed from an AppImage")
     to_remove.add_argument("names", nargs="+", metavar="NAME")
     args = parser.parse_args(argv)
 
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
         return _list()
     if args.action == "install":
         if args.sha256 and len(args.sources) > 1:
-            parser.error("--sha256 takes one tarball")
+            parser.error("--sha256 takes one AppImage")
         return _install(args.sources, args.sha256, args.any_arch)
     return _remove(args.names)
 

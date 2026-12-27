@@ -136,7 +136,7 @@ _pythonpath = [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if 
 if str(LIB_DIR) not in _pythonpath:
     os.environ["PYTHONPATH"] = os.pathsep.join([str(LIB_DIR), *_pythonpath])
 
-# ... and the commands of the components installed from their tarball
+# ... and the commands of the components installed from their AppImage
 # (components/<name>/bin) before the system's: EmulationStation, the
 # launcher and the components themselves run each other by name.
 _path = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]

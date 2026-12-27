@@ -16,7 +16,7 @@ from ._components import component_root
 # FRONTEND_DIR: the (read-only) frontend install: binary, resources and the
 # themes installed by theme packages (retrobox-core ships none). It is the
 # root of the `emulationstation` component when one is installed from its
-# tarball (components/emulationstation), else <install dir>/frontend, where
+# AppImage (components/emulationstation), else <install dir>/frontend, where
 # the retrostation package puts it.
 # FRONTEND_SEED_DIR: retrobox-core's own seed of EmulationStation's home
 # (collections...), copied into FRONTEND_HOME; it is not the frontend's.

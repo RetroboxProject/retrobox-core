@@ -70,7 +70,7 @@ def exported_environment() -> dict[str, Path]:
         "RETROBOX_FRONTEND_DIR": FRONTEND_DIR,
         "RETROBOX_FRONTEND_HOME": FRONTEND_HOME,
         "RETROBOX_ES_EXECUTABLE": ES_EXECUTABLE,
-        # where the components installed from their tarball are (":"-separated)
+        # where the components installed from their AppImage are (":"-separated)
         "RETROBOX_COMPONENTS_DIR": Path(":".join(map(str, components_dirs()))),
     }
 

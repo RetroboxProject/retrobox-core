@@ -14,8 +14,9 @@ project of its own that plugs into it and says what it is in a manifest, `compon
 
 retrobox-core does not know a component by name: what it needs from one, it reads from its manifest
 (the daemons to run with EmulationStation, its settings pages) or finds by command name (the
-components' commands are their interface). A machine image (nx-debian) is not a component: it
-configures them through `/etc/retrobox`.
+components' commands are their interface). The image of a whole system, such as
+[nx-debian](https://github.com/manu-romero-411/nx-debian), is not a component: it configures them through
+`/etc/retrobox`.
 
 This folder is for the components that run **without their package**: retrostation and the overlay
 when `install.sh` installs Retrobox without packages, and whatever a checkout of retrobox-core is tried
@@ -37,32 +38,21 @@ This only brings what can run from a folder: what needs root and a fixed place o
 (udev rules, polkit, PAM, sudoers, LightDM, logind, system units) only comes with the component's
 `.deb`/`.rpm`. `retrobox --doctor` says what each component lacks.
 
-## The AppImage and the tarball
+## The AppImage
 
-Both are unpacked here, checked against the `SHA256SUMS` next to them in the release when there is one,
-and the new folder replaces the old one in one rename.
-
-A component with programs has an AppImage, `<package>-<x86_64|aarch64>.AppImage`: the folder below is its
-root (`component.ini` next to `AppRun`). It brings the libraries that a distribution may lack, and once
-unpacked it needs no FUSE. The user units of its daemons are in its `share/`: Retrobox installs them
-while it runs.
-
-A tarball, `.tar.gz`, holds **one folder**, which becomes `components/<name>/`. No component of Retrobox
-has one: they are for the ones of others.
+`<package>-<x86_64|aarch64>.AppImage`, which is unpacked here, so it needs no FUSE. It is checked against the
+`SHA256SUMS` next to it in the release when there is one, and the new folder replaces the old one at once. It
+brings the libraries that a distribution may lack, and this at its root, next to `AppRun`:
 
 ```
-<name>/
-├── component.ini      # the manifest (required)
-├── VERSION            # optional
-├── bin/               # its commands: added to the PATH of everything Retrobox starts
-├── libexec/           # its helpers
-├── share/             # its data (settings pages, i18n, ...)
-├── session.d/         # steps for the console sessions (see [session])
-└── LICENSE ...
+component.ini      # the manifest (required)
+bin/               # its commands: added to the PATH of everything Retrobox starts
+libexec/           # its helpers
+share/             # its data (settings pages, i18n, ...), and the user units of its daemons
+session.d/         # steps for the console sessions (see [session])
 ```
 
-It is unpacked with tar's `data` filter (no absolute paths, nothing outside its folder, no device
-files, no links leaving it).
+Retrobox puts the units of the daemons in place while it runs.
 
 ## The manifest
 

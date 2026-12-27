@@ -250,8 +250,8 @@ def _manifest_checks(section: str) -> Iterator[Check]:
     for name, component in sorted(found.items()):
         if component.compat:
             where = "package without a manifest"
-        elif component.from_tarball:
-            where = f"tarball, {component.root}"
+        elif component.unpacked:
+            where = f"unpacked, {component.root}"
         else:
             where = f"package, {component.root}"
         detail = f"{component.version or 'version unknown'} ({where})"

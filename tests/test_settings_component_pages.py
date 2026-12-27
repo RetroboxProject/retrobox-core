@@ -22,7 +22,7 @@ _ONE_SETTING = "id: x\nini: a.ini\ngroups: [{{id: g, settings: [{{section: s, ke
 def _overlay(tmp_path: Path) -> list:
     root = tmp_path / "overlay"
     shutil.copytree(OVERLAY, root)
-    component = read_manifest(root / "component.ini", from_tarball=True)
+    component = read_manifest(root / "component.ini", unpacked=True)
     assert component is not None
     return [component]
 

@@ -13,7 +13,7 @@ A component's root (the folder of its ``component.ini``) is found in, by
 priority (the first one of a name wins):
 
 1. ``$RETROBOX_COMPONENTS_DIR`` (``:``-separated), else
-   ``<install dir>/components``: components installed from their tarball
+   ``<install dir>/components``: components installed from their AppImage
    (``retrobox --install-component``), a checkout's included;
 2. ``<data dir>/retrobox/components`` of each of ``$XDG_DATA_DIRS``
    (``/usr/local/share`` and ``/usr/share``): where the components'
@@ -85,7 +85,7 @@ class Component:  # pylint: disable=too-many-instance-attributes
     settings_pages: tuple[Path, ...] = ()
     settings_i18n: Path | None = None
     session_steps: Path | None = None
-    from_tarball: bool = False  # in a components directory (else a package's)
+    unpacked: bool = False  # in a components directory (else a package's)
     compat: bool = False  # one of share/components-compat (no root of its own)
 
     def command(self, name: str) -> str | None:
@@ -97,7 +97,7 @@ class Component:  # pylint: disable=too-many-instance-attributes
 
 
 def components_dirs() -> tuple[Path, ...]:
-    """The directories that hold tarball components (``<name>/component.ini``)."""
+    """The directories that hold unpacked components (``<name>/component.ini``)."""
     raw = os.environ.get(COMPONENTS_DIR_VARIABLE, "").strip()
     if not raw:
         return (DEFAULT_COMPONENTS_DIR,)
@@ -140,7 +140,7 @@ def _relative(root: Path, value: str) -> Path | None:
 
 
 def read_manifest(
-    path: Path, *, from_tarball: bool = False, compat: bool = False
+    path: Path, *, unpacked: bool = False, compat: bool = False
 ) -> Component | None:
     """The component a ``component.ini`` describes; None if it is not one."""
     parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(";", "#"))
@@ -189,7 +189,7 @@ def read_manifest(
         settings_pages=pages,
         settings_i18n=_relative(root, parser.get("settings", "i18n", fallback="")),
         session_steps=_relative(root, parser.get("session", "steps", fallback="")),
-        from_tarball=from_tarball,
+        unpacked=unpacked,
         compat=compat,
     )
 
@@ -197,7 +197,7 @@ def read_manifest(
 def discover() -> dict[str, Component]:
     """Every component found, by name, in the order of priority above."""
     found: dict[str, Component] = {}
-    for base, from_tarball in [
+    for base, unpacked in [
         *((directory, True) for directory in components_dirs()),
         *((directory, False) for directory in _package_dirs()),
     ]:
@@ -206,7 +206,7 @@ def discover() -> dict[str, Component]:
         except OSError:
             continue
         for manifest in manifests:
-            component = read_manifest(manifest, from_tarball=from_tarball)
+            component = read_manifest(manifest, unpacked=unpacked)
             if component is not None and component.name not in found:
                 found[component.name] = component
     try:
@@ -232,10 +232,10 @@ def component_root(name: str) -> Path | None:
 
 
 def find_command(name: str) -> str | None:
-    """A command of a component: in the tarball components' ``bin/`` first
+    """A command of a component: in the unpacked components' ``bin/`` first
     (they may be newer than a package's, or the only ones), else the PATH."""
     for component in discover().values():
-        if component.from_tarball:
+        if component.unpacked:
             candidate = component.root / "bin" / name
             if candidate.is_file() and os.access(candidate, os.X_OK):
                 return str(candidate)
@@ -243,9 +243,9 @@ def find_command(name: str) -> str | None:
 
 
 def bin_dirs() -> tuple[Path, ...]:
-    """The ``bin/`` folders of the tarball components, for the PATH."""
+    """The ``bin/`` folders of the unpacked components, for the PATH."""
     return tuple(
         component.root / "bin"
         for component in discover().values()
-        if component.from_tarball and (component.root / "bin").is_dir()
+        if component.unpacked and (component.root / "bin").is_dir()
     )

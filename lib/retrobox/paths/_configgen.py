@@ -53,9 +53,8 @@ _SYSTEM_SCRIPTS: Final = SHARE_DIR / "scripts"
 # shadows (or gets shadowed by) whatever MangoHud the user may already have
 # installed system-wide. emulatorlauncher.py prefers this build when it's
 # present and only falls back to a system-wide "mangohud" (found via PATH)
-# otherwise. It is provided by the retrobox-mangohud package (or its
-# install.sh), which installs into this prefix, or by its tarball, installed
-# as the `mangohud` component (components/mangohud, same layout).
+# otherwise. It is provided by the retrobox-mangohud package (which installs
+# into this prefix) or by a `mangohud` component (components/mangohud, same layout).
 # ---------------------------------------------------------------------------
 MANGOHUD_PREFIX_DIR: Final = component_root("mangohud") or LIBEXEC_DIR / "mangohud"
 MANGOHUD_BIN: Final = MANGOHUD_PREFIX_DIR / "bin" / "mangohud"

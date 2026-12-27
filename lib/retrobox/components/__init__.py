@@ -4,7 +4,7 @@ Where the components are and how a manifest (``component.ini``) is read is
 ``retrobox.paths._components``; this package adds what needs more than the
 paths: the core's own version, the requirements between components
 (:func:`problems`), the daemons they run with the frontend
-(:mod:`.services`) and the install of a component from its tarball
+(:mod:`.services`) and the install of a component from its AppImage
 (:mod:`.install`, ``retrobox --install-component``).
 """
 

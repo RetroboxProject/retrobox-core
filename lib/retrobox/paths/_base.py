@@ -69,7 +69,7 @@ def check_env_dirs(variable: str, default_dir: Path) -> Path:
 #   [core]    -> autocorrect_paths, ignore_systems, steam_sync, heroic_sync,
 #                lutris_sync, ...
 #   [paths]   -> data_dir, state_dir (where everything else lives; what the
-#                README calls "data" and "state"), roms_dir, saves_dir,
+#                docs/configuration.md calls "data" and "state"), roms_dir, saves_dir,
 #                bios_dir. For the last three, if autocorrect_paths is true
 #                (default) an unset or invalid path falls back to its default
 #                directory, which is created. If false, nothing is created and

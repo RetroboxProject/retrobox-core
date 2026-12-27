@@ -24,8 +24,8 @@ export PYTHONPATH="${RETROBOX_ROOTDIR}/lib${PYTHONPATH:+:${PYTHONPATH}}"
 : "${RETROBOX_USER_VARS=$(compgen -e -X '!RETROBOX_*' | tr '\n' ' ' || true)}"
 export RETROBOX_USER_VARS
 
-# Interpreter: the install's own Python when there is one (the tarball, which
-# uses nothing of the system's), else the system python3.
+# Interpreter: the install's own Python when there is one (install.sh --tarball,
+# which uses nothing of the system's), else the system python3.
 if [[ -x "${RETROBOX_ROOTDIR}/venv/bin/python3" ]]; then
     RETROBOX_PYTHON="${RETROBOX_ROOTDIR}/venv/bin/python3"
 else
@@ -78,9 +78,9 @@ Actions (one per call; each runs and exits):
   --components                  list the components (EmulationStation, the
                                 overlay...) and what each one lacks
   --install-component SRC...    install or update components from their
-                                AppImages or tarballs (files or URLs) into
+                                AppImages (files or URLs) into
                                 components/
-  --remove-component NAME...    remove components installed from a tarball
+  --remove-component NAME...    remove components installed from an AppImage
   --settings                    open the settings window (retrobox.ini)
   --credentials list|set NAME   scraper credentials (ScreenScraper, IGDB,
                                 SteamGridDB); saved when ES exits if it runs
@@ -164,7 +164,7 @@ case "${action}" in
         exec "${RETROBOX_PYTHON}" -m retrobox.components list
         ;;
     --install-component)
-        [[ $# -gt 0 ]] || usage_error "--install-component needs an AppImage or a tarball (file or URL)."
+        [[ $# -gt 0 ]] || usage_error "--install-component needs an AppImage (file or URL)."
         exec "${RETROBOX_PYTHON}" -m retrobox.components install "$@"
         ;;
     --remove-component)

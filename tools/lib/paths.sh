@@ -33,7 +33,7 @@ if [[ -z "${RETROBOX_DATADIR:-}" || -z "${RETROBOX_BIOS_DIR:-}" || -z "${RETROBO
     unset _retrobox_paths_env
 fi
 
-# The commands of the components installed from their tarball
+# The commands of the components installed from their AppImage
 # (<components dir>/<name>/bin) go before the system's, as in retrobox.paths.
 if [[ -n "${RETROBOX_COMPONENTS_DIR:-}" ]]; then
     IFS=: read -r -a _retrobox_paths_dirs <<< "${RETROBOX_COMPONENTS_DIR}"

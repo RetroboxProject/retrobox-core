@@ -8,8 +8,8 @@ EmulationStation ends.
 
 Where the systemd user manager runs, the daemon runs as its unit: systemd
 restarts it if it crashes, logs it to the journal and, when it stops, takes the
-daemon's children with it. A package installs that unit; a component from a
-tarball has it in its ``share/``, and it is put in ``$XDG_RUNTIME_DIR/systemd/user``
+daemon's children with it. A package installs that unit; an
+unpacked component has it in its ``share/``, and it is put in ``$XDG_RUNTIME_DIR/systemd/user``
 while it runs, which needs no root and works on immutable systems. The unit is
 never enabled: Retrobox starts it here and stops it when EmulationStation ends.
 It cannot inherit this process's environment, so it reads it from
@@ -71,7 +71,7 @@ class RunningService:
     service: Service
     process: subprocess.Popen[bytes] | None = None
     env_file: Path | None = None
-    unit_file: Path | None = None  # written here, for a component from a tarball
+    unit_file: Path | None = None  # written here, for a component from an AppImage
 
     def stop(self) -> None:
         """Stop it (and what it started)."""
@@ -130,7 +130,7 @@ def _runtime_dir(service: Service) -> Path | None:
 
 
 def _unit_text(component: Component, service: Service) -> str:
-    """The unit of a component from a tarball, made to run the tarball's binary."""
+    """The unit of a component from an AppImage, made to run its own binary."""
     text = (component.root / "share" / service.systemd_unit).read_text(encoding="utf-8")
     program = str(component.command(service.argv[0])).replace("%", "%%")
     return _EXEC_START.sub(lambda _: f'ExecStart="{program}"', text)
@@ -205,7 +205,7 @@ def _start_unit(
     running = RunningService(service, env_file=runtime / "retrobox" / service.env_file)
     try:
         _write_private(running.env_file, env_file_text(env))
-        if component.from_tarball:
+        if component.unpacked:
             running.unit_file = runtime / "systemd" / "user" / service.systemd_unit
             _write_private(running.unit_file, _unit_text(component, service))
             _systemctl("daemon-reload")
