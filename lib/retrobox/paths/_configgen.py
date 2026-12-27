@@ -54,16 +54,16 @@ _SYSTEM_SCRIPTS: Final = SHARE_DIR / "scripts"
 # installed system-wide. emulatorlauncher.py prefers this build when it's
 # present and only falls back to a system-wide "mangohud" (found via PATH)
 # otherwise. It is provided by the retrobox-mangohud package (which installs
-# into this prefix) or by a `mangohud` component (components/mangohud, same layout).
+# into this prefix) or by its tarball, a `mangohud` component of the same layout.
 # ---------------------------------------------------------------------------
 MANGOHUD_PREFIX_DIR: Final = component_root("mangohud") or LIBEXEC_DIR / "mangohud"
 MANGOHUD_BIN: Final = MANGOHUD_PREFIX_DIR / "bin" / "mangohud"
 # The Vulkan loader never looks inside the private prefix, so the package
 # installs the layer manifest where the loader does look; only its
-# library_path points into the prefix. Older packages left it in
-# the prefix, which then has to be added to XDG_DATA_DIRS by hand.
+# library_path points into the prefix. The tarball (and older packages) has it
+# in the prefix, which then has to be added to XDG_DATA_DIRS by hand.
 MANGOHUD_VULKAN_LAYER_DIR: Final = Path("/usr/share/vulkan/implicit_layer.d")
-MANGOHUD_LEGACY_VULKAN_LAYER_DIR: Final = (
+MANGOHUD_PREFIX_VULKAN_LAYER_DIR: Final = (
     MANGOHUD_PREFIX_DIR / "share" / "vulkan" / "implicit_layer.d"
 )
 MANGOHUD_VULKAN_MANIFEST_GLOB: Final = "RetroboxMangoHud.*.json"

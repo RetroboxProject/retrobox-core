@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from retrobox.paths import (
     HUD_CONFIG_FILE,
     MANGOHUD_BIN,
-    MANGOHUD_LEGACY_VULKAN_LAYER_DIR,
+    MANGOHUD_PREFIX_VULKAN_LAYER_DIR,
     MANGOHUD_VULKAN_LAYER_DIR,
     MANGOHUD_VULKAN_MANIFEST_GLOB,
 )
@@ -199,8 +199,8 @@ def _expose_vulkan_layer(cmd: Command) -> None:
     the manifest in directories the loader searches first are reported,
     because they win over the packaged one.
 
-    Older packages kept the manifest inside the private prefix, on none of
-    the loader's search paths. For those, the prefix's share/ is appended
+    The tarball (and older packages) keeps the manifest inside the private prefix,
+    on none of the loader's search paths. For those, the prefix's share/ is appended
     to XDG_DATA_DIRS (the loader reads "<dir>/vulkan/implicit_layer.d" for
     every entry, in every loader version; VK_ADD_IMPLICIT_LAYER_PATH is
     missing from older loaders such as Ubuntu 24.04's 1.3.275).
@@ -209,18 +209,18 @@ def _expose_vulkan_layer(cmd: Command) -> None:
         _warn_shadowing_manifests(cmd)
         return
 
-    if any(MANGOHUD_LEGACY_VULKAN_LAYER_DIR.glob(MANGOHUD_VULKAN_MANIFEST_GLOB)):
-        share = str(MANGOHUD_LEGACY_VULKAN_LAYER_DIR.parent.parent)
+    if any(MANGOHUD_PREFIX_VULKAN_LAYER_DIR.glob(MANGOHUD_VULKAN_MANIFEST_GLOB)):
+        share = str(MANGOHUD_PREFIX_VULKAN_LAYER_DIR.parent.parent)
         current = _child_env(cmd, "XDG_DATA_DIRS") or _DEFAULT_XDG_DATA_DIRS
         if share not in current.split(":"):
             cmd.env["XDG_DATA_DIRS"] = f"{current}:{share}"
         return
 
     _logger.warning(
-        "No %s found in %s (nor in the legacy %s): Vulkan games will get no HUD",
+        "No %s found in %s (nor in %s): Vulkan games will get no HUD",
         MANGOHUD_VULKAN_MANIFEST_GLOB,
         MANGOHUD_VULKAN_LAYER_DIR,
-        MANGOHUD_LEGACY_VULKAN_LAYER_DIR,
+        MANGOHUD_PREFIX_VULKAN_LAYER_DIR,
     )
 
 

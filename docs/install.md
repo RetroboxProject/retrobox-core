@@ -34,11 +34,13 @@ The installer picks the first one where it can, else the second one.
 ## Bezels outside RetroArch
 
 RetroArch draws the bezels itself. The other emulators need
-[retrobox-mangohud](https://github.com/RetroboxProject/retrobox-mangohud), which is only in packages:
+[retrobox-mangohud](https://github.com/RetroboxProject/retrobox-mangohud):
 
 ```bash
 sudo apt install retrobox-mangohud    # or: sudo dnf install retrobox-mangohud
 ```
+
+Without packages, it has [its own installer](https://github.com/RetroboxProject/retrobox-mangohud#install).
 
 ## The version in development
 
