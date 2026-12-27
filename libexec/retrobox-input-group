@@ -1,8 +1,8 @@
 #!/bin/sh
 # Add the desktop user(s) to the "input" group, so that RetroArch's udev input
 # driver (and any other evdev reader) can open keyboards and mice: systemd's
-# uaccess ACLs only cover joysticks. Run as root by the .deb/.rpm scriptlets
-# and by install.sh. The new group takes effect at the next login.
+# uaccess ACLs only cover joysticks. Run as root by install.sh. The new group
+# takes effect at the next login.
 #
 #   retrobox-input-group [USER...]
 #

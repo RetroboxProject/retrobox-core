@@ -8,7 +8,7 @@ EmulationStation ends.
 
 Where the systemd user manager runs, the daemon runs as its unit: systemd
 restarts it if it crashes, logs it to the journal and, when it stops, takes the
-daemon's children with it. A package installs that unit; an
+daemon's children with it. An
 unpacked component has it in its ``share/``, and it is put in ``$XDG_RUNTIME_DIR/systemd/user``
 while it runs, which needs no root and works on immutable systems. The unit is
 never enabled: Retrobox starts it here and stops it when EmulationStation ends.

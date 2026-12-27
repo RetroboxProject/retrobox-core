@@ -18,9 +18,9 @@ components' commands are their interface). The image of a whole system, such as
 [nx-debian](https://github.com/manu-romero-411/nx-debian), is not a component: it configures them through
 `/etc/retrobox`.
 
-This folder is for the components that run **without their package**: retrostation and the overlay
-when `install.sh` installs Retrobox without packages, and whatever a checkout of retrobox-core is tried
-with (`bin/retrobox`). Its content is not part of the repository.
+This folder is for the ones that **run from here**: retrostation and the overlay, which `install.sh` brings, and whatever
+a checkout of retrobox-core is tried with (`bin/retrobox`). The others install themselves in the system. Its content is not
+part of the repository.
 
 ## Putting a component here
 
@@ -30,13 +30,12 @@ bin/retrobox --components                 # what is installed, from where, and w
 bin/retrobox --remove-component overlay
 ```
 
-A component installed here wins over the same component installed from its package, so a checkout can
-run a newer build than the system's. `RETROBOX_COMPONENTS_DIR` (`:`-separated) moves this folder.
+A component here wins over the same one of the system. `RETROBOX_COMPONENTS_DIR` (`:`-separated) moves this folder.
 Installing into an `/opt/retrobox` tree needs `sudo`.
 
 This only brings what can run from a folder: what needs root and a fixed place on the system
-(udev rules, polkit, PAM, sudoers, LightDM, logind, system units) only comes with the component's
-`.deb`/`.rpm`. `retrobox --doctor` says what each component lacks.
+(udev rules, polkit, PAM, sudoers, LightDM, logind, system units) only comes with the packages of a
+console. `retrobox --doctor` says what each component lacks.
 
 ## The AppImage
 
@@ -59,7 +58,7 @@ Retrobox puts the units of the daemons in place while it runs.
 ```ini
 [component]
 name = overlay                  ; a-z, 0-9 and -; the folder's name too
-package = retrobox-overlay      ; its .deb/.rpm
+package = retrobox-overlay      ; the name of its files
 summary = In-game overlay and input daemon
 version = @VERSION@             ; filled in by its build (a checkout leaves it: "unknown")
 arch = @ARCH@                   ; filled in by its build: amd64, arm64 or all
@@ -92,20 +91,12 @@ the same name there replaces the component's, and a link to `/dev/null` turns it
 Paths are relative to the component's folder and may not leave it. Unknown sections and keys are
 ignored, so a manifest can be newer than the core reading it.
 
-### What a component's package installs besides
-
-* `/usr/share/retrobox/components/<name>/`: the manifest and what it names (settings pages,
-  session steps), never configuration: the machine's goes in `/etc/retrobox`.
-
 ### Where retrobox-core looks
 
 1. `$RETROBOX_COMPONENTS_DIR`, else this folder: `<name>/component.ini`;
 2. `<dir>/retrobox/components/<name>/component.ini` for each of `$XDG_DATA_DIRS` (`/usr/local/share`,
-   `/usr/share`): a component's package installs its manifest and data there, its commands in
-   `/usr/bin`;
-3. `share/components-compat/<name>.ini` of the core: manifests kept for releases of a component made
-   before it had its own, used only when all of its commands are in the PATH.
+   `/usr/share`), for the ones that install themselves: MangoHud links its prefix there, and the packages of a
+   console have there their manifest and what it names (settings pages, session steps), and their commands in
+   `/usr/bin`. Never configuration: the machine's goes in `/etc/retrobox`.
 
-The first one found of each name is the one. `emulationstation` and `mangohud` installed here are
-also where the frontend (`RETROBOX_FRONTEND_DIR`) and the MangoHud prefix are taken from (the same
-layout as `<install dir>/frontend` and `<install dir>/libexec/mangohud` of their packages).
+The first one found of each name is the one.

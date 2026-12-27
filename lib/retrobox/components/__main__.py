@@ -20,20 +20,14 @@ from .install import InstallError, install, machine_arch, remove, target_dir
 def _list() -> int:
     found = discover()
     version = core_version() or "(version unknown)"
-    print(f"core {version}; components from AppImages go in {target_dir()}")
+    print(f"core {version}; the ones of AppImages go in {target_dir()}")
     if not found:
         print("No components found.")
         return 0
     issues = problems(found.values())
     width = max(len(name) for name in found)
     for name, component in sorted(found.items()):
-        if component.compat:
-            where = "package (no manifest of its own)"
-        elif component.unpacked:
-            where = f"unpacked: {component.root}"
-        else:
-            where = f"package: {component.root}"
-        print(f"{name.ljust(width)}  {component.version or '?':<14} {where}")
+        print(f"{name.ljust(width)}  {component.version or '?':<14} {component.root}")
         if component.capabilities:
             print(f"{' ' * width}  provides: {', '.join(component.capabilities)}")
         for problem in issues:

@@ -1,12 +1,11 @@
 name: Try install.sh
 
-# Installs the pre-releases without packages (install.sh --tarball, --console) in clean containers, once
-# the build of a push is published, or by hand. With packages, the workflow of
-# RetroboxProject/apt tries it, every time that it publishes them.
+# Installs the pre-releases in clean containers, on their own and as a console, once a push is
+# published, or by hand.
 
 on:
   workflow_run:
-    workflows: [Build packages]
+    workflows: [Check and publish]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -40,7 +39,7 @@ jobs:
 
       - name: Install, and install again
         run: |
-          for _ in 1 2; do bash install.sh --tarball --prerelease; done
+          for _ in 1 2; do bash install.sh --prerelease; done
           retrobox --version
           retrobox --components
           # (these images have not the libraries of a desktop to run it)

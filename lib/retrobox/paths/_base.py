@@ -275,8 +275,8 @@ def get_ini_value(section: str, key: str, default: str = "") -> str:
 # Installation layout: system side vs user side
 #
 # RETROBOX_ROOTDIR is where the project's code and bundled data live
-# (a git checkout, /opt/retrobox from the .deb, the prefix install.sh was
-# given...). It is read-only: nothing is ever written there.
+# (/opt/retrobox, another prefix of install.sh or a git checkout). It is
+# read-only: nothing is ever written there.
 #
 # The configuration is layered. Each layer mirrors the directory structure of
 # share/ (systems/, emulator_options/, hooks/...) and a file in a later

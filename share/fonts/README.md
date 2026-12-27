@@ -1,6 +1,6 @@
 # Fonts of Retrobox's screens
 
-Reachable at `/usr/share/retrobox/fonts` (`/usr/local/share/retrobox/fonts` with `install.sh`).
+Reachable at `/usr/local/share/retrobox/fonts`, for the lock screen, which is another program.
 
 | File | What it is | License |
 | --- | --- | --- |

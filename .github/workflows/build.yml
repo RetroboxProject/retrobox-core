@@ -1,16 +1,15 @@
-name: Build packages
+name: Check and publish
 
-# Runs the checks of dev/check.sh (pytest on Ubuntu 24.04, Debian 13 and
-# Fedora; pylint and shellcheck), builds retrobox-core_<version>_all.deb,
-# retrobox-core-<version>-1.noarch.rpm, and smoke-tests them on the same
-# distributions. install.sh is tried afterwards (install.yml).
+# Runs the checks of dev/check.sh and publishes a release. There is nothing to
+# build but a module of Python for ARM: install.sh takes the code from the
+# source archive that GitHub makes of the tag. It is tried afterwards (install.yml).
 #
 # * a push to main publishes the continuous pre-release (tag "continuous", made
-#   again on each push): version <last release>.<UTC time>, which installs over
-#   the last release and over the previous build (.github/scripts);
-# * this workflow run by hand with a version (see release-dispatch) publishes
-#   a release of that tag (plus SHA256SUMS);
-# * run by hand with no version, it only builds and tests.
+#   again on each push): version <last release>.<UTC time>, which is above the
+#   last release and the previous build (.github/scripts);
+# * this workflow run by hand with a version (dev/release.sh does) publishes a
+#   release of that tag;
+# * run by hand with no version, it only checks.
 
 on:
   push:
@@ -18,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Tag to publish (e.g. v0.2.2). Empty = build only.'
+        description: 'Tag to publish (e.g. v0.2.2). Empty = only check.'
         required: false
         type: string
         default: ''
@@ -32,66 +31,43 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-deb-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-24.04
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Check out (full history, for version detection)
+      - name: Check out
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          submodules: false
 
-      # The version is passed to every builder: tagging HEAD and letting them
-      # derive it picks an older tag already on the same commit. The one asked
-      # for by hand, else (a push) the continuous one; empty: they derive it.
-      - name: Choose the version
-        id: version
+      - name: Check the version
+        if: inputs.version != ''
         env:
-          REQUESTED: ${{ inputs.version }}
-        run: |
-          if [[ -n "${REQUESTED}" ]]; then
-            if [[ ! "${REQUESTED}" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-              echo "Invalid version: ${REQUESTED}" >&2
-              exit 1
-            fi
-            version="${REQUESTED#v}"
-          elif [[ "${GITHUB_EVENT_NAME}" == push ]]; then
-            version="$(.github/scripts/continuous-version.sh)"
-          fi
-          echo "version=${version:-}" >> "${GITHUB_OUTPUT}"
-          echo "VERSION_ARGS=${version:+--version ${version}}" >> "${GITHUB_ENV}"
+          TAG: ${{ inputs.version }}
+        run: grep -qxE 'v[0-9]+\.[0-9]+(\.[0-9]+)?' <<< "${TAG}"
 
-      - name: Build the .deb
-        run: packaging/deb/build-deb.sh ${VERSION_ARGS:-} --outdir dist
+      # the one of install.sh, and of dev/pylint-baseline.json
+      - name: Choose the Python
+        run: echo "PYTHON_VERSION=$(sed -n 's/^PYTHON_VERSION=//p' install.sh)" >> "${GITHUB_ENV}"
 
-      - name: Build the .rpm
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # (jeepney's test needs a session bus)
+      - name: Install the tools and Retrobox's Python dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq rpm
-          packaging/rpm/build-rpm.sh ${VERSION_ARGS:-} --outdir dist
+          sudo apt-get install -y -qq shellcheck dbus
+          python -m pip install -q -r dev/requirements-dev.txt -r requirements.txt
 
-      - name: Show package contents
-        run: |
-          for deb in dist/*.deb; do
-            dpkg-deb --info "$deb"
-            dpkg-deb --contents "$deb" | head -60
-            ls -lh "$deb"
-          done
+      - name: Tests, pylint and shellcheck
+        run: dev/check.sh
 
-      - name: Upload the packages
-        uses: actions/upload-artifact@v7
-        with:
-          name: retrobox-dist
-          path: |
-            dist/*.deb
-            dist/*.rpm
-          if-no-files-found: error
+      - name: Tests of the release scripts
+        run: .github/scripts/ci-scripts-test.sh
 
   # evdev has wheels for amd64 (evdev-binary) but not for arm64: without this one, install.sh
   # would need a C compiler there
@@ -113,136 +89,14 @@ jobs:
       - name: Upload it
         uses: actions/upload-artifact@v7
         with:
-          name: retrobox-dist-wheel
+          name: wheel
           path: dist/*.whl
           if-no-files-found: error
-
-  smoke-test:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ["ubuntu:24.04", "debian:trixie"]
-    runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
-    steps:
-      - name: Check out (for the test script only)
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: packaging/deb/smoke-test.sh
-          sparse-checkout-cone-mode: false
-
-      - name: Download the packages
-        uses: actions/download-artifact@v8
-        with:
-          name: retrobox-dist
-          path: dist
-
-      - name: Install, run and purge the .deb
-        run: bash packaging/deb/smoke-test.sh dist/*.deb
-
-  smoke-test-rpm:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ["fedora:latest", "fedora:42"]
-    runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
-    steps:
-      - name: Install git (for the sparse checkout)
-        run: dnf install -y -q git
-
-      - name: Check out (for the test script only)
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: packaging/rpm/smoke-test.sh
-          sparse-checkout-cone-mode: false
-
-      - name: Download the packages
-        uses: actions/download-artifact@v8
-        with:
-          name: retrobox-dist
-          path: dist
-
-      - name: Install, run and remove the .rpm
-        run: bash packaging/rpm/smoke-test.sh dist/*.rpm
-
-  tests:
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ["ubuntu:24.04", "debian:trixie", "fedora:latest"]
-    runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Install git
-        run: |
-          if command -v apt-get >/dev/null; then
-            apt-get update -qq
-            apt-get install -y -qq git ca-certificates
-          else
-            dnf install -y -q git
-          fi
-
-      - name: Check out
-        uses: actions/checkout@v7
-
-      # The distribution's own Python packages, as the .deb/.rpm use them, plus
-      # what the tests need: jeepney and a session bus for the screen saver
-      # test, pgrep for the inhibitor's helper process.
-      - name: Install Retrobox's dependencies
-        run: |
-          source tools/lib/deps.sh
-          if command -v apt-get >/dev/null; then
-            mapfile -t packages < <(deps_apt_args tools/deps/debian.list)
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-              "${packages[@]}" python3-jeepney dbus procps
-          else
-            mapfile -t packages < <(deps_list tools/deps/fedora.list)
-            dnf install -y -q "${packages[@]}" python3-jeepney dbus-daemon procps-ng
-          fi
-          python3 -m venv --system-site-packages /opt/venv
-          /opt/venv/bin/pip install -q "$(grep '^pytest==' dev/requirements-dev.txt)"
-
-      - name: Run the tests
-        run: PYTHON=/opt/venv/bin/python3 dev/check.sh tests
-
-  lint:
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out
-        uses: actions/checkout@v7
-
-      # The Python version and the pinned pylint must match the ones
-      # dev/pylint-baseline.json was recorded with.
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
-      - name: Install pylint, shellcheck and Retrobox's Python dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq shellcheck
-          python -m pip install -q -r dev/requirements-dev.txt -r requirements.txt
-
-      - name: pylint (strict outside configgen, baseline inside it)
-        run: dev/check.sh pylint
-
-      - name: bash -n and shellcheck
-        run: dev/check.sh shell
-
-      - name: Tests of the release scripts
-        run: .github/scripts/ci-scripts-test.sh
 
   publish:
     # the continuous pre-release of a push, or the release asked for by hand
     if: github.event_name == 'push' || inputs.version != ''
-    needs: [tests, lint, build, wheel, smoke-test, smoke-test-rpm]
+    needs: [check, wheel]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -250,25 +104,22 @@ jobs:
       group: publish-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - name: Check out (for the publishing scripts only)
+      - name: Check out (full history, for the version)
         uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/scripts
-          sparse-checkout-cone-mode: false
+          fetch-depth: 0
 
-      - name: Download the packages
+      - name: Download the wheel
         uses: actions/download-artifact@v8
         with:
-          pattern: retrobox-dist*
-          merge-multiple: true
+          name: wheel
           path: dist
 
       - name: Publish the continuous pre-release
         if: inputs.version == ''
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
-        run: .github/scripts/publish-release.sh continuous dist "${VERSION}"
+        run: .github/scripts/publish-release.sh continuous dist "$(.github/scripts/continuous-version.sh)"
 
       - name: Publish the GitHub Release
         if: inputs.version != ''

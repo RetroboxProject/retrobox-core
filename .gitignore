@@ -23,7 +23,6 @@ wheels/
 MANIFEST
 *.manifest
 *.spec
-!/packaging/rpm/*.spec
 pip-log.txt
 pip-delete-this-directory.txt
 htmlcov/
@@ -72,7 +71,7 @@ activemq-data/
 .envrc
 .venv
 env/
-venv/
+venv
 ENV/
 env.bak/
 venv.bak/
@@ -151,7 +150,6 @@ __marimo__/
 /share/audio_filters/
 /share/video_filters/
 /tools/.packages/
-/libexec/mangohud/
 
 # ==============================================================================
 # RETROBOX: HOOKS (Ignore all, except explicit exceptions)

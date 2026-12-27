@@ -8,36 +8,31 @@
 set -euo pipefail
 
 GITHUB=https://github.com
-REPOSITORY=https://retroboxproject.github.io/apt
 PYTHON_VERSION=3.13
 
 usage() {
     cat <<'EOF'
-Retrobox's installer. Run it again, with the same options, to update.
+Retrobox's installer. Run it again, with the same options, to update: it only brings what
+has a new version.
 
-How it is installed (by default --packages, or --tarball in the systems without them):
-  --packages        with Retrobox's repository of apt or dnf: Debian, Ubuntu LTS and
-                    Fedora. The updates come with the ones of the system.
-  --tarball         with nothing of the package manager, for any distribution, immutable
-                    ones included: the last release of retrobox-core in /opt/retrobox,
-                    with a virtual environment of its own (its Python too), the AppImages
-                    of retrostation and the overlay, unpacked, and retrobox-mangohud.
-  --console SESSION --tarball, and Retrobox as the machine's only interface with
-                    retrobox-console-settings: labwc or openbox. Only for Debian. Its
-                    updates come with the ones of the system: retrobox-update.
+It takes nothing from the package manager, so it is for any distribution, immutable ones
+included: the last release of retrobox-core in /opt/retrobox, with a virtual environment of
+its own (its Python too), the AppImages of retrostation and the overlay, unpacked, and
+retrobox-mangohud.
 
 Options:
-  --prerelease      the build of the last push, if it is newer than the last release. With
-                    packages, it adds the repository of the pre-releases.
-  --check           say what --tarball would install or update, and nothing else
-  --user            --tarball under ~/.local, without root: no udev rules
-  --uninstall       remove what --tarball installed (with --user, if it was with it). Your
-                    data stays: ~/.config/retrobox and ~/.local/share/retrobox.
+  --console SESSION make it the machine's only interface, with the packages of
+                    retrobox-console-settings: labwc or openbox. Only for Debian. Its updates
+                    come with the ones of the system: retrobox-update.
+  --prerelease      the build of the last push, if it is newer than the last release
+  --check           say what there is to install or update, and nothing else
+  --user            under ~/.local, without root: no udev rules, no MangoHud
+  --uninstall       remove it (with --user, if it was with it). Your data stays:
+                    ~/.config/retrobox and ~/.local/share/retrobox.
   -h, --help
 EOF
 }
 
-MODE="" # packages or tarball; empty: whatever there is for this system
 CONSOLE=""
 PRERELEASE=0
 USER_MODE=0
@@ -49,26 +44,18 @@ log() { printf '==> %s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
-set_mode() {
-    [[ -z "${MODE}" || "${MODE}" == "$1" ]] || die "the options for packages and for the tarball do not go together"
-    MODE="$1"
-}
-
 parse_args() {
     while (($# > 0)); do
         case "$1" in
-            --packages) set_mode packages ;;
             --console)
                 [[ "${2:-}" == labwc || "${2:-}" == openbox ]] || die "--console needs a session: labwc or openbox"
-                set_mode tarball
                 CONSOLE="$2"
                 shift
                 ;;
-            --tarball) set_mode tarball ;;
             --prerelease) PRERELEASE=1 ;;
-            --user) set_mode tarball; USER_MODE=1 ;;
-            --check) set_mode tarball; CHECK=1 ;;
-            --uninstall) set_mode tarball; UNINSTALL=1 ;;
+            --user) USER_MODE=1 ;;
+            --check) CHECK=1 ;;
+            --uninstall) UNINSTALL=1 ;;
             -h | --help) usage; exit 0 ;;
             *) die "unknown option: $1 (see --help)" ;;
         esac
@@ -78,74 +65,6 @@ parse_args() {
 
 get() { curl -fsSL --retry 3 "$@"; }
 
-# --- packages -----------------------------------------------------------------
-KIND=""  # apt or dnf
-SUITE="" # of apt
-
-# Whether Retrobox's repositories have packages for this system.
-find_packages() {
-    local index
-    [[ ! -e /run/ostree-booted ]] || return 1 # (an immutable one takes no plain packages)
-    if command -v apt-get >/dev/null; then
-        KIND=apt
-        # (the one it is based on, in a derivative)
-        SUITE="${UBUNTU_CODENAME:-${DEBIAN_CODENAME:-${VERSION_CODENAME:-none}}}"
-        index="dists/${SUITE}/InRelease"
-    elif command -v dnf >/dev/null; then
-        KIND=dnf
-        index="fedora/$(rpm --eval '%{?fedora}')/repodata/repomd.xml"
-    else
-        return 1
-    fi
-    case "$(curl -sL --retry 3 -o /dev/null -w '%{http_code}' "${REPOSITORY}/releases/${index}")" in
-        200) ;;
-        404) return 1 ;;
-        *) die "cannot reach ${REPOSITORY}" ;;
-    esac
-}
-
-# add_file FILE: writes a file of the system with what comes in.
-add_file() { "${SUDO[@]}" install -D -m 644 /dev/stdin "$1"; }
-
-install_packages() {
-    local channel suffix
-    local -a channels=(releases) packages=(retrobox-core retrostation retrobox-overlay)
-    ((PRERELEASE == 0)) || channels+=(prereleases)
-
-    [[ ! -e /opt/retrobox/.install-manifest ]] ||
-        die "Retrobox is in /opt/retrobox without packages: remove it first, with --uninstall"
-    [[ "${KIND}" != apt ]] || get "${REPOSITORY}/releases/retrobox.asc" | add_file /etc/apt/keyrings/retrobox.asc
-    for channel in "${channels[@]}"; do
-        log "Adding ${REPOSITORY}/${channel}"
-        suffix="${channel#releases}"
-        suffix="retrobox${suffix:+-${suffix}}"
-        if [[ "${KIND}" == dnf ]]; then
-            get "${REPOSITORY}/${suffix}.repo" | add_file "/etc/yum.repos.d/${suffix}.repo"
-        else
-            add_file "/etc/apt/sources.list.d/${suffix}.sources" <<EOF
-Types: deb
-URIs: ${REPOSITORY}/${channel}
-Suites: ${SUITE}
-Architectures: $(dpkg --print-architecture)
-Components: main
-Signed-By: /etc/apt/keyrings/retrobox.asc
-EOF
-        fi
-    done
-
-    log "Installing ${packages[*]}"
-    if [[ "${KIND}" == dnf ]]; then
-        # libvlc, for retrostation, is in RPM Fusion
-        rpm --quiet -q rpmfusion-free-release || "${SUDO[@]}" dnf install -y \
-            "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm --eval '%{fedora}').noarch.rpm"
-        "${SUDO[@]}" dnf install -y --refresh "${packages[@]}"
-    else
-        "${SUDO[@]}" apt-get update
-        "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
-    fi
-}
-
-# --- tarball ------------------------------------------------------------------
 # Of retrobox-mangohud, which has its own installer
 MANGOHUD=/opt/retrobox-mangohud
 # While it exists, the pre-releases are brought too (retrobox-console-settings prereleases)
@@ -201,18 +120,15 @@ uninstall() {
 }
 
 # "VERSION URL" of the release of a project to install, and of its files: the last one or,
-# with --prerelease, the build of the last push if it is newer. Nothing if there is none. The
-# version is in its file VERSION or, if it has none, in the names of its packages. A project is
-# one of RetroboxProject or, of the ones of RELEASES_DIR, OWNER/REPOSITORY:PACKAGE.
+# with --prerelease, the build of the last push if it is newer. Nothing if there is none. A
+# project is one of RetroboxProject or, of the ones of RELEASES_DIR, OWNER/REPOSITORY:PACKAGE.
 find_release() {
     local url version project="RetroboxProject/$1"
     [[ "$1" != */* ]] || project="${1%:*}"
     local -a urls=("${GITHUB}/${project}/releases/latest/download")
     ((PRERELEASE == 0)) || urls+=("${GITHUB}/${project}/releases/download/continuous")
     for url in "${urls[@]}"; do
-        version="$(get "${url}/VERSION" 2>/dev/null ||
-            get "${url}/SHA256SUMS" 2>/dev/null | sed -nE "0,/\.deb$/s|^[^_]*_([0-9.]+)[-_].*\.deb$|\1|p")" || true
-        [[ -z "${version}" ]] || echo "${version} ${url}"
+        ! version="$(get "${url}/VERSION" 2>/dev/null)" || echo "${version} ${url}"
     done | sort -V | tail -n1
 }
 
@@ -378,7 +294,7 @@ install_console() {
 }
 
 # Installs what there is not, and updates what has a later version.
-install_tarball() {
+install_all() {
     local project package release version installed
     local -a projects=(retrobox-core retrostation retrobox-overlay) appimages=() console=()
     [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
@@ -393,15 +309,12 @@ install_tarball() {
                 projects+=("${project}:${package}")
             done < <(cat "${RELEASES_DIR}"/*.list 2>/dev/null)
         fi
-        # (the ones of --packages: they would mix with these)
-        ((CHECK)) || "${SUDO[@]}" rm -f /etc/apt/sources.list.d/retrobox{,-prereleases}.sources \
-            /etc/yum.repos.d/retrobox{,-prereleases}.repo
     fi
 
     for project in "${projects[@]}"; do
         release="$(find_release "${project}")"
         if [[ -z "${release}" ]]; then
-            [[ "${project}" == */* ]] || die "cannot find the release of ${project}"
+            [[ "${project}" == */* ]] || die "cannot find the release of ${project}: try again, or with --prerelease"
             continue
         fi
         version="${release%% *}"
@@ -439,18 +352,10 @@ main() {
     WORK="$(mktemp -d)"
     trap 'rm -rf "${WORK}"' EXIT
 
-    if [[ "${MODE}" != tarball ]] && find_packages; then
-        install_packages
-    elif [[ "${MODE}" == packages ]]; then
-        die "there are no packages for ${PRETTY_NAME:-this system}"
-    else
-        set_layout
-        if ((UNINSTALL)); then uninstall; return; fi
-        [[ -n "${MODE}" ]] || log "There are no packages for ${PRETTY_NAME:-this system}: installing it without them"
-        install_tarball
-        ((CHECK == 0)) || return 0
-    fi
-    log "Retrobox is installed. Start it with: retrobox"
+    set_layout
+    if ((UNINSTALL)); then uninstall; return; fi
+    install_all
+    ((CHECK)) || log "Retrobox is installed. Start it with: retrobox"
 }
 
 main "$@"

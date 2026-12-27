@@ -42,6 +42,7 @@ _COMMAND_TIMEOUT: Final = 10.0
 _LOW_SPACE_BYTES: Final = 2 * 1024**3
 _OVERLAY_MIN_VERSION: Final = (0, 5, 5)
 _BIOS_SECTION: Final = "BIOS"
+_REINSTALL: Final = "run Retrobox's installer again"
 
 # import name -> what needs it
 _REQUIRED_MODULES: Final = {
@@ -133,7 +134,7 @@ def startup_warnings() -> list[str]:
                         "Run 'retrobox --doctor' to see what to install.")
     if not os.access(paths.ES_EXECUTABLE, os.X_OK):
         warnings.append(f"EmulationStation not found at {paths.ES_EXECUTABLE}: "
-                        "install the retrostation package.")
+                        "run Retrobox's installer again.")
     if not components.providers("input-daemon"):
         warnings.append("No component provides an input daemon: no overlay and no gamepad "
                         "hotkeys. Install retrobox-overlay "
@@ -165,7 +166,7 @@ def check_retrobox() -> Iterator[Check]:
     missing = [f"{name}: {use}" for name, use in _REQUIRED_MODULES.items() if not _has_module(name)]
     if missing:
         yield Check(section, "Python modules", Status.ERROR, "missing " + "; ".join(missing),
-                    "install the packages of tools/deps/*.list (or reinstall Retrobox)")
+                    _REINSTALL)
     else:
         yield Check(section, "Python modules", Status.OK, "all the required ones")
 
@@ -174,12 +175,12 @@ def check_retrobox() -> Iterator[Check]:
             continue
         if not _has_module(name):
             yield Check(section, f"Module {name}", Status.WARN, f"missing: {use}",
-                        f"install python3-{name}")
+                        _REINSTALL)
 
     if not (_has_module("PySide6") or _has_module("PyQt6")):
         yield Check(section, "Settings window", Status.INFO,
                     "no PySide6 or PyQt6: retrobox --settings won't open",
-                    "install PySide6 (python3-pyside6) to use it")
+                    _REINSTALL)
 
 
 def _overlay_check(section: str) -> Check:
@@ -187,7 +188,7 @@ def _overlay_check(section: str) -> Check:
     if binary is None:
         return Check(section, "Overlay", Status.WARN,
                      "not installed: no overlay, no gamepad hotkeys",
-                     "install retrobox-overlay")
+                     _REINSTALL)
     output = _run(binary, "--version") or ""
     version = output.split()[-1] if output.split() else "unknown"
     if _version_tuple(version) and _version_tuple(version) < _OVERLAY_MIN_VERSION:
@@ -197,7 +198,7 @@ def _overlay_check(section: str) -> Check:
     if shutil.which("retrobox-inputd") is None:
         return Check(section, "Overlay", Status.WARN,
                      f"{version}, but retrobox-inputd is missing: no gamepad hotkeys",
-                     "reinstall retrobox-overlay")
+                     _REINSTALL)
     return Check(section, "Overlay", Status.OK, f"{version} ({binary})")
 
 
@@ -217,7 +218,7 @@ def check_components() -> Iterator[Check]:
         yield Check(section, "EmulationStation", Status.OK, str(executable))
     else:
         yield Check(section, "EmulationStation", Status.ERROR, f"not found at {executable}",
-                    "install retrostation")
+                    _REINSTALL)
 
     yield _overlay_check(section)
 
@@ -226,11 +227,11 @@ def check_components() -> Iterator[Check]:
     elif mangohud := shutil.which("mangohud"):
         yield Check(section, "MangoHud", Status.WARN,
                     f"only the system's ({mangohud}): no bezels outside RetroArch",
-                    "install retrobox-mangohud")
+                    _REINSTALL)
     else:
         yield Check(section, "MangoHud", Status.WARN,
                     "not installed: no bezels, HUD or tattoos outside RetroArch",
-                    "install retrobox-mangohud")
+                    _REINSTALL)
 
     themes = _themes()
     if themes:
@@ -249,13 +250,7 @@ def _manifest_checks(section: str) -> Iterator[Check]:
     for problem in components.problems(found.values()):
         issues.setdefault(problem.component, []).append(problem.message)
     for name, component in sorted(found.items()):
-        if component.compat:
-            where = "package without a manifest"
-        elif component.unpacked:
-            where = f"unpacked, {component.root}"
-        else:
-            where = f"package, {component.root}"
-        detail = f"{component.version or 'version unknown'} ({where})"
+        detail = f"{component.version or 'version unknown'} ({component.root})"
         if name in issues:
             yield Check(section, f"Component {name}", Status.WARN,
                         f"{detail}: " + "; ".join(issues[name]),
@@ -345,7 +340,7 @@ def check_input() -> Iterator[Check]:
     else:
         yield Check(section, "uinput", Status.WARN,
                     "not writable: the pad-to-keyboard mappings and hotkeys can't type",
-                    "Retrobox's udev rule gives it to the input group: reinstall the package, "
+                    "Retrobox's udev rule gives it to the input group: run its installer again, "
                     "or load the module: sudo modprobe uinput")
 
     rule_dirs = (Path("/usr/lib/udev/rules.d"), Path("/lib/udev/rules.d"),
@@ -357,7 +352,7 @@ def check_input() -> Iterator[Check]:
     else:
         yield Check(section, "udev rules", Status.WARN,
                     "Retrobox's are not installed (Switch Pro Controller, panel brightness)",
-                    "install them with the package or install.sh")
+                    _REINSTALL)
 
 
 def check_power() -> Iterator[Check]:

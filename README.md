@@ -13,9 +13,8 @@ the rest, as one more program of your desktop.
 curl -fsSL https://retroboxproject.github.io/install.sh | bash
 ```
 
-In Debian 13, the two latest Ubuntu LTS and Fedora it adds Retrobox's repository, so it is updated with
-the rest of the system. In any other distribution (Arch, openSUSE, Bazzite, Silverblue...) it installs
-everything in a folder of its own, and running it again updates it. For 64-bit PCs and ARM. For a Nintendo Switch there are
+It works in any distribution (Debian, Ubuntu, Fedora, Arch, Bazzite...), for 64-bit PCs and ARM. Everything goes in a
+folder of its own, and running it again updates it. For a Nintendo Switch there are
 [images with everything](https://github.com/manu-romero-411/nx-debian).
 
 Then:
@@ -24,7 +23,7 @@ Then:
 2. Put your games in `~/.local/share/retrobox/roms`, where there is a folder for each system.
 3. Pick a game. If its emulator is not installed yet, Retrobox offers to do it.
 
-`retrobox --doctor` checks the computer and says how to fix what is missing. The other ways to install it,
+`retrobox --doctor` checks the computer and says how to fix what is missing. The options of the installer,
 how to try the version in development and how to remove it are in [docs/install.md](docs/install.md).
 
 Retrobox has no games nor BIOS files: use only the ones that you own.
@@ -70,7 +69,7 @@ It works together with other projects, which the installer brings:
 To work on Retrobox:
 
 - [How it works](docs/architecture.md)
-- [Development](docs/development.md): running it from a checkout, tests and packages
+- [Development](docs/development.md): running it from a checkout, tests and releases
 - [Components](components/README.md): how the other projects plug into this one
 
 ## License and credits

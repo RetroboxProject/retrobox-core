@@ -5,7 +5,7 @@ An AppImage (``retrostation-<machine>.AppImage``) has the component's
 ``<components dir>/<name>``, where retrobox-core finds it (a checkout's
 ``components/`` by default; ``RETROBOX_COMPONENTS_DIR`` moves it), so it needs no
 FUSE. Nothing else is written: what needs root (udev rules, polkit, PAM, system
-units) only comes with the component's package.
+units) only comes with the components that install themselves in it.
 
 It must have a valid manifest, for this machine's architecture, and when a
 ``SHA256SUMS`` sits next to it (or ``--sha256`` is given) it must match, which
@@ -186,5 +186,5 @@ def remove(name: str) -> Path:
             return folder
     raise InstallError(
         f"no {name} component installed from an AppImage "
-        "(one from a package is removed with the package manager)"
+        "(MangoHud and the ones of a console have their own way)"
     )

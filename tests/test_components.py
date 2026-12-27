@@ -102,25 +102,6 @@ def test_unpacked_commands_come_first(dirs: tuple[Path, Path]) -> None:
     assert _components.find_command("retrobox-nothing-like-this") is None
 
 
-def test_a_compat_manifest_needs_its_commands(
-    dirs: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The core's own manifest of an old overlay counts only with its commands in the PATH."""
-    assert "overlay" not in _components.discover()
-    unpacked, _ = dirs
-    path = unpacked.parent / "path"
-    path.mkdir()
-    for command in ("retrobox-overlay", "retrobox-inputd"):
-        program = path / command
-        program.write_text("#!/bin/sh\n", encoding="utf-8")
-        program.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{path}{os.pathsep}{os.environ['PATH']}")
-    found = _components.discover()["overlay"]
-    assert found.compat
-    assert _components.component_root("overlay") is None
-    assert found.services[0].argv[0] == "retrobox-inputd"
-
-
 def test_problems_say_what_is_missing(
     dirs: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:

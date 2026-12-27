@@ -1,7 +1,7 @@
 """Where Retrobox's components are, and what each one says about itself.
 
 A component is a separate project that plugs into retrobox-core: the
-frontend (retrobox-emulationstation), the patched MangoHud, the overlay, the
+frontend (retrostation), the patched MangoHud, the overlay, the
 system settings and sessions, the greeter... Each one describes itself in a
 ``component.ini`` at its root (its *manifest*, see ``components/README.md``):
 its name and version, the commands and capabilities it provides, the other
@@ -16,13 +16,9 @@ priority (the first one of a name wins):
    ``<install dir>/components``: components installed from their AppImage
    (``retrobox --install-component``), a checkout's included;
 2. ``<data dir>/retrobox/components`` of each of ``$XDG_DATA_DIRS``
-   (``/usr/local/share`` and ``/usr/share``): where the components'
-   packages put their manifest and data. Their commands are in the PATH;
-3. ``<install dir>/share/components-compat/<name>.ini``: manifests that
-   retrobox-core keeps for releases of a component made before it had its
-   own. One counts only when every command it lists is in the PATH, and it
-   has no root of its own (no data, no settings pages). Remove one once the
-   component's packages ship their manifest.
+   (``/usr/local/share`` and ``/usr/share``): the ones that install
+   themselves in the system, as MangoHud and the packages of a console. Their
+   commands are in the PATH.
 
 Nothing here logs, imports the rest of ``retrobox.paths`` or writes: it runs
 at import time, before logging exists.
@@ -38,12 +34,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-from ._base import RETROBOX_ROOTDIR, SHARE_DIR
+from ._base import RETROBOX_ROOTDIR
 
 MANIFEST: Final = "component.ini"
 COMPONENTS_DIR_VARIABLE: Final = "RETROBOX_COMPONENTS_DIR"
 DEFAULT_COMPONENTS_DIR: Final = RETROBOX_ROOTDIR / "components"
-COMPAT_DIR: Final = SHARE_DIR / "components-compat"
 # A version a build has not filled in yet (a checkout): its requirements
 # can't be checked against it.
 _PLACEHOLDER_RE: Final = re.compile(r"^@[A-Z_]+@$")
@@ -85,8 +80,7 @@ class Component:  # pylint: disable=too-many-instance-attributes
     settings_pages: tuple[Path, ...] = ()
     settings_i18n: Path | None = None
     session_steps: Path | None = None
-    unpacked: bool = False  # in a components directory (else a package's)
-    compat: bool = False  # one of share/components-compat (no root of its own)
+    unpacked: bool = False  # in a components directory (else in the system)
 
     def command(self, name: str) -> str | None:
         """One of its commands: its own ``bin/``, else the PATH."""
@@ -104,7 +98,7 @@ def components_dirs() -> tuple[Path, ...]:
     return tuple(Path(part) for part in raw.split(":") if part.strip())
 
 
-def _package_dirs() -> tuple[Path, ...]:
+def _system_dirs() -> tuple[Path, ...]:
     raw = os.environ.get("XDG_DATA_DIRS", "").strip() or "/usr/local/share:/usr/share"
     return tuple(
         Path(part) / "retrobox" / "components"
@@ -139,9 +133,7 @@ def _relative(root: Path, value: str) -> Path | None:
     return path
 
 
-def read_manifest(
-    path: Path, *, unpacked: bool = False, compat: bool = False
-) -> Component | None:
+def read_manifest(path: Path, *, unpacked: bool = False) -> Component | None:
     """The component a ``component.ini`` describes; None if it is not one."""
     parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(";", "#"))
     try:
@@ -190,7 +182,6 @@ def read_manifest(
         settings_i18n=_relative(root, parser.get("settings", "i18n", fallback="")),
         session_steps=_relative(root, parser.get("session", "steps", fallback="")),
         unpacked=unpacked,
-        compat=compat,
     )
 
 
@@ -199,7 +190,7 @@ def discover() -> dict[str, Component]:
     found: dict[str, Component] = {}
     for base, unpacked in [
         *((directory, True) for directory in components_dirs()),
-        *((directory, False) for directory in _package_dirs()),
+        *((directory, False) for directory in _system_dirs()),
     ]:
         try:
             manifests = sorted(base.glob(f"*/{MANIFEST}"))
@@ -209,31 +200,18 @@ def discover() -> dict[str, Component]:
             component = read_manifest(manifest, unpacked=unpacked)
             if component is not None and component.name not in found:
                 found[component.name] = component
-    try:
-        compat_manifests = sorted(COMPAT_DIR.glob("*.ini"))
-    except OSError:
-        compat_manifests = []
-    for manifest in compat_manifests:
-        component = read_manifest(manifest, compat=True)
-        if (
-            component is not None
-            and component.name not in found
-            and component.commands
-            and all(shutil.which(command) for command in component.commands)
-        ):
-            found[component.name] = component
     return found
 
 
 def component_root(name: str) -> Path | None:
     """The root of the component ``name``, if it is installed."""
     component = discover().get(name)
-    return component.root if component is not None and not component.compat else None
+    return component.root if component is not None else None
 
 
 def find_command(name: str) -> str | None:
     """A command of a component: in the unpacked components' ``bin/`` first
-    (they may be newer than a package's, or the only ones), else the PATH."""
+    (they may be newer than the system's, or the only ones), else the PATH."""
     for component in discover().values():
         if component.unpacked:
             candidate = component.root / "bin" / name

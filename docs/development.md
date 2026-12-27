@@ -10,17 +10,17 @@ bin/retrobox --doctor      # what is missing
 bin/retrobox
 ```
 
-The easiest way to have what it needs is to install Retrobox first, with its packages: the checkout uses their
-dependencies, EmulationStation and overlay. Without them, the dependencies are the ones of `tools/deps` (or
-`requirements.txt`, in a virtual environment), and the other projects can be unpacked in `components/`, which
-goes before the packages:
+The easiest way to have what it needs is to [install Retrobox](install.md) first, and to use its Python and its
+components (EmulationStation and the overlay) in the checkout:
 
 ```bash
-RELEASES=https://github.com/RetroboxProject
-bin/retrobox --install-component \
-    $RELEASES/retrostation/releases/latest/download/retrostation-x86_64.AppImage \
-    $RELEASES/retrobox-overlay/releases/latest/download/retrobox-overlay-x86_64.AppImage
+ln -s /opt/retrobox/venv venv
+RETROBOX_COMPONENTS_DIR=/opt/retrobox/components bin/retrobox
 ```
+
+Without it, make `venv` with `requirements.txt` and [bring the components](../components/README.md) to the checkout.
+There, one of `components/` can also be newer than the installed one: `bin/retrobox --install-component` takes the
+AppImage that `./build.sh` leaves in `dist/` in retrostation and the overlay.
 
 ## Checks
 
@@ -46,27 +46,23 @@ opens an issue if there are new ones.
 | `lib/retrobox/` | The code ([its pieces](architecture.md#the-pieces)) |
 | `libexec/` | Programs that only Retrobox runs |
 | `share/` | The data: systems, options, shortcuts, fonts |
-| `tools/` | The installers of the emulators, and the lists of dependencies |
+| `tools/` | The installers of the emulators |
 | `components/` | Other projects, unpacked |
 | `system/` | udev rules and polkit |
-| `packaging/`, `tests/`, `dev/`, `docs/` | What is not installed |
+| `packaging/` | The entry of the menu of applications, and its icons |
+| `tests/`, `dev/`, `docs/` | What is only for working on it |
 
 In a terminal, everything says what it does as `[INFO]`, `[ OK ]`, `[WARN]` or `[ERR ]`.
 
-## Packages
-
-```bash
-packaging/deb/build-deb.sh     # dist/retrobox-core_<version>_all.deb
-packaging/rpm/build-rpm.sh     # dist/retrobox-core-<version>-1.noarch.rpm
-```
-
 ## Releases
 
-The workflow *Build packages* checks everything, builds the packages and tries them in clean containers:
+There is nothing to build: [`install.sh`](../install.sh) takes the code of the tag. The workflow *Check and publish* checks
+everything and publishes:
 
-- **Each push to `main`** publishes a pre-release, `continuous`, numbered over the last release
-  (`0.12.0.<date>`) and under the next one.
-- **Run by hand with a version** (`v0.13`), it publishes that release.
+- **Each push to `main`**, a pre-release, `continuous`, numbered over the last release (`0.12.0.<date>`) and under
+  the next one.
+- **Run by hand with a version** (`v0.13`), that release.
 
-`release.sh`, in [RetroboxProject/apt](https://github.com/RetroboxProject/apt), makes the ones of all the
-projects at once.
+Then *Try install.sh* installs the pre-releases in clean containers of several distributions.
+
+`dev/release.sh minor` makes the release of all the projects at once. It needs [`gh`](https://cli.github.com).

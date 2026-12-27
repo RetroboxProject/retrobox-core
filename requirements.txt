@@ -1,10 +1,5 @@
-# Retrobox's Python dependencies, for virtual environments: the one of install.sh
-# (--tarball), or the one of a checkout.
-#
-# Usage:
-#   pip install -r requirements.txt
-#   # or, on distributions that protect the system Python:
-#   pip install --user -r requirements.txt
+# Retrobox's Python dependencies: of the virtual environment of install.sh, or of the
+# one of a checkout (docs/development.md).
 
 pyudev
 pysdl2

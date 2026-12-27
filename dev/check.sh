@@ -7,8 +7,7 @@
 #   dev/check.sh shell      bash -n and shellcheck on every shell script
 #
 # Needs the tools of dev/requirements-dev.txt (pytest, pylint) and shellcheck;
-# the tests also need Retrobox's own Python dependencies (tools/deps/*.list or
-# requirements.txt). Exits non-zero if any check fails.
+# the tests also need Retrobox's own Python dependencies (requirements.txt). Exits non-zero if any check fails.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." >/dev/null 2>&1 && pwd -P)"

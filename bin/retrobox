@@ -6,7 +6,7 @@
 set -eo pipefail
 
 # readlink -f (not just dirname) so this also works when invoked through a
-# symlink such as /usr/bin/retrobox -> /opt/retrobox/bin/retrobox.
+# symlink such as /usr/local/bin/retrobox -> /opt/retrobox/bin/retrobox.
 RETROBOX_SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 RETROBOX_ROOTDIR="$(dirname "$(dirname "${RETROBOX_SELF}")")"
 # EmulationStation finds retrobox-store (Content Downloader) through it
@@ -24,7 +24,7 @@ export PYTHONPATH="${RETROBOX_ROOTDIR}/lib${PYTHONPATH:+:${PYTHONPATH}}"
 : "${RETROBOX_USER_VARS=$(compgen -e -X '!RETROBOX_*' | tr '\n' ' ' || true)}"
 export RETROBOX_USER_VARS
 
-# Interpreter: the install's own Python when there is one (install.sh --tarball,
+# Interpreter: the install's own Python when there is one (install.sh,
 # which uses nothing of the system's), else the system python3.
 if [[ -x "${RETROBOX_ROOTDIR}/venv/bin/python3" ]]; then
     RETROBOX_PYTHON="${RETROBOX_ROOTDIR}/venv/bin/python3"

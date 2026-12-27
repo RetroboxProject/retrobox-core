@@ -6,26 +6,22 @@ resource metadata (wheels/gamesdb).
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from typing import Final
 
 from ._base import CONFIG_DIR, DATA_DIR, RETROBOX_ROOTDIR, RUNTIME_DIR
 from ._components import component_root
 
-# FRONTEND_DIR: the (read-only) frontend install: binary, resources and the
-# themes installed by theme packages (retrobox-core ships none). It is the
-# root of the `emulationstation` component when one is installed from its
-# AppImage (components/emulationstation), else <install dir>/frontend, where
-# the retrostation package puts it.
+# FRONTEND_DIR: the (read-only) frontend: binary, resources and the themes that
+# there are in it (retrobox-core ships none). It is the root of the
+# `emulationstation` component, retrostation's AppImage.
 # FRONTEND_SEED_DIR: retrobox-core's own seed of EmulationStation's home
 # (collections...), copied into FRONTEND_HOME; it is not the frontend's.
 # FRONTEND_HOME: EmulationStation's writable home (settings, generated
 # es_systems.cfg, gamelists, collections), seeded from FRONTEND_DIR. It is
 # configuration, so it lives under ~/.config/retrobox.
 # THEMES_DIR / MUSIC_DIR: user content, under ~/.local/share/retrobox. The
-# themes installed system-wide in FRONTEND_DIR/themes (e.g. by a retrobox theme
-# package) are found by EmulationStation itself through `system.themes` in
+# themes of FRONTEND_DIR/themes are found by EmulationStation itself through `system.themes` in
 # emulationstation.ini; nothing is linked.
 FRONTEND_DIR: Final = component_root("emulationstation") or RETROBOX_ROOTDIR / "frontend"
 FRONTEND_SEED_DIR: Final = RETROBOX_ROOTDIR / "frontend" / ".emulationstation"
@@ -53,14 +49,7 @@ RETROARCH_COMMANDS: Final = RUNTIME_DIR / "retroarch.cmd"
 CONTROL_SOCKET: Final = RUNTIME_DIR / "control.sock"
 # The game being launched, written by EmulationStation (%GAMEINFOXML%).
 ES_GAME_INFO: Final = Path("/tmp/game.xml")
-# The retrostation package installs it in FRONTEND_DIR and links it as `retrostation`
-# (and `retrobox-emulationstation`, the old name) in the PATH; the PATH name is the fallback when
-# it lives elsewhere (e.g. a distro package with another prefix).
-ES_EXECUTABLE: Final = (
-    FRONTEND_DIR / "emulationstation"
-    if (FRONTEND_DIR / "emulationstation").exists()
-    else Path(shutil.which("retrobox-emulationstation") or FRONTEND_DIR / "emulationstation")
-)
+ES_EXECUTABLE: Final = FRONTEND_DIR / "emulationstation"
 
 # EmulationStation's and configgen's resources (system)
 _ES_RESOURCES_DIR: Final = FRONTEND_DIR / "resources"

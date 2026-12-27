@@ -57,7 +57,7 @@ def test_errors_set_the_exit_status(tmp_path: Path) -> None:
                                  check=False)
     assert result.returncode == 1
     assert "[ERR ] EmulationStation" in result.stdout
-    assert "-> install retrostation" in result.stdout
+    assert "-> run Retrobox's installer again" in result.stdout
 
 
 def test_missing_roms_folder_is_an_error(tmp_path: Path) -> None:
