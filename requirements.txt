@@ -13,7 +13,7 @@ pysdl2-dll
 PyYAML
 qrcode[pil]
 Pillow
-# evdev, already built: only for x86_64 (on arm64 it is built here, with a C compiler)
+# evdev, already built: only for x86_64 (for arm64, in the releases of Retrobox)
 evdev-binary; platform_machine == "x86_64"
 evdev; platform_machine != "x86_64"
 ruamel.yaml

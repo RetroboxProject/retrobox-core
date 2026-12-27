@@ -93,6 +93,30 @@ jobs:
             dist/*.rpm
           if-no-files-found: error
 
+  # evdev has wheels for amd64 (evdev-binary) but not for arm64: without this one, install.sh
+  # would need a C compiler there
+  wheel:
+    runs-on: ubuntu-24.04-arm
+    container: debian:bookworm
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Build the wheel of evdev
+        run: |
+          apt-get update && apt-get install -y curl ca-certificates gcc libc6-dev
+          curl -fsSL https://github.com/astral-sh/uv/releases/latest/download/uv-aarch64-unknown-linux-musl.tar.gz |
+            tar -xz --strip-components=1 -C /usr/local/bin
+          uv run --no-project --python "$(sed -n 's/^PYTHON_VERSION=//p' install.sh)" --with pip \
+            python -m pip wheel --no-deps --no-binary evdev --wheel-dir dist evdev
+
+      - name: Upload it
+        uses: actions/upload-artifact@v7
+        with:
+          name: retrobox-dist-wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
   smoke-test:
     needs: build
     strategy:
@@ -218,7 +242,7 @@ jobs:
   publish:
     # the continuous pre-release of a push, or the release asked for by hand
     if: github.event_name == 'push' || inputs.version != ''
-    needs: [tests, lint, build, smoke-test, smoke-test-rpm]
+    needs: [tests, lint, build, wheel, smoke-test, smoke-test-rpm]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -235,7 +259,8 @@ jobs:
       - name: Download the packages
         uses: actions/download-artifact@v8
         with:
-          name: retrobox-dist
+          pattern: retrobox-dist*
+          merge-multiple: true
           path: dist
 
       - name: Publish the continuous pre-release

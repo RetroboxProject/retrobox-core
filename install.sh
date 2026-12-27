@@ -7,7 +7,7 @@
 # (that address runs this file, from the main branch). See usage() below.
 set -euo pipefail
 
-GITHUB=https://github.com/RetroboxProject
+GITHUB=https://github.com
 REPOSITORY=https://retroboxproject.github.io/apt
 PYTHON_VERSION=3.13
 
@@ -150,6 +150,9 @@ EOF
 MANGOHUD=/opt/retrobox-mangohud
 # While it exists, the pre-releases are brought too (retrobox-console-settings prereleases)
 PRERELEASES_FILE=/etc/retrobox/prereleases
+# Whose .list files have the other packages of a console that are updated, as the ones of
+# nx-debian: "OWNER/REPOSITORY PACKAGE" in each line, with one of its packages
+RELEASES_DIR=/etc/retrobox/releases.d
 
 # Whether files can be made in a folder (in its nearest parent that exists). Tried, as the
 # permissions say nothing in a read-only mount.
@@ -198,19 +201,19 @@ uninstall() {
 }
 
 # "VERSION URL" of the release of a project to install, and of its files: the last one or,
-# with --prerelease, the build of the last push if it is newer. The version is in its file
-# VERSION or, if it has none, in the names of its packages.
+# with --prerelease, the build of the last push if it is newer. Nothing if there is none. The
+# version is in its file VERSION or, if it has none, in the names of its packages. A project is
+# one of RetroboxProject or, of the ones of RELEASES_DIR, OWNER/REPOSITORY:PACKAGE.
 find_release() {
-    local url version found
-    local -a urls=("${GITHUB}/$1/releases/latest/download")
-    ((PRERELEASE == 0)) || urls+=("${GITHUB}/$1/releases/download/continuous")
-    found="$(for url in "${urls[@]}"; do
+    local url version project="RetroboxProject/$1"
+    [[ "$1" != */* ]] || project="${1%:*}"
+    local -a urls=("${GITHUB}/${project}/releases/latest/download")
+    ((PRERELEASE == 0)) || urls+=("${GITHUB}/${project}/releases/download/continuous")
+    for url in "${urls[@]}"; do
         version="$(get "${url}/VERSION" 2>/dev/null ||
             get "${url}/SHA256SUMS" 2>/dev/null | sed -nE "0,/\.deb$/s|^[^_]*_([0-9.]+)[-_].*\.deb$|\1|p")" || true
         [[ -z "${version}" ]] || echo "${version} ${url}"
-    done | sort -V | tail -n1)"
-    [[ -n "${found}" ]] || die "cannot find the release of $1"
-    echo "${found}"
+    done | sort -V | tail -n1
 }
 
 component_version() { sed -n 's/^version = //p' "$1/component.ini"; }
@@ -225,7 +228,7 @@ installed_version() {
         retrobox-overlay) component_version "${PREFIX}/components/overlay" ;;
         retrobox-mangohud) component_version "${MANGOHUD}" ;;
         retrobox-console-settings) package_version "${package:-$1}" ;;
-        *) package_version "$1" ;;
+        *) package_version "${1#*:}" ;;
     esac 2>/dev/null || true
 }
 
@@ -245,10 +248,17 @@ download() {
     done
 }
 
-# make_venv DIR: its virtual environment, DIR/venv, with a Python that is in it too: it does
-# not see the one of the system nor its modules.
+# make_venv DIR URL: its virtual environment, DIR/venv, with a Python that is in it too: it does
+# not see the one of the system nor its modules. evdev has no wheel for arm64 but the one of
+# the release, in URL (without it, it is built here, with a C compiler).
 make_venv() {
-    local uv="${WORK}/uv" venv="$1/venv"
+    local uv="${WORK}/uv" venv="$1/venv" wheel
+    local -a wheels=()
+    wheel="$(get "$2/SHA256SUMS" | sed -nE "s|^.*  (evdev-.*_$(uname -m)\.whl)$|\1|p")"
+    if [[ -n "${wheel}" ]]; then
+        download "$2" "${wheel}"
+        wheels=(--find-links "${WORK}/files" --only-binary evdev)
+    fi
     export UV_CACHE_DIR="$1/.uv" # (in the same disk: the files are linked, not copied)
     get "https://github.com/astral-sh/uv/releases/latest/download/uv-$(uname -m)-unknown-linux-musl.tar.gz" |
         tar -xz --strip-components=1 -C "${WORK}"
@@ -256,7 +266,7 @@ make_venv() {
     mv "$1/.python/cpython-${PYTHON_VERSION}."* "${venv}"
     echo "include-system-site-packages = false" >"${venv}/pyvenv.cfg"
     "${uv}" pip install --quiet --python "${venv}/bin/python3" --break-system-packages --compile-bytecode \
-        -r "$1/requirements.txt"
+        "${wheels[@]}" -r "$1/requirements.txt"
     "${venv}/bin/python3" -m compileall -q "$1/lib" || true
     rm -rf "$1/.uv" "$1/.python"
 }
@@ -282,10 +292,10 @@ install_core() {
     : >"${WORK}/manifest"
     "${SUDO[@]}" rm -rf "${new}"
     "${SUDO[@]}" install -d -o "$(id -u)" "${new}"
-    get "${GITHUB}/retrobox-core/archive/refs/tags/${tag}.tar.gz" | tar -xz --strip-components=1 -C "${new}"
+    get "${GITHUB}/RetroboxProject/retrobox-core/archive/refs/tags/${tag}.tar.gz" | tar -xz --strip-components=1 -C "${new}"
     echo "${version}" >"${new}/VERSION"
     log "Making its virtual environment"
-    make_venv "${new}"
+    make_venv "${new}" "$2"
     for dir in "${PREFIX}"/components/*/; do
         [[ ! -d "${dir}" ]] || cp -a "${dir}" "${new}/components/"
     done
@@ -295,6 +305,8 @@ install_core() {
     "${SUDO[@]}" mv "${new}" "${PREFIX}"
 
     link "${PREFIX}/bin/retrobox" "${BIN_DIR}/retrobox"
+    # (the keys of the volume of a console open it, out of Retrobox)
+    link "${PREFIX}/components/overlay/bin/retrobox-overlay" "${BIN_DIR}/retrobox-overlay"
     link "${PREFIX}/share/fonts" "${SHARE_DIR}/retrobox/fonts"
     sed "s|@BIN@|${BIN_DIR}/retrobox|g" "${PREFIX}/packaging/retrobox.desktop.in" >"${WORK}/retrobox.desktop"
     put "${WORK}/retrobox.desktop" "${SHARE_DIR}/applications/retrobox.desktop"
@@ -337,11 +349,11 @@ install_appimages() {
     "${SUDO[@]}" chmod -R a+rX,go-w "${PREFIX}/components"
 }
 
-# install_console URL...: the packages of the console of these releases, the ones that there
-# are and the ones of the session asked for, and what Retrobox needs in a system with no desktop.
+# install_console URL...: the packages of these releases that there are in the console, and the
+# ones of the session asked for. They bring what Retrobox needs in a system with no desktop.
 install_console() {
     local url file package arch wanted=""
-    local -a files dependencies
+    local -a files
     arch="$(dpkg --print-architecture)"
     [[ -z "${CONSOLE}" ]] || wanted=" retrobox-console-settings retrobox-greeter retrobox-session-${CONSOLE} "
     log "Downloading the packages of the console"
@@ -358,19 +370,16 @@ install_console() {
         download "${url}" "${files[@]}"
     done
     "${SUDO[@]}" apt-get update
-    # shellcheck source=tools/lib/deps.sh
-    . "${PREFIX}/tools/lib/deps.sh"
-    mapfile -t dependencies < <(deps_apt_args "${PREFIX}/tools/deps/console-debian.list")
     # (the configuration files that were changed by hand stay)
     "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-        "${dependencies[@]}" "${WORK}"/files/*.deb
+        "${WORK}"/files/*.deb
     [[ -z "${CONSOLE}" ]] || log "Restart the computer to start the ${CONSOLE} session"
 }
 
 # Installs what there is not, and updates what has a later version.
 install_tarball() {
-    local project release version installed
+    local project package release version installed
     local -a projects=(retrobox-core retrostation retrobox-overlay) appimages=() console=()
     [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
         die "${PREFIX} is not of this script: remove it first (if it is of a package, with the package manager)"
@@ -380,6 +389,9 @@ install_tarball() {
         [[ ! -e "${PRERELEASES_FILE}" ]] || PRERELEASE=1
         if [[ -n "${CONSOLE}" || -n "$(installed_version retrobox-console-settings)" ]]; then
             projects+=(retrobox-console-settings retrobox-greeter)
+            while read -r project package; do
+                projects+=("${project}:${package}")
+            done < <(cat "${RELEASES_DIR}"/*.list 2>/dev/null)
         fi
         # (the ones of --packages: they would mix with these)
         ((CHECK)) || "${SUDO[@]}" rm -f /etc/apt/sources.list.d/retrobox{,-prereleases}.sources \
@@ -388,17 +400,21 @@ install_tarball() {
 
     for project in "${projects[@]}"; do
         release="$(find_release "${project}")"
+        if [[ -z "${release}" ]]; then
+            [[ "${project}" == */* ]] || die "cannot find the release of ${project}"
+            continue
+        fi
         version="${release%% *}"
         installed="$(installed_version "${project}")"
         newer "${installed}" "${version}" || continue
         if ((CHECK)); then
-            echo "${project} ${installed:-none} > ${version}"
+            echo "${project#*:} ${installed:-none} > ${version}"
             continue
         fi
         case "${project}" in
             retrobox-core) install_core "${version}" "${release#* }" ;;
             retrobox-mangohud) install_mangohud "${release#* }" ;;
-            retrobox-console-settings | retrobox-greeter) console+=("${release#* }") ;;
+            retrobox-console-settings | retrobox-greeter | */*) console+=("${release#* }") ;;
             *) appimages+=("${release#* }/${project}-$(uname -m).AppImage") ;;
         esac
     done

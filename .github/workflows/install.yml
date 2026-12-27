@@ -28,10 +28,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
     steps:
-      # what any computer has (the compiler is for evdev, on arm64)
+      # what any computer has
       - name: Tools
         run: |
-          if command -v apt-get; then apt-get update; apt-get install -y curl ca-certificates gcc libc6-dev
+          if command -v apt-get; then apt-get update; apt-get install -y curl ca-certificates
           elif command -v dnf; then dnf install -y tar gzip findutils
           elif command -v zypper; then zypper --non-interactive install curl tar gzip gawk
           fi
@@ -43,12 +43,14 @@ jobs:
           for _ in 1 2; do bash install.sh --tarball --prerelease; done
           retrobox --version
           retrobox --components
+          retrobox-overlay --version
 
       - name: Uninstall
         run: |
           bash install.sh --uninstall
           test ! -e /opt/retrobox
           test ! -e /usr/local/bin/retrobox
+          test ! -L /usr/local/bin/retrobox-overlay
 
   # A console, from a Debian with nothing (its session does not start: there is no screen)
   console:

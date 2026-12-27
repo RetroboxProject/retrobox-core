@@ -63,11 +63,8 @@ controllers, permissions, folders, emulators and BIOS files. Each line says `[ O
 works worse, or not in every game) or `[ERR ]` (it will not work), and how to fix it. `--json` prints the same
 to attach it to a bug report: it has no passwords.
 
-Without packages, two things may need your hand:
-
-- **ARM:** one module (evdev) is compiled during the install, so a C compiler has to be there.
-- **`--user`:** your user must be able to read the controllers and to use `/dev/uinput`. Being in the
-  `input` group is enough; many distributions already allow it, for Steam.
+With `--user`, your user must be able to read the controllers and to use `/dev/uinput`. Being in the `input`
+group is enough; many distributions already allow it, for Steam.
 
 ## Removing it
 
