@@ -1,5 +1,5 @@
-"""Read (and set a value of) EmulationStation's es_settings.cfg, and the confirm
-button it uses.
+"""Read EmulationStation's settings, set a value of its es_settings.cfg, and the
+confirm button it uses.
 
 EmulationStation (Linux build) names the face buttons of es_input.cfg by
 position: ``a`` is the east button and ``b`` the south one. Its "Switch
@@ -17,13 +17,16 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import Final
 
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from pathlib import Path
+from retrobox.paths import ES_SETTINGS_CFG, SYSCONF_DIR
+from retrobox.paths._base import _ini_files
 
 _logger = logging.getLogger(__name__)
+
+# The sessions of retrobox-console-settings, as Retrostation knows them (isRetroboxSession)
+_OWN_SESSIONS: Final = ("labwc", "openbox")
 
 _NEW_FILE = '<?xml version="1.0"?>\n<config>\n</config>\n'
 
@@ -50,9 +53,21 @@ def read_es_settings(path: Path) -> dict[str, str]:
     }
 
 
-def confirm_is_east(settings: Mapping[str, str]) -> bool:
+def load_es_settings(path: Path = ES_SETTINGS_CFG) -> dict[str, str]:
+    """The settings that EmulationStation has: the ones of the user, over the ones
+    of the machine (retrostation.cfg and retrostation.cfg.d, in /etc/retrobox),
+    which are only for the sessions where it is the whole interface.
+    """
+    settings: dict[str, str] = {}
+    if os.environ.get("RETROBOX_SESSION") in _OWN_SESSIONS:
+        for file in _ini_files(SYSCONF_DIR, name="retrostation.cfg"):
+            settings |= read_es_settings(file)
+    return settings | read_es_settings(path)
+
+
+def confirm_is_east() -> bool:
     """True when the east button confirms (``InvertButtons`` on), as on Nintendo pads."""
-    return settings.get("InvertButtons", "").strip().lower() == "true"
+    return load_es_settings().get("InvertButtons", "").strip().lower() == "true"
 
 
 def write_es_setting(path: Path, kind: str, name: str, value: str) -> bool:

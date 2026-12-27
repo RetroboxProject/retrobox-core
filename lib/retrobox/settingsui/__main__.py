@@ -21,8 +21,8 @@ def main(argv: list[str] | None = None) -> int:  # pylint: disable=too-many-loca
         return 1
 
     # pylint: disable=import-outside-toplevel  # only once Qt is known to be there
-    from retrobox.utils.es_settings import read_es_settings
-    from retrobox.paths import ES_SETTINGS_CFG, SHARE_DIR
+    from retrobox.utils.es_settings import load_es_settings
+    from retrobox.paths import SHARE_DIR
     from retrobox.settings.model import SettingsModel
     from retrobox.settings.systems import available_systems
 
@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:  # pylint: disable=too-many-loca
         app.setWindowIcon(QIcon(str(icon)))
 
     pages = shown_pages()
-    translate = Translator(read_es_settings(ES_SETTINGS_CFG).get("Language", ""))
+    translate = Translator(load_es_settings().get("Language", ""))
     app.setApplicationDisplayName(translate("window.title"))
     window = SettingsWindow(
         {page.ini: SettingsModel(ini=page.ini, dropins=page.dropins) for page in pages},

@@ -27,7 +27,7 @@ from pathlib import Path
 
 from retrobox.configgen.utils.audio import pulse_is_available
 from retrobox.paths import ES_SETTINGS_CFG
-from retrobox.utils.es_settings import read_es_settings
+from retrobox.utils.es_settings import load_es_settings
 
 _logger = logging.getLogger(__name__)
 
@@ -72,8 +72,8 @@ def ensure_audio_mixer(settings_path: Path = ES_SETTINGS_CFG) -> bool:
     """Make EmulationStation's volume control change the sound server's volume.
 
     Does nothing (and returns False) when there is no sound server or no ALSA
-    ``pulse`` plugin, or when es_settings.cfg already has an ``AudioCard`` or
-    ``AudioDevice``, which is then the user's own choice. EmulationStation must
+    ``pulse`` plugin, or when there is already an ``AudioCard`` or
+    ``AudioDevice``, which the user or the machine has chosen. EmulationStation must
     not be running: it rewrites the file when it exits.
 
     Args:
@@ -93,7 +93,7 @@ def ensure_audio_mixer(settings_path: Path = ES_SETTINGS_CFG) -> bool:
         )
         return False
 
-    settings = read_es_settings(settings_path)
+    settings = load_es_settings(settings_path)
     if "AudioCard" in settings or "AudioDevice" in settings:
         return False
 

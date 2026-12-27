@@ -92,7 +92,9 @@ So a distribution or an administrator can set other defaults, and what is chosen
 hand is better in `games.ini.d`.
 
 The settings of the menu itself (its language, its theme...) are apart, in
-`~/.config/retrobox/frontend/.emulationstation/es_settings.cfg`.
+`~/.config/retrobox/frontend/.emulationstation/es_settings.cfg`. In the sessions of
+[retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings), a machine can have
+its own defaults for them in `/etc/retrobox/retrostation.cfg` and `/etc/retrobox/retrostation.cfg.d/*.cfg`.
 
 ## Changing systems and options
 

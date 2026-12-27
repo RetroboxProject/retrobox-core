@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING, Any
 from pathlib import Path
 import yaml
 
-from retrobox.paths import CONFIG_LAYERS, layered_file, ES_SETTINGS_CFG, _SHADERS_DIR, configure_emulator
-from retrobox.utils.es_settings import read_es_settings
+from retrobox.paths import CONFIG_LAYERS, layered_file, _SHADERS_DIR, configure_emulator
+from retrobox.utils.es_settings import load_es_settings
 from retrobox.utils.game_settings import load_game_settings
 
 from .config import Config, SystemConfig
@@ -262,7 +262,7 @@ class Emulator:
                 raise MissingEmulator
 
         # "system.language", as a few emulators have an option named "language"
-        if language := read_es_settings(ES_SETTINGS_CFG).get('Language'):
+        if language := load_es_settings().get('Language'):
             system_data['system.language'] = language
 
         system_data['emulator-forced'] = (

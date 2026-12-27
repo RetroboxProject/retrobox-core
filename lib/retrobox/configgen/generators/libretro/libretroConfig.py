@@ -15,14 +15,13 @@ from retrobox.paths import (
     BIOS,
     CHEATS,
     ES_GAMES_METADATA,
-    ES_SETTINGS_CFG,
     RECORDINGS,
     SAVES,
     SCREENSHOTS,
     SHARE_DIR,
     mkdir_if_not_exists,
 )
-from retrobox.utils.es_settings import confirm_is_east, read_es_settings
+from retrobox.utils.es_settings import confirm_is_east
 
 from ... import controllersConfig
 from ...settings.unixSettings import UnixSettings
@@ -747,7 +746,7 @@ def create_libretro_config(launch: LibretroLaunch, /) -> dict[str, object]:
     # the menus confirm with the same button as EmulationStation. RetroArch's
     # OK is RetroPad A, the east button (es_input.cfg "a"), unless swapped
     config["menu_swap_ok_cancel_buttons"] = (
-        '"false"' if confirm_is_east(read_es_settings(ES_SETTINGS_CFG)) else '"true"'
+        '"false"' if confirm_is_east() else '"true"'
     )
 
     _apply_base_settings(config, system, launch.display.gfx_backend)

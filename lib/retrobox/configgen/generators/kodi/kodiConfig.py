@@ -29,12 +29,11 @@ from typing import TYPE_CHECKING, Final
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.paths import (
     _USER_HOME,
-    ES_SETTINGS_CFG,
     RETROBOX_ROOTDIR,
     ensure_parents_and_open,
     mkdir_if_not_exists,
 )
-from retrobox.utils.es_settings import confirm_is_east, read_es_settings
+from retrobox.utils.es_settings import confirm_is_east
 
 if TYPE_CHECKING:
     from ...controller import Controller, Controllers
@@ -282,7 +281,7 @@ def write_kodi_config(controllers: Controllers, userdata: Path | None = None) ->
         userdata = kodi_userdata()
 
     xml_dir = userdata / "addon_data" / "peripheral.joystick" / "resources" / "buttonmaps" / "xml"
-    confirm_east = confirm_is_east(read_es_settings(ES_SETTINGS_CFG))
+    confirm_east = confirm_is_east()
     for provider in _PROVIDERS:
         buttonmaps = xml_dir / provider / "batocera_{}.xml"
         mkdir_if_not_exists(buttonmaps.parent)
