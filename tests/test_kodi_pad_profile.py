@@ -11,8 +11,8 @@ from retrobox.launcher.pad_profile import find_profile
 def test_kodi_has_a_profile_without_mappings() -> None:
     """Kodi.kodi gets its own, empty profile, not the mouse-and-click one of the other apps."""
     rom = Path("/nonexistent/apps/Kodi.kodi")
-    kodi = find_profile(rom, "apps", "kodi", "kodi")
-    chrome = find_profile(Path("/nonexistent/apps/Site.webapp"), "apps", "chrome", "chrome")
+    kodi = find_profile([rom], "apps", "kodi", "kodi")
+    chrome = find_profile([Path("/nonexistent/apps/Site.webapp")], "apps", "chrome", "chrome")
 
     assert kodi is not None
     assert kodi.name == "apps.kodi.keys"

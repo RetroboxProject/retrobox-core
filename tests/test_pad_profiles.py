@@ -84,3 +84,25 @@ def test_the_click_is_the_button_that_confirms(
     mappings = _mappings(profiles(APPS)["pad_profile"])
     assert _trigger_of(mappings, "BTN_LEFT") == click
     assert _trigger_of(mappings, "retrobox-webapp-back") == back
+
+
+def test_where_the_profile_of_a_game_is(tmp_path: Path) -> None:
+    """Where EmulationStation writes it, for a file, a folder and a squashed game."""
+    def find(*roms: Path) -> Path | None:
+        return pad_profile.find_profile(roms, "no-such-system", "no-such-emulator", "")
+
+    folder = tmp_path / "Zuma.wine"
+    folder.mkdir()
+    image = tmp_path / "Zuma.wsquashfs"
+    image.touch()
+    mounted = tmp_path / "mounted" / "Zuma.wsquashfs"
+    mounted.mkdir(parents=True)
+    assert find(folder) is find(image, mounted) is None
+
+    for rom in (folder, mounted):
+        (rom / "padto.keys").touch()
+    assert find(folder) == folder / "padto.keys"
+    assert find(image, mounted) == mounted / "padto.keys"
+
+    (tmp_path / "Zuma.wsquashfs.keys").touch()
+    assert find(image, mounted) == tmp_path / "Zuma.wsquashfs.keys"

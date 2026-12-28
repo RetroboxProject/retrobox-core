@@ -201,7 +201,8 @@ def _session_pad_profiles(session: GameSession) -> dict[str, str | None]:
     if session.generator.hotkeys_opt_in() and not overlay_enabled(system):
         return {}
     base = find_profile(
-        session.rom, session.args.system, system.config.emulator, effective_core(system)
+        (session.args.rom, session.rom),
+        session.args.system, system.config.emulator, effective_core(system),
     )
     return session_profiles(session.generator, system, base)
 

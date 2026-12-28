@@ -60,7 +60,7 @@ from retrobox.paths import (
 from retrobox.utils.es_settings import confirm_is_east, in_own_session
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterable, Iterator
     from pathlib import Path
 
     from retrobox.configgen.Emulator import Emulator
@@ -76,18 +76,21 @@ _MOUSE_PROFILE = "apps.keys"
 type _ComboKey = tuple[frozenset[str], bool]
 
 
-def _profile_candidates(rom: Path, system: str, emulator: str, core: str) -> Iterator[Path]:
+def _profile_candidates(
+    roms: Iterable[Path], system: str, emulator: str, core: str
+) -> Iterator[Path]:
     """Where a game's profile may be, first to last.
 
     The game's own (``<rom>.keys`` next to it; inside a ROM folder,
-    ``<folder name>.keys`` or the legacy ``pad2.keys``), then the user's and
-    the shipped ones, from the most specific name to ``any.keys``.
+    ``padto.keys``, where EmulationStation writes it, ``<folder name>.keys``
+    or the legacy ``pad2.keys``), then the user's and the shipped ones, from
+    the most specific name to ``any.keys``.
     """
-    if rom.is_dir():
-        yield rom / f"{rom.name}.keys"
-        yield rom / "pad2.keys"
-    else:
-        yield rom.parent / f"{rom.name}.keys"
+    for rom in roms:
+        if rom.is_dir():
+            yield from (rom / name for name in ("padto.keys", f"{rom.name}.keys", "pad2.keys"))
+        else:
+            yield rom.parent / f"{rom.name}.keys"
     names = (
         f"{system}.{emulator}.{core}.keys",
         f"{system}.{emulator}.keys",
@@ -100,9 +103,13 @@ def _profile_candidates(rom: Path, system: str, emulator: str, core: str) -> Ite
             yield base / name
 
 
-def find_profile(rom: Path, system: str, emulator: str, core: str) -> Path | None:
-    """The game's own profile: the first that exists (see _profile_candidates())."""
-    for path in _profile_candidates(rom, system, emulator, core):
+def find_profile(roms: Iterable[Path], system: str, emulator: str, core: str) -> Path | None:
+    """The game's own profile: the first that exists (see _profile_candidates()).
+
+    ``roms`` are the file or folder of the game in the library and, for a
+    squashed game, the folder it is mounted in, which can have its own.
+    """
+    for path in _profile_candidates(roms, system, emulator, core):
         if path.is_file():
             _logger.debug("pad profile: %s", path)
             return path

@@ -121,8 +121,9 @@ The `bios` of a system are explained at the beginning of [`bios.py`](../lib/retr
 
 **A controller as a keyboard**, for the games that need one: `pad2key/profiles/<name>.keys`, in the format of
 [evmapy](https://github.com/kempniu/evmapy). The first one of these is used: the one next to the game
-(`Game.zip.keys`), `<system>.<emulator>.<core>.keys`, `<system>.<emulator>.keys`, `<system>.keys`,
-`<emulator>.keys`, `any.keys`. The menu can also make the one of a game or a system.
+(`Game.zip.keys`; in a game that is a folder, `padto.keys` inside it), `<system>.<emulator>.<core>.keys`,
+`<system>.<emulator>.keys`, `<system>.keys`, `<emulator>.keys`, `any.keys`. The menu can also make the one of a game
+or a system.
 `apps.keys` is also the one of the controller as a mouse ([where](apps.md#with-a-controller)): copy it to
 `~/.config/retrobox/pad2key/profiles` to change it. In it, `${CONFIRM}` and `${BACK}` are those buttons of the menus.
 
