@@ -64,6 +64,14 @@ groups:
         choices:
           - name: Off
             value: 0
+      - name: WOW64 MODE
+        value: wow64
+        description: "Run 32-bit games without the 32-bit libraries of the system. Off can be faster, but needs them (graphics driver included). AUTO: Off if they are installed."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
       - name: NTSYNC
         value: ntsync
         description: "Kernel synchronisation primitives. GE-Proton only."

@@ -18,8 +18,8 @@ releases. An update can be cancelled: the game starts with what is installed, an
 the download.
 
 32-bit games use the 32-bit graphics driver of the system (`libgl1-mesa-dri:i386` in Debian). Without it they run
-on the 64-bit one, with Wine's WoW64 mode, which can be slower. `ENV=PROTON_USE_WOW64=1` (or `0`) in
-`autorun.cmd` decides it for a game.
+on the 64-bit one, with Wine's WoW64 mode, which can be slower. The option *WoW64 mode* decides it, for all the
+games or for one. Do not turn it off without that driver: 32-bit games do not start, or show nothing.
 
 ## The files
 

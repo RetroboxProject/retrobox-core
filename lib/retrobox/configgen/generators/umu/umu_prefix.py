@@ -29,12 +29,13 @@ def prefix_of(system: str, rom: Path) -> Path:
 
 def environment(config: SystemConfig, prefix: Path) -> dict[str, str]:
     """The variables that open a prefix with the Proton and the options of its game."""
+    wow64 = config.get_bool("wow64", not proton.has_32bit_graphics())
     return {
         **option_environment(config),
         "PROTONPATH": proton.resolve(str(config.get_str("wine-runner", "auto"))),
         "WINEPREFIX": str(prefix),
         "GAMEID": f"umu-{GAME_ID}",
-        "PROTON_USE_WOW64": "0" if proton.has_32bit_graphics() else "1",
+        "PROTON_USE_WOW64": "1" if wow64 else "0",
     }
 
 

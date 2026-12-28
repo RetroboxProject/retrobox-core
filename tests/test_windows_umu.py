@@ -205,6 +205,8 @@ def test_wow64_without_a_32bit_driver(
         for name in names:
             _file(tmp_path / "lib" / name, f"\x7fELF{elf_class}")
         assert launch(rom)[1].env["PROTON_USE_WOW64"] == wow64
+        for option in ("0", "1"):
+            assert launch(rom, wow64=option)[1].env["PROTON_USE_WOW64"] == option
 
 
 def test_options_become_proton_variables() -> None:
