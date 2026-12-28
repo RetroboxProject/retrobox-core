@@ -79,11 +79,9 @@ def ensure_ini_directories() -> None:
     """
     Create the user-writable directories referenced by emulationstation.ini.
 
-    EmulationStation only honours a key of that file if the directory it
-    points at already exists (Paths::loadCustomConfiguration checks
-    isDirectory() and silently ignores the key otherwise), so they must be
-    created BEFORE the frontend starts. Directories owned by an installer
-    (RetroArch filters, system defaults) are deliberately not created here.
+    They are there for the user, and for what the frontend writes. Those of an
+    installer or a download (RetroArch's filters, the default decorations) are
+    not created here: the frontend finds them once they are there.
     """
     for directory in (
         _DECORATIONS_DIR,
