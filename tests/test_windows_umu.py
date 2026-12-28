@@ -216,6 +216,9 @@ def test_options_become_proton_variables() -> None:
     assert environment == {
         "PROTON_USE_WINED3D": "1", "PROTON_FORCE_NVAPI": "1", "DXVK_NVAPI_VKREFLEX": "1",
     }
+    assert option_environment(SystemConfig({"fsync": "0"})) == {
+        "PROTON_NO_FSYNC": "1", "PROTON_NO_ESYNC": "1",
+    }
 
 
 def test_autorun(tmp_path: Path) -> None:

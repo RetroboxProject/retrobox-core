@@ -17,6 +17,7 @@ _VARIABLES: Final[dict[tuple[str, str], dict[str, str]]] = {
     ("dxvk_hud", "1"): {"DXVK_HUD": "1"},
     ("d7vk", "0"): {"PROTON_NO_D7VK": "1"},
     ("ntsync", "0"): {"PROTON_NO_NTSYNC": "1"},
+    ("fsync", "0"): {"PROTON_NO_FSYNC": "1", "PROTON_NO_ESYNC": "1"},
     ("fsr", "1"): {"WINE_FULLSCREEN_FSR": "1"},
     ("fsr", "0"): {"WINE_FULLSCREEN_FSR": "0"},
     ("wayland_driver", "native"): {"PROTON_ENABLE_WAYLAND": "1"},
