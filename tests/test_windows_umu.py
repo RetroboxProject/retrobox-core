@@ -295,6 +295,17 @@ def test_an_exe_has_a_prefix_of_its_own(tmp_path: Path, launch) -> None:
     assert not generator.exit_code_counts()
 
 
+@pytest.mark.parametrize(("options", "shown"), [({}, True), ({"boot_screen": "0"}, False)])
+def test_the_start_screen_can_be_turned_off(
+    tmp_path: Path, launch, monkeypatch: pytest.MonkeyPatch, options: dict[str, str], shown: bool
+) -> None:
+    """It is on unless the option says otherwise."""
+    opened: list[str] = []
+    monkeypatch.setattr(umuGenerator.boot_screen, "open_screen", opened.append)
+    launch(_file(tmp_path / "roms" / "game.exe"), **options)
+    assert bool(opened) == shown
+
+
 def test_a_pc_folder_runs_its_autorun(tmp_path: Path, launch) -> None:
     """With the virtual desktop around it."""
     rom = tmp_path / "game.pc"

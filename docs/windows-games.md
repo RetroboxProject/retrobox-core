@@ -10,6 +10,9 @@ prefix and the messages of Proton. It is a fake: nothing has failed. What comes 
 `windows-setup.log`. The windows of the game, and that screen, have the class `steam_app_retrobox` (with a
 `GAMEID` in `autorun.cmd`, the game's have `steam_app_` and that id, without `umu-`).
 
+The option *Start screen* turns it off, for all the games or for one. Then nothing shows the downloads, nor can
+they be cancelled.
+
 Each launch also looks for updates of the runtime, and of Proton when the option *Proton version* follows its
 releases. An update can be cancelled: the game starts with what is installed, and the next launch goes on with
 the download.

@@ -26,6 +26,14 @@ groups:
             value: 0
           - name: On
             value: 1
+      - name: START SCREEN
+        value: boot_screen
+        description: "The fake blue screen, with the downloads and messages of Proton, until the game has a window."
+        choices:
+          - name: Off
+            value: 0
+          - name: On
+            value: 1
       - name: SDL CONFIG
         value: sdl_config
         description: "Pass the SDL controller mappings to the game. Disabling may help with some games."

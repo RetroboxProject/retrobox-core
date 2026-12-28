@@ -108,7 +108,8 @@ class UmuGenerator(Generator):
         self._prefix = prefix
 
         _LOG.unlink(missing_ok=True)
-        boot_screen.open_screen(f"steam_app_{umu_prefix.GAME_ID}")
+        if system.config.get_bool("boot_screen", True):
+            boot_screen.open_screen(f"steam_app_{umu_prefix.GAME_ID}")
         environment = self._environment(system, playersControllers, prefix)
         if rom.suffix.lower() == ".wtgz" and not installing:
             _unpack_wtgz(rom, prefix)
