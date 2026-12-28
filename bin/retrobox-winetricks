@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# retrobox-winetricks: run winetricks in the prefix of a Windows game, with the
+# Proton of that game.
+#
+#   retrobox-winetricks duck.wine -q dotnet40
+#   retrobox-winetricks duck.wine              (the menu of winetricks)
+#
+# It only picks the interpreter and sets up the import path; everything else
+# is lib/retrobox/winetricks.py.
+set -eo pipefail
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+RETROBOX_ROOTDIR="${RETROBOX_ROOTDIR:-$(dirname "$(dirname "${SELF}")")}"
+export RETROBOX_ROOTDIR
+export PYTHONPATH="${RETROBOX_ROOTDIR}/lib${PYTHONPATH:+:${PYTHONPATH}}"
+
+if [[ -z "${RETROBOX_PYTHON:-}" ]]; then
+    if [[ -x "${RETROBOX_ROOTDIR}/venv/bin/python3" ]]; then
+        RETROBOX_PYTHON="${RETROBOX_ROOTDIR}/venv/bin/python3"
+    else
+        RETROBOX_PYTHON="$(command -v python3 || true)"
+    fi
+fi
+[[ -n "${RETROBOX_PYTHON}" ]] || { echo "retrobox-winetricks: python3 not found" >&2; exit 1; }
+
+exec "${RETROBOX_PYTHON}" -m retrobox.winetricks "$@"

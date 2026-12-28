@@ -34,8 +34,7 @@ from retrobox.launcher import boot_screen
 from retrobox.launcher.process import run_step
 from retrobox.paths import LOGS
 
-from . import umu_autorun, umu_dxvk, umu_paths
-from .umu_options import option_environment
+from . import umu_autorun, umu_dxvk, umu_paths, umu_prefix
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -51,10 +50,6 @@ EXIT_TIMEOUT: Final = 10.0
 """Seconds a Windows game has to quit after SIGTERM."""
 
 _LOG: Final = LOGS / "windows-setup.log"
-
-_GAME_ID: Final = "retrobox"
-"""umu's id of a game without one. Any but umu's own ("default"), with which each window
-would have the class of its program: Proton gives all of them ``steam_app_<id>``."""
 
 _SEVEN_ZIP: Final = ("7zz", "7z", "7za")
 
@@ -82,18 +77,6 @@ def _unpack_wtgz(archive: Path, prefix: Path) -> None:
         raise RetroboxException(f"Cannot unpack {archive.name}: {err}") from err
     finally:
         shutil.rmtree(work, ignore_errors=True)
-
-
-def _drop_broken_links(prefix: Path) -> None:
-    """Remove the links to nowhere among the Windows files of a prefix.
-
-    batocera links its DXVK there. Without batocera they are broken, and Proton
-    fails when it puts its own DLLs over them.
-    """
-    for folder, _, files in os.walk(prefix / "drive_c" / "windows"):
-        for path in (Path(folder, name) for name in files):
-            if path.is_symlink() and not path.exists():
-                path.unlink()
 
 
 def _setup_program(folder: Path) -> Path | None:
@@ -125,11 +108,11 @@ class UmuGenerator(Generator):
         self._prefix = prefix
 
         _LOG.unlink(missing_ok=True)
-        boot_screen.open_screen(f"steam_app_{_GAME_ID}")
+        boot_screen.open_screen(f"steam_app_{umu_prefix.GAME_ID}")
         environment = self._environment(system, playersControllers, prefix)
         if rom.suffix.lower() == ".wtgz" and not installing:
             _unpack_wtgz(rom, prefix)
-        _drop_broken_links(prefix)
+        umu_prefix.drop_broken_links(prefix)
         # Steam's runtime container does not show every disk: add the game's
         environment["PRESSURE_VESSEL_FILESYSTEMS_RW"] = f"{rom.parent}:{prefix}"
         build: umu_dxvk.Build | None = None
@@ -164,11 +147,7 @@ class UmuGenerator(Generator):
         """The variables of umu and Proton."""
         return {
             **launcher_environment(system, controllers),
-            **option_environment(system.config),
-            "PROTONPATH": proton.resolve(str(system.config.get_str("wine-runner", "auto"))),
-            "WINEPREFIX": str(prefix),
-            "GAMEID": f"umu-{_GAME_ID}",
-            "PROTON_USE_WOW64": "0" if proton.has_32bit_graphics() else "1",
+            **umu_prefix.environment(system.config, prefix),
         }
 
     @staticmethod
@@ -176,10 +155,7 @@ class UmuGenerator(Generator):
         """The Wine prefix of a game."""
         if installing:
             return umu_paths.WINDOWS_ROMS / f"{rom.stem}.wine"
-        # a .wsquashfs arrives here already mounted, as a folder
-        if rom.is_dir() and rom.suffix.lower() in (".wine", ".wsquashfs"):
-            return rom
-        return umu_paths.PREFIXES / system.name / rom.name
+        return umu_prefix.prefix_of(system.name, rom)
 
     @staticmethod
     def _select_dxvk(environment: dict) -> umu_dxvk.Build | None:

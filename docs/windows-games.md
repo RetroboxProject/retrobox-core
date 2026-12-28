@@ -62,6 +62,22 @@ The option *Proton version*, for all the games or for one:
 
 Plain Wine cannot be used. Going back to an older Proton may break a game that a newer one has already opened.
 
+## winetricks
+
+`retrobox-winetricks` installs what a game misses in its prefix, with the Proton of that game. After the game
+goes anything winetricks takes:
+
+```
+retrobox-winetricks duck.wine -q dotnet40
+retrobox-winetricks duck.wine list-installed
+retrobox-winetricks duck.wine
+```
+
+The game is a path, or a name in `roms/windows`. `-q` answers the installers by itself. Without anything else
+the menu of winetricks opens, which installs that way too (`--gui` instead shows the installers). The windows
+go to the screen of the machine, also from SSH. Close the game first, and start it once before if it is not a
+`.wine`: that is when its prefix is made.
+
 ## Graphics
 
 Proton turns Direct3D into Vulkan with DXVK, which needs a graphics card with Vulkan 1.3. Retrobox checks it
