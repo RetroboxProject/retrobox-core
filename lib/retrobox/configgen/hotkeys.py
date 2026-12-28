@@ -49,7 +49,8 @@ class HotkeyAction(enum.StrEnum):
     everywhere in Retrobox.
 
     ``OSK`` opens retrobox-overlay's on-screen keyboard; only emulators whose
-    feature file lists ``osk`` bind it (see ``osk_enabled``).
+    feature file lists ``osk`` bind it, and any game while the controller is
+    a mouse in it (see ``osk_enabled``).
 
     ``HOME`` brings EmulationStation back to the front, on its Home screen
     (``retrobox-home --section home``), and ``NOW_PLAYING`` on the screen of
@@ -166,12 +167,13 @@ def keys_of(names: list[str]) -> Keys:
     return Keys(tuple(evdev_key(name) for name in names))
 
 
-def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Binding | None]:
+def common_bindings(
+    system: Emulator | None = None, *, as_mouse: bool = False
+) -> dict[HotkeyAction, Binding | None]:
     """What every emulator gets: leaving the game, going home or to its screen, screenshots.
 
-    ``system`` is accepted for the generators' sake; nothing here depends on
-    it any more (the overlay is opened by its own daemon, see
-    ``overlay_enabled``).
+    ``system`` and ``as_mouse`` (the controller is a mouse) say whether the
+    on-screen keyboard is one of them (see ``osk_enabled``).
     """
     bindings: dict[HotkeyAction, Binding | None] = {
         HotkeyAction.EXIT: Exec((str(BIN_DIR / "retrobox-emukill"),)),
@@ -181,7 +183,7 @@ def common_bindings(system: Emulator | None = None) -> dict[HotkeyAction, Bindin
         ),
         HotkeyAction.SCREENSHOT: Exec((str(BIN_DIR / "retrobox-screenshot"),)),
     }
-    if system is not None and osk_enabled(system):
+    if system is not None and osk_enabled(system, as_mouse=as_mouse):
         bindings[HotkeyAction.OSK] = Exec((OVERLAY_COMMAND, "--osk"))
     return bindings
 
@@ -232,15 +234,17 @@ def _has_osk_feature(emulator: str, core: str | None) -> bool:
     return any(OSK_FEATURE in _features(name) for name in names)
 
 
-def osk_enabled(system: Emulator) -> bool:
+def osk_enabled(system: Emulator, *, as_mouse: bool = False) -> bool:
     """Whether the on-screen keyboard may open over this game.
 
-    The emulator's (or its core's) feature file must list ``osk``, and the ``osk`` setting
+    The emulator's (or its core's) feature file must list ``osk``, unless the
+    controller is a mouse in it (``as_mouse``), and the ``osk`` setting
     (global, per system or per game, on by default) must not turn it off;
     published in session.json.
     """
     config = system.config
-    return _has_osk_feature(config.emulator, config.core) and config.get_bool(OSK_FEATURE, True)
+    works = as_mouse or _has_osk_feature(config.emulator, config.core)
+    return works and config.get_bool(OSK_FEATURE, True)
 
 
 def overlay_enabled(system: Emulator) -> bool:

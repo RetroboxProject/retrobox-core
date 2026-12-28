@@ -19,7 +19,8 @@ mode, which the player can change to from the overlay: the controller as a
 mouse, with the profile of the apps (``apps.keys``), or as a plain controller
 where the game's own profile already makes a mouse of it. Both have the
 standard hotkeys. As a mouse, the daemon takes the controller from the game,
-so the combinations an emulator reads itself are done here too.
+so the combinations an emulator reads itself are done here too, and the
+on-screen keyboard opens over any game.
 
 The first layer wins: a combination it already maps is not touched, so a
 game or system profile can still do its own thing with any hotkey.
@@ -274,20 +275,21 @@ def _performed_here(binding: Binding, common: Binding | None) -> Binding:
 
 
 def build_session_profile(
-    generator: Generator, system: Emulator, base: Path | None, output: Path, *, taken: bool = False
+    generator: Generator, system: Emulator, base: Path | None, output: Path, *,
+    as_mouse: bool = False,
 ) -> Path | None:
     """Compose the session profile for this game (see the module docstring).
 
-    ``taken``: the emulator does not get the controller while this profile is
-    used, so it reads no combination itself.
+    ``as_mouse``: the controller is a mouse while this profile is used, and the
+    emulator does not get it, so it reads no combination itself.
     """
     bindings = effective_bindings(generator, system)
-    common = common_bindings(system)
+    common = common_bindings(system, as_mouse=as_mouse)
     emulator = system.config.emulator
     pad_bindings = {
-        action: _performed_here(binding, common.get(action)) if taken else binding
-        for action, binding in bindings.items()
-    }
+        action: _performed_here(binding, common.get(action))
+        for action, binding in (common | bindings).items() if binding is not None
+    } if as_mouse else bindings
     return compose_profile(
         base,
         hotkey_mappings(load_table(emulator=emulator), pad_bindings),
@@ -310,8 +312,8 @@ def session_profiles(
     generator: Generator, system: Emulator, base: Path | None
 ) -> dict[str, str | None]:
     """Write the profiles of this game; what session.json says of them (see GameState)."""
-    def written(own: Path | None, output: Path, *, taken: bool = False) -> str | None:
-        profile = build_session_profile(generator, system, own, output, taken=taken)
+    def written(own: Path | None, output: Path, *, as_mouse: bool = False) -> str | None:
+        profile = build_session_profile(generator, system, own, output, as_mouse=as_mouse)
         return str(profile) if profile else None
 
     profiles = {"pad_profile": written(base, SESSION_PAD_PROFILE)}
@@ -326,5 +328,5 @@ def session_profiles(
         if (path := folder / _MOUSE_PROFILE).is_file()
     )
     return profiles | {
-        "other_mode": "mouse", "other_profile": written(mouse, OTHER_PAD_PROFILE, taken=True)
+        "other_mode": "mouse", "other_profile": written(mouse, OTHER_PAD_PROFILE, as_mouse=True)
     }

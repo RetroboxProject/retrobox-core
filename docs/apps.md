@@ -24,7 +24,8 @@ EmulationStation*. (Names of the buttons as in a Super Nintendo controller.)
 
 In the sessions of [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings), holding
 L1 and R1 for a second with the menu over the game open changes how the controller works, and again to go back: in a
-game it becomes a mouse, with these same buttons, and in an app it is a controller and nothing else.
+game it becomes a mouse, with these same buttons and the on-screen keyboard, and in an app it is a controller and
+nothing else.
 
 ## The size of the pages
 

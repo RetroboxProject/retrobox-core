@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.hotkeys import Exec, HotkeyAction, Native
 from retrobox.launcher import pad_profile
 from retrobox.paths import PAD_PROFILES
@@ -31,11 +32,8 @@ def fixture_profiles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(pad_profile, "in_own_session", lambda: True)
     monkeypatch.setattr(pad_profile, "confirm_is_east", lambda: False)
 
-    monkeypatch.setattr(pad_profile, "common_bindings", lambda _system: {
-        HotkeyAction.EXIT: Exec(("retrobox-emukill",)),
-    })
     generator = SimpleNamespace(hotkey_bindings=lambda _system: BINDINGS)
-    system = SimpleNamespace(config=SimpleNamespace(emulator="libretro"))
+    system = SimpleNamespace(config=SystemConfig({"emulator": "libretro", "core": "snes9x"}))
     return lambda base: pad_profile.session_profiles(generator, system, base)  # type: ignore
 
 
@@ -57,6 +55,9 @@ def test_a_game_becomes_a_mouse(profiles) -> None:
     assert _trigger_of(other, "retrobox-emukill") == ["hotkey", "start"]
     assert ["KEY_F1"] in [m["target"] for m in other if "target" in m]
     assert "reset" not in [m.get("description") for m in other]
+    # the on-screen keyboard opens over any game that is a mouse's
+    assert _trigger_of(other, "retrobox-overlay --osk") == ["hotkey", "y"]
+    assert "osk" not in [m.get("description") for m in _mappings(said["pad_profile"])]
 
 
 def test_an_app_becomes_a_controller(profiles, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -65,7 +66,7 @@ def test_an_app_becomes_a_controller(profiles, monkeypatch: pytest.MonkeyPatch) 
     said = profiles(APPS)
     assert said["other_mode"] == "pad"
     assert "mouse" in [m["type"] for m in _mappings(said["pad_profile"])]
-    assert [m["type"] for m in _mappings(said["other_profile"])] == ["exec"]
+    assert {m["type"] for m in _mappings(said["other_profile"])} == {"exec"}
 
 
 def test_only_in_a_console_session(profiles, monkeypatch: pytest.MonkeyPatch) -> None:

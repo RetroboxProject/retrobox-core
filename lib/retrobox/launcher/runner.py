@@ -256,7 +256,7 @@ def _publish_state(
                 control=description,
                 savestates=savestates,
                 overlay=overlay_enabled(system),
-                osk=osk_enabled(system),
+                osk=control.osk,
                 **pad_profiles,
             )
         )
@@ -266,14 +266,14 @@ def _publish_state(
     return on_started
 
 
-def _control(session: GameSession, cmd: Command) -> control_channel.Control:
+def _control(session: GameSession, cmd: Command, *, osk: bool) -> control_channel.Control:
     """The control channel's view of the emulator about to run."""
     system = session.system
     savestates = session.generator.savestates(system, session.rom) or {}
     slot = savestates.get("slot", 0)
     return control_channel.Control(
         bindings=effective_bindings(session.generator, system),
-        osk=osk_enabled(system),
+        osk=osk,
         overlay_menu=session.generator.overlay_menu(system),
         pauses_unfocused=session.generator.pauses_when_unfocused(system),
         pipe=cmd.stdin_fifo,
@@ -307,7 +307,8 @@ def _run_emulator(session: GameSession) -> int:
 
     setup_hud(session, cmd)
 
-    control = _control(session, cmd)
+    as_mouse = pad_profiles.get("other_mode") == "mouse"
+    control = _control(session, cmd, osk=osk_enabled(system, as_mouse=as_mouse))
     with profiler.pause(), control_channel.serve(control):
         exit_code = run_command(
             cmd,

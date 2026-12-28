@@ -39,7 +39,7 @@ none.
 |---|---|
 | Hotkey, held for a moment | [The menu over the game](https://github.com/RetroboxProject/retrobox-overlay): save, load, discs, volume... |
 | Hotkey + Start | Leave the game |
-| Hotkey + Y | On-screen keyboard, in the apps that need it |
+| Hotkey + Y | On-screen keyboard, in the web apps, and in any game once the controller is [changed to a mouse](apps.md#with-a-controller) |
 | Hotkey + Left / Right | Rewind / fast forward |
 | Hotkey + R1 | Translate the screen |
 | Hotkey + L2 / R2 | Swap the two screens / next layout (Nintendo DS, 3DS, Wii U) |

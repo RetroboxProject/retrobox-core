@@ -1,7 +1,9 @@
 """The hotkeys' feature lookups against the shipped feature files."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
+from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.hotkeys import (
     PAD_SECTION,
     UNIVERSAL_ACTIONS,
@@ -10,6 +12,7 @@ from retrobox.configgen.hotkeys import (
     _has_osk_feature,
     common_bindings,
     load_table,
+    osk_enabled,
 )
 
 
@@ -23,6 +26,16 @@ def test_other_emulators_do_not() -> None:
     """An emulator (or core) whose feature file lacks it, or that has none, has no osk."""
     assert not _has_osk_feature("libretro", "snes9x")
     assert not _has_osk_feature("no-such-emulator", None)
+
+
+def test_any_game_has_the_osk_while_it_is_a_mouses() -> None:
+    """Unless the option turns it off."""
+    def enabled(**options: str) -> bool:
+        config = SystemConfig({"emulator": "libretro", "core": "snes9x", **options})
+        return osk_enabled(SimpleNamespace(config=config), as_mouse=True)  # type: ignore[arg-type]
+
+    assert enabled()
+    assert not enabled(osk="0")
 
 
 def test_a_line_can_be_kept_to_some_emulators(tmp_path: Path) -> None:
