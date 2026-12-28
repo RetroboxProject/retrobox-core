@@ -27,7 +27,9 @@ combination itself), the game information EmulationStation exported
 For the input daemon (``retrobox-inputd``), ``pad_profile`` is the game's
 pad profile (see ``launcher.pad_profile``): with it, the daemon maps each
 player's controller (``controllers``) and the keyboards while the game runs;
-without it (null), nothing is mapped.
+without it (null), nothing is mapped. ``other_profile`` is the one of its
+``other_mode`` (``mouse`` or ``pad``), which the player can change to from the
+overlay (null: there is no other).
 """
 
 from __future__ import annotations
@@ -88,6 +90,8 @@ class GameState:  # pylint: disable=too-many-instance-attributes
     overlay: bool = True
     osk: bool = False
     pad_profile: str | None = None
+    other_mode: str | None = None
+    other_profile: str | None = None
     version: int = SESSION_VERSION
 
     def is_alive(self) -> bool:

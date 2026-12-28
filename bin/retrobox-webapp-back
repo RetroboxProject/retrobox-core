@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # retrobox-webapp-back: go back one page in the web app in front, or close its
-# tab when there is no page to go back to (the B button of the web apps' pad
-# profile, share/pad2key/profiles/apps.keys).
+# tab when there is no page to go back to and it is not the last one (the back
+# button of the web apps' pad profile, share/pad2key/profiles/apps.keys).
 #
 # It only picks the interpreter and sets up the import path; the work is
 # lib/retrobox/launcher/webapp_back.py.

@@ -14,6 +14,13 @@ Two layers, merged into ``<runtime dir>/pad2key/session.keys``:
    player 1, as the emulator performs them, and the keyboard ones
    (``actions_keyboard``).
 
+In a console session there is a second profile, the one of the game's other
+mode, which the player can change to from the overlay: the controller as a
+mouse, with the profile of the apps (``apps.keys``), or as a plain controller
+where the game's own profile already makes a mouse of it. Both have the
+standard hotkeys. As a mouse, the daemon takes the controller from the game,
+so the combinations an emulator reads itself are done here too.
+
 The first layer wins: a combination it already maps is not touched, so a
 game or system profile can still do its own thing with any hotkey.
 
@@ -42,7 +49,14 @@ from retrobox.configgen.hotkeys import (
     load_table,
 )
 
-from retrobox.paths import BIN_DIR, PAD_PROFILES, USER_PAD_PROFILES
+from retrobox.paths import (
+    BIN_DIR,
+    OTHER_PAD_PROFILE,
+    PAD_PROFILES,
+    SESSION_PAD_PROFILE,
+    USER_PAD_PROFILES,
+)
+from retrobox.utils.es_settings import confirm_is_east, in_own_session
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -56,6 +70,7 @@ _logger = logging.getLogger(__name__)
 
 _HOTKEYS_PLAYER = "actions_player1"
 _KEYBOARD_ACTIONS = "actions_keyboard"
+_MOUSE_PROFILE = "apps.keys"
 
 type _ComboKey = tuple[frozenset[str], bool]
 
@@ -164,16 +179,25 @@ def _combo_key(mapping: dict[str, Any]) -> _ComboKey:
     return inputs, bool(mapping.get("tap", False))
 
 
+def _fill_in(text: str) -> str:
+    """A profile with what stands for something in it replaced.
+
+    ``${RETROBOX_BIN}`` is the folder of Retrobox's commands; ``${CONFIRM}`` and
+    ``${BACK}``, the buttons that do it in EmulationStation.
+    """
+    confirm, back = ("a", "b") if confirm_is_east() else ("b", "a")
+    values = {"RETROBOX_BIN": str(BIN_DIR), "CONFIRM": confirm, "BACK": back}
+    for name, value in values.items():
+        text = text.replace(f"${{{name}}}", json.dumps(value)[1:-1])
+    return text
+
+
 def _read_base(base: Path | None) -> dict[str, Any]:
     """The game's own profile, or an empty one when there is none or it is broken."""
     if base is None:
         return {}
     try:
-        # ${RETROBOX_BIN} stands for the folder of Retrobox's commands
-        text = base.read_text(encoding="utf-8").replace(
-            "${RETROBOX_BIN}", json.dumps(str(BIN_DIR))[1:-1]
-        )
-        data = json.loads(text)
+        data = json.loads(_fill_in(base.read_text(encoding="utf-8")))
     except (OSError, ValueError) as err:
         _logger.warning("ignoring broken gamepad profile %s: %s", base, err)
         return {}
@@ -242,17 +266,65 @@ def compose_profile(
     return output
 
 
+def _performed_here(binding: Binding, common: Binding | None) -> Binding:
+    """The binding, not left to the emulator: the common one, or the key it has for it."""
+    if not isinstance(binding, Native):
+        return binding
+    return common or (Keys(binding.keys) if binding.keys else binding)
+
+
 def build_session_profile(
-    generator: Generator, system: Emulator, base: Path | None, output: Path
+    generator: Generator, system: Emulator, base: Path | None, output: Path, *, taken: bool = False
 ) -> Path | None:
-    """Compose the session profile for this game (see the module docstring)."""
+    """Compose the session profile for this game (see the module docstring).
+
+    ``taken``: the emulator does not get the controller while this profile is
+    used, so it reads no combination itself.
+    """
     bindings = effective_bindings(generator, system)
+    common = common_bindings(system)
     emulator = system.config.emulator
+    pad_bindings = {
+        action: _performed_here(binding, common.get(action)) if taken else binding
+        for action, binding in bindings.items()
+    }
     return compose_profile(
         base,
-        hotkey_mappings(load_table(emulator=emulator), bindings),
+        hotkey_mappings(load_table(emulator=emulator), pad_bindings),
         output,
-        keyboard_mappings(
-            load_table(KEYBOARD_SECTION, emulator=emulator), bindings, common_bindings(system)
-        ),
+        keyboard_mappings(load_table(KEYBOARD_SECTION, emulator=emulator), bindings, common),
     )
+
+
+def _moves_pointer(base: Path | None) -> bool:
+    """Whether the game's own profile already makes a mouse of the controller."""
+    return any(
+        isinstance(mapping, dict) and mapping.get("type") == "mouse"
+        for mappings in _read_base(base).values()
+        if isinstance(mappings, list)
+        for mapping in mappings
+    )
+
+
+def session_profiles(
+    generator: Generator, system: Emulator, base: Path | None
+) -> dict[str, str | None]:
+    """Write the profiles of this game; what session.json says of them (see GameState)."""
+    def written(own: Path | None, output: Path, *, taken: bool = False) -> str | None:
+        profile = build_session_profile(generator, system, own, output, taken=taken)
+        return str(profile) if profile else None
+
+    profiles = {"pad_profile": written(base, SESSION_PAD_PROFILE)}
+    if not in_own_session():
+        return profiles
+    if _moves_pointer(base):
+        return profiles | {
+            "other_mode": "pad", "other_profile": written(None, OTHER_PAD_PROFILE)
+        }
+    mouse = next(
+        path for folder in (USER_PAD_PROFILES, PAD_PROFILES)
+        if (path := folder / _MOUSE_PROFILE).is_file()
+    )
+    return profiles | {
+        "other_mode": "mouse", "other_profile": written(mouse, OTHER_PAD_PROFILE, taken=True)
+    }

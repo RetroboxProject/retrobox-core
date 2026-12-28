@@ -11,15 +11,20 @@ In a web page there is no need of a mouse or a keyboard:
 |---|---|
 | Left stick / right stick | Mouse / scroll |
 | D-pad | Arrow keys |
-| A | Click |
-| B | Back; with nothing behind, close it |
+| Confirm | Click |
+| Back | Back to the page before |
 | Start / Select | Play and pause / next field |
 | L1 / R1 | Page up / page down |
 | Hotkey + L1 / R1 | Previous / next track |
 | Hotkey + Y | On-screen keyboard |
 | Hotkey + Start | Back to Retrobox |
 
-(Names of the buttons as in a Super Nintendo controller.)
+Confirm and back are the ones of Retrobox's menus: B and A, or A and B with *Switch confirm & cancel buttons in
+EmulationStation*. (Names of the buttons as in a Super Nintendo controller.)
+
+In the sessions of [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings), holding
+L1 and R1 for a second with the menu over the game open changes how the controller works, and again to go back: in a
+game it becomes a mouse, with these same buttons, and in an app it is a controller and nothing else.
 
 ## Your own programs
 

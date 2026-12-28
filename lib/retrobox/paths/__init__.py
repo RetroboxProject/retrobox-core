@@ -116,6 +116,7 @@ from ._frontend import (
 )
 from ._pad2key import (
     HOTKEYS_TABLE,
+    OTHER_PAD_PROFILE,
     PAD_PROFILES,
     SESSION_PAD_PROFILE,
     USER_HOTKEYS_TABLE,
@@ -222,6 +223,7 @@ __all__ = [
     "THEMES_DIR",
     # _pad2key
     "HOTKEYS_TABLE",
+    "OTHER_PAD_PROFILE",
     "PAD_PROFILES",
     "SESSION_PAD_PROFILE",
     "USER_HOTKEYS_TABLE",

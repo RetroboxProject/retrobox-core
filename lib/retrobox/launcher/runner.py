@@ -21,6 +21,7 @@ from retrobox.configgen.utils.wsquashfs import mount_wsquashfs
 from retrobox.paths import (
     ES_GAME_INFO,
     ES_GAMES_METADATA,
+    OTHER_PAD_PROFILE,
     RUNTIME_DIR,
     SAVES,
     SESSION_PAD_PROFILE,
@@ -34,7 +35,7 @@ from .launch_phase import Phase, set_phase
 from .hooks import call_game_hooks
 from .hud import setup_hud
 from .idle_inhibit import inhibit_idle
-from .pad_profile import build_session_profile, effective_bindings, find_profile
+from .pad_profile import effective_bindings, find_profile, session_profiles
 from .power import power_profile
 from .process import run_command
 from .session import GameInputs, GameSession, effective_core
@@ -186,22 +187,23 @@ def _run_game(session: GameSession) -> int:
         set_phase(Phase.ENDING)
         clear_state()
         SESSION_PAD_PROFILE.unlink(missing_ok=True)
+        OTHER_PAD_PROFILE.unlink(missing_ok=True)
         ES_GAME_INFO.unlink(missing_ok=True)
 
 
-def _session_pad_profile(session: GameSession) -> Path | None:
-    """Compose the game's pad profile (its own mappings plus the standard hotkeys).
+def _session_pad_profiles(session: GameSession) -> dict[str, str | None]:
+    """Compose the game's pad profiles (its own mappings plus the standard hotkeys).
 
     The overlay's input daemon maps the controllers with it while the game
     runs, once session.json names it (see _publish_state()).
     """
     system = session.system
     if session.generator.hotkeys_opt_in() and not overlay_enabled(system):
-        return None
+        return {}
     base = find_profile(
         session.rom, session.args.system, system.config.emulator, effective_core(system)
     )
-    return build_session_profile(session.generator, system, base, SESSION_PAD_PROFILE)
+    return session_profiles(session.generator, system, base)
 
 
 def _controllers_json(session: GameSession) -> list[dict[str, object]]:
@@ -218,7 +220,7 @@ def _controllers_json(session: GameSession) -> list[dict[str, object]]:
 
 
 def _publish_state(
-    session: GameSession, control: control_channel.Control, pad_profile: Path | None
+    session: GameSession, control: control_channel.Control, pad_profiles: dict[str, str | None]
 ) -> Callable[[subprocess.Popen[bytes]], None]:
     """Return the callback that writes session.json once the emulator has started.
 
@@ -255,7 +257,7 @@ def _publish_state(
                 savestates=savestates,
                 overlay=overlay_enabled(system),
                 osk=osk_enabled(system),
-                pad_profile=str(pad_profile) if pad_profile else None,
+                **pad_profiles,
             )
         )
         # the overlay may open from now on
@@ -287,7 +289,7 @@ def _run_emulator(session: GameSession) -> int:
     """Generate the emulator command, set up the HUD, and run it."""
     system = session.system
 
-    pad_profile = _session_pad_profile(session)
+    pad_profiles = _session_pad_profiles(session)
 
     # change directory if wanted
     execution_directory = session.generator.executionDirectory(system.config, session.rom)
@@ -309,7 +311,7 @@ def _run_emulator(session: GameSession) -> int:
     with profiler.pause(), control_channel.serve(control):
         exit_code = run_command(
             cmd,
-            on_started=_publish_state(session, control, pad_profile),
+            on_started=_publish_state(session, control, pad_profiles),
             on_output=control.on_output,
         )
     if exit_code and not session.generator.exit_code_counts():

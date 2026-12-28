@@ -40,10 +40,11 @@ def _read_frame(conn: socket.socket) -> str:
 
 
 class FakeChrome:  # pylint: disable=too-few-public-methods
-    """A DevTools endpoint with one visible page and a given navigation history."""
+    """A DevTools endpoint with some pages, all visible, and the same history in each."""
 
-    def __init__(self, current_index: int) -> None:
+    def __init__(self, current_index: int, tabs: int = 1) -> None:
         self.current_index = current_index
+        self.tabs = tabs
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.closed: list[str] = []
         self.server = socket.socket()
@@ -69,9 +70,9 @@ class FakeChrome:  # pylint: disable=too-few-public-methods
         if "Upgrade: websocket" not in request.decode():
             if path == "/json/list":
                 body = json.dumps([{
-                    "id": "TAB1", "type": "page",
-                    "webSocketDebuggerUrl": f"ws://127.0.0.1:{self.port}/devtools/page/TAB1",
-                }]).encode()
+                    "id": f"TAB{tab}", "type": "page",
+                    "webSocketDebuggerUrl": f"ws://127.0.0.1:{self.port}/devtools/page/TAB{tab}",
+                } for tab in range(1, self.tabs + 1)]).encode()
             else:
                 self.closed.append(path.rsplit("/", 1)[-1])
                 body = b"Target is closing"
@@ -106,10 +107,10 @@ class FakeChrome:  # pylint: disable=too-few-public-methods
 
 @pytest.fixture(name="chrome")
 def _chrome(request: pytest.FixtureRequest) -> FakeChrome:
-    return FakeChrome(request.param)
+    return FakeChrome(*request.param)
 
 
-@pytest.mark.parametrize("chrome", [2], indirect=True)
+@pytest.mark.parametrize("chrome", [(2,)], indirect=True)
 def test_goes_back_when_there_is_history(chrome: FakeChrome) -> None:
     """With pages behind, it navigates to the previous history entry."""
     assert webapp_back.go_back_or_close(chrome.port) == "back"
@@ -117,8 +118,15 @@ def test_goes_back_when_there_is_history(chrome: FakeChrome) -> None:
     assert not chrome.closed
 
 
-@pytest.mark.parametrize("chrome", [0], indirect=True)
-def test_closes_the_tab_without_history(chrome: FakeChrome) -> None:
-    """With nothing behind, it closes the tab."""
+@pytest.mark.parametrize("chrome", [(0, 2)], indirect=True)
+def test_closes_a_tab_without_history(chrome: FakeChrome) -> None:
+    """With nothing behind and more tabs, it closes the one in front."""
     assert webapp_back.go_back_or_close(chrome.port) == "closed"
     assert chrome.closed == ["TAB1"]
+
+
+@pytest.mark.parametrize("chrome", [(0,)], indirect=True)
+def test_the_last_tab_stays(chrome: FakeChrome) -> None:
+    """Back never closes the app: that is for the overlay and Hotkey+Start."""
+    assert webapp_back.go_back_or_close(chrome.port) == "stayed"
+    assert not chrome.closed

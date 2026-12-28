@@ -22,3 +22,5 @@ HOTKEYS_TABLE: Final = SHARE_DIR / "pad2key" / "hotkeys.yaml"
 USER_HOTKEYS_TABLE: Final = CONFIG_DIR / "pad2key" / "hotkeys.yaml"
 # The profile composed for the game being played (mappings + hotkeys).
 SESSION_PAD_PROFILE: Final = RUNTIME_DIR / "pad2key" / "session.keys"
+# The one of its other mode: a mouse for a game, a plain controller for an app.
+OTHER_PAD_PROFILE: Final = RUNTIME_DIR / "pad2key" / "other.keys"

@@ -31,6 +31,11 @@ _OWN_SESSIONS: Final = ("labwc", "openbox")
 _NEW_FILE = '<?xml version="1.0"?>\n<config>\n</config>\n'
 
 
+def in_own_session() -> bool:
+    """Whether this is a session of retrobox-console-settings: Retrobox is the whole interface."""
+    return os.environ.get("RETROBOX_SESSION") in _OWN_SESSIONS
+
+
 def read_es_settings(path: Path) -> dict[str, str]:
     """Every ``<type name="..." value="..."/>`` of es_settings.cfg.
 
@@ -59,7 +64,7 @@ def load_es_settings(path: Path = ES_SETTINGS_CFG) -> dict[str, str]:
     which are only for the sessions where it is the whole interface.
     """
     settings: dict[str, str] = {}
-    if os.environ.get("RETROBOX_SESSION") in _OWN_SESSIONS:
+    if in_own_session():
         for file in _ini_files(SYSCONF_DIR, name="retrostation.cfg"):
             settings |= read_es_settings(file)
     return settings | read_es_settings(path)

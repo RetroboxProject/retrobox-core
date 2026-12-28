@@ -1,10 +1,9 @@
 """Back in a web app: ``retrobox-webapp-back`` (``python3 -m retrobox.launcher.webapp_back``).
 
 The pad profile of the web apps (``share/pad2key/profiles/apps.keys``) runs it
-with the B button. It goes one page back in the history of the tab in front
-and, when there is nowhere to go back to, closes that tab; closing the last
-one quits the browser, which ends the game session and returns to
-EmulationStation.
+with the button that goes back. It goes one page back in the history of the
+tab in front and, when there is nowhere to go back to, closes that tab, but
+not the last one: the app is left with the overlay or with Hotkey+Start.
 
 It talks to Chrome through the DevTools protocol: the Chrome generator starts
 the browser with ``--remote-debugging-port=0`` (a free loopback port, which
@@ -160,9 +159,12 @@ def _http_get(port: int, path: str) -> str:
         connection.close()
 
 
-def _tab_in_front(port: int) -> dict[str, Any] | None:
+def _tabs(port: int) -> list[dict[str, Any]]:
+    return [t for t in json.loads(_http_get(port, "/json/list")) if t.get("type") == "page"]
+
+
+def _tab_in_front(port: int, pages: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The page that is showing: the only one whose visibilityState is "visible"."""
-    pages = [t for t in json.loads(_http_get(port, "/json/list")) if t.get("type") == "page"]
     for page in pages:
         url = page.get("webSocketDebuggerUrl", "")
         if not url:
@@ -182,8 +184,9 @@ def _tab_in_front(port: int) -> dict[str, Any] | None:
 
 
 def go_back_or_close(port: int) -> str:
-    """Go back in the tab in front, or close it. Returns what it did."""
-    page = _tab_in_front(port)
+    """Go back in the tab in front, or close it if there are more. Returns what it did."""
+    pages = _tabs(port)
+    page = _tab_in_front(port, pages)
     if page is None:
         raise OSError("the browser has no tab")
     devtools = Devtools(port, page["webSocketDebuggerUrl"].split(f":{port}", 1)[-1])
@@ -196,7 +199,9 @@ def go_back_or_close(port: int) -> str:
             return "back"
     finally:
         devtools.close()
-    # nothing behind: close the tab (the last one takes the browser with it)
+    # nothing behind: close the tab, but not the last one, which takes the browser with it
+    if len(pages) == 1:
+        return "stayed"
     _http_get(port, f"/json/close/{page['id']}")  # answers in plain text
     return "closed"
 
