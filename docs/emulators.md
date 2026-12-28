@@ -11,8 +11,9 @@ retrobox --install-emulator dolphin-emu     # install it, or update it
 retrobox --remove-emulator dolphin-emu      # its settings and saves stay
 ```
 
-To **update** the one of a game, hold **L1 and R1** (Ctrl and Shift on a keyboard) when you start it. If the
-new version cannot be installed, the old one stays.
+To **update** the one of a game, start it and hold **L1 and R1** (Ctrl and Shift on a keyboard) while the screen
+is black. If the new version cannot be installed, the old one stays. A game waits 0.75 seconds for them:
+`UpdateChordTime`, in milliseconds, in `es_settings.cfg` changes it.
 
 They are taken from their own authors, in the best way that each one has for your computer: a published
 program if there is one, else it is built from its source, which takes a while.
