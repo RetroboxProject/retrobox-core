@@ -14,6 +14,10 @@ Each launch also looks for updates of the runtime, and of Proton when the option
 releases. An update can be cancelled: the game starts with what is installed, and the next launch goes on with
 the download.
 
+32-bit games use the 32-bit graphics driver of the system (`libgl1-mesa-dri:i386` in Debian). Without it they run
+on the 64-bit one, with Wine's WoW64 mode, which can be slower. `ENV=PROTON_USE_WOW64=1` (or `0`) in
+`autorun.cmd` decides it for a game.
+
 ## The files
 
 In `roms/windows`, with the same formats as Batocera:

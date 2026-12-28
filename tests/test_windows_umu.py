@@ -194,6 +194,19 @@ def test_a_cancelled_update_does_not_stop_the_game(
     assert environment["PROTONPATH"] == str(build)
 
 
+def test_wow64_without_a_32bit_driver(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, launch
+) -> None:
+    """In some systems the same folder has the 64-bit one."""
+    monkeypatch.setattr(proton, "LIBRARY_DIRS", (tmp_path / "missing", tmp_path / "lib"))
+    rom = _file(tmp_path / "roms" / "game.exe")
+    names = ("libGLX_nvidia.so.0", "dri/crocus_dri.so")  # of any machine that runs this
+    for elf_class, wow64 in (("\x02", "1"), ("\x01", "0")):
+        for name in names:
+            _file(tmp_path / "lib" / name, f"\x7fELF{elf_class}")
+        assert launch(rom)[1].env["PROTON_USE_WOW64"] == wow64
+
+
 def test_options_become_proton_variables() -> None:
     """AUTO leaves Proton's default; Reflex turns NVAPI on."""
     assert not option_environment(SystemConfig({"dxvk": "auto"}))

@@ -163,6 +163,7 @@ class UmuGenerator(Generator):
             "PROTONPATH": proton.resolve(str(system.config.get_str("wine-runner", "auto"))),
             "WINEPREFIX": str(prefix),
             "GAMEID": f"umu-{_GAME_ID}",
+            "PROTON_USE_WOW64": "0" if proton.has_32bit_graphics() else "1",
         }
 
     @staticmethod

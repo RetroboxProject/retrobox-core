@@ -34,6 +34,11 @@ CODENAMES: Final[dict[str, Codename]] = {
 }
 _AUTO_VALUES: Final = frozenset({"", "auto"})
 
+# where the 32-bit libraries are: Debian and Ubuntu, Arch, Fedora
+LIBRARY_DIRS: Final[tuple[Path, ...]] = (
+    Path("/usr/lib/i386-linux-gnu"), Path("/usr/lib32"), Path("/usr/lib"),
+)
+
 
 def data_home() -> Path:
     """The user's data folder, as umu and Steam find it."""
@@ -119,6 +124,27 @@ def local_build(value: str) -> Path | None:
         return newest({k: v for k, v in installed().items() if k.startswith(prefix)})
     path = Path(value)
     return path if path.is_absolute() and is_proton(path) else None
+
+
+def has_32bit_graphics() -> bool:
+    """Whether the system has its graphics driver for 32-bit programs too.
+
+    Steam's runtime takes the drivers from the system. Without that one, the 32-bit
+    games only work with Wine's WoW64 mode, which runs them on the 64-bit driver.
+    """
+    nvidia = Path("/proc/driver/nvidia").exists()
+    pattern = "libGLX_nvidia.so.0" if nvidia else "dri/*_dri.so"
+    return any(
+        _is_32bit(library) for folder in LIBRARY_DIRS for library in folder.glob(pattern)
+    )
+
+
+def _is_32bit(library: Path) -> bool:
+    try:
+        with library.open("rb") as stream:
+            return stream.read(5) == b"\x7fELF\x01"
+    except OSError:
+        return False
 
 
 def choices() -> list[str]:
