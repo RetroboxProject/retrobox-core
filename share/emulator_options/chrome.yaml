@@ -2,3 +2,26 @@ emulator_name: chrome
 features:
   - padtokeyboard
   - osk
+groups:
+  GENERAL:
+    items:
+      - name: SIZE OF THE PAGES
+        value: web_scale
+        description: "The larger, the less fits in the screen. AUTO: by the resolution of the screen."
+        choices:
+          - name: 75%
+            value: 0.75
+          - name: 100%
+            value: 1
+          - name: 125%
+            value: 1.25
+          - name: 150%
+            value: 1.5
+          - name: 175%
+            value: 1.75
+          - name: 200%
+            value: 2
+          - name: 250%
+            value: 2.5
+          - name: 300%
+            value: 3

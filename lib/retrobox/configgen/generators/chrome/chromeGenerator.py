@@ -3,15 +3,23 @@ import configparser
 import glob
 import json
 import os
+import shlex
 import stat
 import tempfile
 import uuid
+from typing import TYPE_CHECKING
 
 from ...controller import generate_sdl_game_controller_config
 from ... import Command
 from ..Generator import Generator
 from retrobox.paths import EMULATORS_CONFIG, LOGS, RUNTIME_DIR, SAVES
 
+if TYPE_CHECKING:
+    from ...config import SystemConfig
+    from ...typedefs import Resolution
+
+# the height, in the pixels of a page, that is shown whatever the screen: readable from the sofa
+_PAGE_HEIGHT = 720
 
 _DDG_SEARCH_DATA = {
     "short_name": "DuckDuckGo",
@@ -125,7 +133,13 @@ def _find_chrome_binary() -> str:
             return c
     return "google-chrome"
 
-def _make_wrapper(chrome_bin: str, url: str, user_data_dir: str, playersControllers, user_agent: str | None = None) -> str:
+def page_scale(config: SystemConfig, resolution: Resolution) -> float:
+    """Return how much larger the pages are drawn: the option, or what a 720p screen would show."""
+    auto = max(1.0, min(resolution["width"], resolution["height"]) / _PAGE_HEIGHT)
+    return float(config.get("web_scale", auto))
+
+
+def _make_wrapper(chrome_bin: str, url: str, user_data_dir: str, playersControllers, flags: list[str]) -> str:
     uid = os.getuid()
     wayland = os.environ.get("WAYLAND_DISPLAY", "wayland-0")
     xdg_runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{uid}")
@@ -135,7 +149,6 @@ def _make_wrapper(chrome_bin: str, url: str, user_data_dir: str, playersControll
     sdlconfig = generate_sdl_game_controller_config(playersControllers)
     sdl_export = f'export SDL_GAMECONTROLLERCONFIG="{sdlconfig}"' if playersControllers else ""
     chrome_log = LOGS / "chrome.log"
-    ua_flag = f'    --user-agent="{user_agent}" \\' if user_agent else ""
     script = f"""#!/usr/bin/env bash
 set -uo pipefail
 trap 'rm -f "$0"' EXIT
@@ -146,14 +159,11 @@ export XDG_RUNTIME_DIR="{xdg_runtime}"
 export DISPLAY="{display}"
 export DBUS_SESSION_BUS_ADDRESS="{dbus}"
 export HOME="{home}"
-export GDK_SCALE="1.5"
-export QT_SCALE_FACTOR="1.5"
 
 "{chrome_bin}" \\
     --user-data-dir="{user_data_dir}" \\
     --kiosk \\
     --remote-debugging-port=0 \\
-    --force-device-scale-factor=1.5 \\
     --no-sandbox \\
     --disable-dev-shm-usage \\
     --disable-gpu-shader-disk-cache \\
@@ -163,7 +173,8 @@ export QT_SCALE_FACTOR="1.5"
     --disable-features=TranslateUI \\
     --disable-sync \\
     --no-first-run \\
-    --no-default-browser-check \\{ua_flag}
+    --no-default-browser-check \\
+    {shlex.join(flags)} \\
     "{url}" > "{chrome_log}" 2>&1
 status=$?
 echo "[chrome-wrapper] Chrome closed with status $status (output: {chrome_log})"
@@ -191,5 +202,8 @@ class ChromeGenerator(Generator):
         url, user_agent = "about:blank", None
         if rom.name != "Chrome.chrome":
             url, user_agent = parse_webapp(rom.read_text(encoding="utf-8", errors="replace"))
-        wrapper_path = _make_wrapper(chrome_bin, url, user_data_dir, playersControllers, user_agent)
+        flags = [f"--force-device-scale-factor={page_scale(system.config, gameResolution):.2f}"]
+        if user_agent:
+            flags.append(f"--user-agent={user_agent}")
+        wrapper_path = _make_wrapper(chrome_bin, url, user_data_dir, playersControllers, flags)
         return Command.Command(array=[wrapper_path], env={})

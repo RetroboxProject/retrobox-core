@@ -26,6 +26,11 @@ In the sessions of [retrobox-console-settings](https://github.com/RetroboxProjec
 L1 and R1 for a second with the menu over the game open changes how the controller works, and again to go back: in a
 game it becomes a mouse, with these same buttons, and in an app it is a controller and nothing else.
 
+## The size of the pages
+
+By default a page is as large as in a 720p screen, whatever the resolution, to be read from the sofa. In Chrome it can
+be changed with *Size of the pages*, in the options of the system or of each app.
+
 ## Your own programs
 
 The `.sh` and `.run` files of `~/.local/share/retrobox/linuxapps` appear in *Linux apps*. They have to be
