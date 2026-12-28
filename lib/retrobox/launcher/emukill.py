@@ -3,6 +3,8 @@
 Retrobox's counterpart of ``batocera-es-swissknife --emukill``. It reads
 ``session.json`` (see ``game_state``) and, in this order:
 
+0. runs the game's own way of ending, if it has one (``exit_command``: the
+   wineserver's, for Windows games), and gives it ``TERM_GRACE`` seconds;
 1. sends SIGTERM to the processes marked by the game's ``exit_env``: the
    ones a running client started outside the launcher (a Steam, Heroic or
    Lutris game, its Wine/Proton processes and wineserver included);
@@ -34,6 +36,7 @@ import logging
 import os
 import shutil
 import signal
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Collection, Mapping
@@ -164,8 +167,26 @@ def _end_process_group(state: GameState, deadline: float) -> None:
     _logger.warning("SIGKILL sent to process group %d", state.pgid)
 
 
+def _run_exit_command(state: GameState) -> None:
+    """End the game its own way; the signals are next if it is still there."""
+    if not state.exit_command:
+        return
+    try:
+        subprocess.run(state.exit_command, check=False, timeout=state.exit_timeout,
+                       stdout=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired) as err:
+        _logger.warning("the exit command failed: %s", err)
+        return
+    gone = _wait(
+        lambda: not group_exists(state.pgid) and not find_env_processes(state.exit_env),
+        time.monotonic() + TERM_GRACE,
+    )
+    _logger.info("exit command: the game %s", "is gone" if gone else "is still there")
+
+
 def end_game(state: GameState) -> None:
     """Stop every process of the game, gently first."""
+    _run_exit_command(state)
     deadline = time.monotonic() + state.exit_timeout
     _end_env_processes(state, deadline)
     # the group gets a full timeout of its own: its wrapper may only now be

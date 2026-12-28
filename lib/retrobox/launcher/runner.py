@@ -248,6 +248,7 @@ def _publish_state(
                 metadata=dict(session.metadata),
                 exit_timeout=generator.exit_timeout(system.config),
                 exit_env=exit_env,
+                exit_command=generator.exit_command(),
                 controllers=_controllers_json(session),
                 game_info=str(ES_GAME_INFO),
                 control=description,
@@ -306,8 +307,12 @@ def _run_emulator(session: GameSession) -> int:
 
     control = _control(session, cmd)
     with profiler.pause(), control_channel.serve(control):
-        return run_command(
+        exit_code = run_command(
             cmd,
             on_started=_publish_state(session, control, pad_profile),
             on_output=control.on_output,
         )
+    if exit_code and not session.generator.exit_code_counts():
+        _logger.info("the game ended with %d, which is not an error", exit_code)
+        return 0
+    return exit_code

@@ -13,7 +13,8 @@ whole tree it starts can be signalled at once. ``start_time`` (from
 ``/proc/<pid>/stat``) tells it apart from a later process that reused the
 pid. Games started by a client that already runs (Steam, Heroic, Lutris)
 are not in that group: ``exit_env`` lists the environment variables, and
-their values, that mark their processes.
+their values, that mark their processes. ``exit_command``, when there is one,
+is the game's own way of ending, tried before the signals.
 
 For the in-game overlay it also carries the game's controllers (their evdev
 devices, which the overlay grabs while it is open), how the emulator performs
@@ -79,6 +80,7 @@ class GameState:  # pylint: disable=too-many-instance-attributes
     metadata: dict[str, str] = field(default_factory=dict)
     exit_timeout: float = DEFAULT_EXIT_TIMEOUT
     exit_env: dict[str, list[str]] = field(default_factory=dict)
+    exit_command: list[str] = field(default_factory=list)
     controllers: list[dict[str, object]] = field(default_factory=list)
     game_info: str = ""
     control: dict[str, object] | None = None

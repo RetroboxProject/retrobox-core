@@ -289,6 +289,10 @@ def test_an_exe_has_a_prefix_of_its_own(tmp_path: Path, launch) -> None:
     assert command.env["PROTONPATH"].endswith("GE-Proton10-1")
     assert Path.cwd() == rom.parent
     assert f"{prefix}/pfx/" in generator.exit_env(None, rom)["WINEPREFIX"]
+    assert generator.exit_command()[1:] == [
+        f"WINEPREFIX={prefix}", f"{command.env['PROTONPATH']}/files/bin/wineserver", "-k"
+    ]
+    assert not generator.exit_code_counts()
 
 
 def test_a_pc_folder_runs_its_autorun(tmp_path: Path, launch) -> None:

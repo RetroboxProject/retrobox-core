@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import signal
+from pathlib import Path
 
 import pytest
 
@@ -90,6 +91,25 @@ def test_a_game_that_resists_everything_is_killed(monkeypatch: pytest.MonkeyPatc
     emukill.end_game(_fast_state())
     assert game.signals == [signal.SIGTERM, signal.SIGKILL]
     assert game.asked == 1
+
+
+def test_the_games_own_way_of_ending_goes_first(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """When it is enough there are no signals; when it fails, they do it."""
+    monkeypatch.setattr(emukill, "TERM_GRACE", 0.1)
+    game = _Game(monkeypatch, "SIGTERM")
+    state = _fast_state()
+    state.exit_command = [str(tmp_path / "missing")]
+    emukill.end_game(state)
+    assert game.signals == [signal.SIGTERM]
+
+    game = _Game(monkeypatch, None)
+    done = tmp_path / "done"
+    state.exit_command = ["touch", str(done)]
+    monkeypatch.setattr(emukill, "group_exists", lambda _pgid: not done.exists())
+    emukill.end_game(state)
+    assert not game.signals
 
 
 def test_a_failing_window_tool_is_not_an_error(monkeypatch: pytest.MonkeyPatch) -> None:

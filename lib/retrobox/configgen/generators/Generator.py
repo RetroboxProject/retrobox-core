@@ -109,6 +109,21 @@ class Generator(metaclass=ABCMeta):
         """Seconds the game has to quit after SIGTERM before it is killed."""
         return DEFAULT_EXIT_TIMEOUT
 
+    def exit_command(self) -> list[str]:
+        """A program that ends the game better than a signal; empty when there is none.
+
+        ``retrobox-emukill`` runs it first. Called after ``generate()``.
+        """
+        return []
+
+    def exit_code_counts(self) -> bool:
+        """Whether another exit code than 0 means that the game failed.
+
+        Not where it is whatever the game chooses to end with. What fails before the
+        game is an exception of ``generate()`` in any case.
+        """
+        return True
+
     def savestates(self, system: Emulator, rom: Path) -> dict[str, object] | None:
         """Where the game's save states are, for the overlay's slot pages.
 

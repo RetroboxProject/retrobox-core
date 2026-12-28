@@ -113,6 +113,7 @@ class UmuGenerator(Generator):
 
     def __init__(self) -> None:
         self._prefix: Path | None = None
+        self._exit_command: list[str] = []
 
     # the signature is fixed by the Generator interface
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
@@ -149,6 +150,10 @@ class UmuGenerator(Generator):
             arguments = [*_virtual_desktop(gameResolution), *arguments]
 
         environment["STEAM_COMPAT_INSTALL_PATH"] = str(directory)
+        self._exit_command = [
+            "env", f"WINEPREFIX={prefix}",
+            f"{environment['PROTONPATH']}/files/bin/wineserver", "-k",
+        ]
         boot_screen.game_starts()
         # the launcher starts the command from the current folder
         os.chdir(directory)
@@ -286,6 +291,14 @@ class UmuGenerator(Generator):
             return {}
         prefix = str(self._prefix)
         return {"WINEPREFIX": [prefix, f"{prefix}/", f"{prefix}/pfx", f"{prefix}/pfx/"]}
+
+    def exit_command(self):
+        """As in batocera: the wineserver ends every program of the prefix at once."""
+        return self._exit_command
+
+    def exit_code_counts(self):
+        """As in batocera: Windows programs end with any code, and umu's is 241 once closed."""
+        return False
 
     def exit_timeout(self, config):
         """Wine games take a while to close."""
