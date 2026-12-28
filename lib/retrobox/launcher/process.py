@@ -4,17 +4,26 @@ from __future__ import annotations
 
 import logging
 import os
+import select
 import signal
 import subprocess
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable
+from typing import IO, TYPE_CHECKING, Callable
 
-from retrobox.configgen.exceptions import BadCommandLineArguments, UnexpectedEmulatorExit
+from retrobox.configgen.exceptions import (
+    BadCommandLineArguments,
+    RetroboxException,
+    UnexpectedEmulatorExit,
+)
 from retrobox.paths import RUNTIME_DIR
 
+from . import boot_screen
+
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from types import FrameType
 
     from retrobox.configgen.Command import Command
@@ -143,8 +152,8 @@ def run_command(
 def _collect_output(
     process: subprocess.Popen[bytes], on_output: Callable[[str], None] | None
 ) -> tuple[bytes | None, bytes | None]:
-    """Wait for the emulator and gather its output, showing stdout lines as they come."""
-    if on_output is None or process.stdout is None:
+    """Wait for the emulator and gather its output, showing it as it comes."""
+    if process.stdout is None or process.stderr is None:
         return process.communicate()
     stdout = process.stdout
     lines: list[bytes] = []
@@ -152,6 +161,8 @@ def _collect_output(
     def read_stdout() -> None:
         for line in stdout:
             lines.append(line)
+            if on_output is None:
+                continue
             try:
                 on_output(line.decode(errors="replace").rstrip("\n"))
             except Exception:  # pylint: disable=broad-exception-caught
@@ -159,10 +170,64 @@ def _collect_output(
 
     reader = threading.Thread(target=read_stdout, name="emulator-stdout", daemon=True)
     reader.start()
-    err = process.stderr.read() if process.stderr is not None else None
+    err = _read_errors(process.stderr)
     process.wait()
     reader.join(timeout=5)
     return b"".join(lines), err
+
+
+def _read_errors(stream: IO[bytes]) -> bytes:
+    """Read the standard error to its end; the boot screen shows it, if there is one."""
+    chunks: list[bytes] = []
+    while data := os.read(stream.fileno(), 65536):
+        chunks.append(data)
+        boot_screen.write(data)
+    return b"".join(chunks)
+
+
+def run_step(command: Sequence[str], log: Path) -> None:
+    """Run something slow that a game needs before it starts, shown on the boot screen.
+
+    Args:
+        command: The program.
+        log: Where its output is added.
+
+    Raises:
+        RetroboxException: It failed, or the user cancelled it.
+        UnexpectedEmulatorExit: The launcher was asked to stop.
+    """
+    asked = 0.0
+    try:
+        with log.open("ab") as saved, subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        ) as process:
+            _running.proc = process
+            assert process.stdout is not None
+            output = process.stdout.fileno()
+            while True:
+                if select.select([output], [], [], 0.2)[0]:
+                    data = os.read(output, 65536)
+                    if not data:
+                        break
+                    saved.write(data)
+                    boot_screen.write(data)
+                elif process.poll() is not None:
+                    break  # Wine leaves programs behind that keep the output open
+                if boot_screen.cancelled() and process.poll() is None:
+                    asked = asked or time.monotonic()
+                    late = time.monotonic() - asked > _KILL_AFTER_SECONDS
+                    os.killpg(process.pid, signal.SIGKILL if late else signal.SIGTERM)
+    except OSError as err:
+        raise RetroboxException(f"{command[0]}: {err}") from err
+    finally:
+        _running.proc = None
+    if _interrupts.count:
+        raise UnexpectedEmulatorExit
+    if asked:
+        raise RetroboxException("Cancelled")
+    if process.returncode != 0:
+        raise RetroboxException(f"The game could not be prepared: see {log.name}")
 
 
 def _open_stdin_fifo(path: Path | None) -> int | None:

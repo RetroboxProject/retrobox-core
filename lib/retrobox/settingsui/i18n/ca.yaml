@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "A més de les instal·lacions habituals de Stea
 choice.none: No sincronitzis
 choice.on-base-dir: A la carpeta de dades
 choice.follow-roms-dir: A la carpeta de jocs
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "No ha fallat res. S'està baixant Proton..."
+boot.prepare: "No ha fallat res. S'està preparant Windows per al joc..."
+boot.unpack: "No ha fallat res. S'està descomprimint el joc..."
+boot.start: "No ha fallat res. El joc s'està iniciant..."
+boot.cancel: "Esc o Select: cancel·la"

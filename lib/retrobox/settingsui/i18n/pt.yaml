@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "Além das instalações habituais do Steam (e d
 choice.none: Não sincronizar
 choice.on-base-dir: Na pasta de dados
 choice.follow-roms-dir: Na pasta de jogos
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Nada falhou. A transferir o Proton..."
+boot.prepare: "Nada falhou. A preparar o Windows para o jogo..."
+boot.unpack: "Nada falhou. A descomprimir o jogo..."
+boot.start: "Nada falhou. O jogo está a iniciar..."
+boot.cancel: "Esc ou Select: cancelar"

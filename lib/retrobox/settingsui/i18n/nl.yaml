@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "Naast de gebruikelijke Steam-installaties (en a
 choice.none: Niet synchroniseren
 choice.on-base-dir: In de gegevensmap
 choice.follow-roms-dir: In de gamesmap
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Er is niets mis. Proton wordt gedownload..."
+boot.prepare: "Er is niets mis. Windows wordt voorbereid voor het spel..."
+boot.unpack: "Er is niets mis. Het spel wordt uitgepakt..."
+boot.start: "Er is niets mis. Het spel wordt gestart..."
+boot.cancel: "Esc of Select: annuleren"

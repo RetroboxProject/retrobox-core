@@ -85,3 +85,10 @@ environ.STEAM_LIBRARY_DIR.help: "Besides the usual Steam installations (and ever
 choice.none: Don't sync
 choice.on-base-dir: Into the data folder
 choice.follow-roms-dir: Into the games folder
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Nothing has failed. Downloading Proton..."
+boot.prepare: "Nothing has failed. Preparing Windows for the game..."
+boot.unpack: "Nothing has failed. Unpacking the game..."
+boot.start: "Nothing has failed. The game is starting..."
+boot.cancel: "Esc or Select: cancel"

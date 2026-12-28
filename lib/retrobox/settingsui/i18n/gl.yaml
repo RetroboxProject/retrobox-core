@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "Ademais das instalacións habituais de Steam (e
 choice.none: Non sincronizar
 choice.on-base-dir: No cartafol de datos
 choice.follow-roms-dir: No cartafol de xogos
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Non fallou nada. Descargando Proton..."
+boot.prepare: "Non fallou nada. Preparando Windows para o xogo..."
+boot.unpack: "Non fallou nada. Descomprimindo o xogo..."
+boot.start: "Non fallou nada. O xogo estase iniciando..."
+boot.cancel: "Esc ou Select: cancelar"

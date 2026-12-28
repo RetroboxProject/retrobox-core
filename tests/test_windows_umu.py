@@ -141,7 +141,7 @@ def test_updates(tmp_path: Path, runners: Path, network: dict[str, str]) -> None
 
 @pytest.fixture(name="steps")
 def fixture_steps(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """The labels of the steps shown, all of which are cancelled."""
+    """The headlines of the steps run, all of which are cancelled."""
     labels: list[str] = []
 
     def step(label: str, *_: object) -> None:
@@ -166,17 +166,18 @@ def test_the_download_is_shown_with_a_prefix_already_made(
     _file(prefix / "system.reg")
     with pytest.raises(RetroboxException):
         _prepare(prefix, {"PROTONPATH": "GE-Proton"})
-    assert steps == ["Proton"]
+    assert steps == ["boot.download"]
 
     build = _build(runners, "GE-Proton11-20")
+    with pytest.raises(RetroboxException):
+        _prepare(prefix, {"PROTONPATH": "GE-Proton"})
+    assert steps == ["boot.download", "boot.prepare"]
+
+    _file(prefix / "version")
     environment = {"PROTONPATH": "GE-Proton"}
     _prepare(prefix, environment)
-    assert steps == ["Proton"], "nothing to do"
+    assert len(steps) == 2, "nothing to do"
     assert environment == {"PROTONPATH": str(build), "UMU_RUNTIME_UPDATE": "0"}
-
-    with pytest.raises(RetroboxException):
-        _prepare(tmp_path / "new.wine", {"PROTONPATH": "GE-Proton"})
-    assert steps == ["Proton", "Windows prefix"]
 
 
 def test_a_cancelled_update_does_not_stop_the_game(
@@ -186,10 +187,10 @@ def test_a_cancelled_update_does_not_stop_the_game(
     build = _ge_proton(runners, "GE-Proton11-20")
     _runtime(tmp_path, "4.0.1")
     network[RUNTIME] = "4.0.2"
-    _file(tmp_path / "game.wine" / "system.reg")
+    _file(tmp_path / "game.wine" / "version")
     environment = {"PROTONPATH": str(build)}
     _prepare(tmp_path / "game.wine", environment)
-    assert steps == ["Proton"]
+    assert steps == ["boot.download"]
     assert environment["PROTONPATH"] == str(build)
 
 
@@ -249,7 +250,8 @@ def fixture_launch(tmp_path: Path, runners: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(umu_paths, "PREFIXES", tmp_path / "prefixes")
     monkeypatch.setattr(umu_paths, "WINDOWS_ROMS", tmp_path / "roms" / "windows")
     monkeypatch.setattr(umuGenerator, "launcher_environment", lambda *_: {})
-    monkeypatch.setattr(umuGenerator, "_run_step", lambda *_: None)
+    monkeypatch.setattr(umuGenerator, "run_step", lambda *_: None)
+    monkeypatch.setattr(umuGenerator.boot_screen, "open_screen", lambda _: None)
     monkeypatch.setattr(proton_download, "outdated", lambda _: False)
     _build(runners, "GE-Proton10-1")
 

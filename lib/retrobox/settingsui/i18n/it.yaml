@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "Oltre alle installazioni abituali di Steam (e a
 choice.none: Non sincronizzare
 choice.on-base-dir: Nella cartella dei dati
 choice.follow-roms-dir: Nella cartella dei giochi
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Nessun errore. Download di Proton in corso..."
+boot.prepare: "Nessun errore. Preparazione di Windows per il gioco..."
+boot.unpack: "Nessun errore. Estrazione del gioco..."
+boot.start: "Nessun errore. Il gioco si sta avviando..."
+boot.cancel: "Esc o Select: annulla"

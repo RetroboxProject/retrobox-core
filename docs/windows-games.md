@@ -3,8 +3,12 @@
 The `windows` system runs Windows games with [Proton](https://github.com/ValveSoftware/Proton), through
 [umu](https://github.com/Open-Wine-Components/umu-launcher). Retrobox offers to install umu with the first
 game, or do it with `retrobox --install-emulator umu`. When Proton or Steam's runtime is missing, the launch
-downloads it first and shows its progress on the screen: it needs the network and takes a while. The output is
-saved in `windows-setup.log`.
+downloads it first: it needs the network and takes a while.
+
+From the launch to the game's first window, a blue screen shows what is going on: downloads, the changes in the
+prefix and the messages of Proton. It is a fake: nothing has failed. What comes before the game is saved in
+`windows-setup.log`. The windows of the game, and that screen, have the class `steam_app_retrobox` (with a
+`GAMEID` in `autorun.cmd`, the game's have `steam_app_` and that id, without `umu-`).
 
 Each launch also looks for updates of the runtime, and of Proton when the option *Proton version* follows its
 releases. An update can be cancelled: the game starts with what is installed, and the next launch goes on with

@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "Помимо обычных установок 
 choice.none: Не синхронизировать
 choice.on-base-dir: В папку данных
 choice.follow-roms-dir: В папку игр
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Ошибки нет. Загрузка Proton..."
+boot.prepare: "Ошибки нет. Подготовка Windows к игре..."
+boot.unpack: "Ошибки нет. Распаковка игры..."
+boot.start: "Ошибки нет. Игра запускается..."
+boot.cancel: "Esc или Select: отмена"

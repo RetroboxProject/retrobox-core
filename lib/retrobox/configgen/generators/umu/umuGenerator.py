@@ -20,7 +20,6 @@ from __future__ import annotations
 import logging
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -31,8 +30,9 @@ from retrobox.configgen import Command
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.generators.Generator import Generator
 from retrobox.configgen.utils.pc_launchers import launcher_environment
+from retrobox.launcher import boot_screen
+from retrobox.launcher.process import run_step
 from retrobox.paths import LOGS
-from retrobox.utils.task_screen import EXIT_DECLINED, EXIT_FAILED, EXIT_INSTALLED, run_task
 
 from . import umu_autorun, umu_dxvk, umu_paths
 from .umu_options import option_environment
@@ -50,25 +50,23 @@ INSTALLERS_SYSTEM: Final = "windows_installers"
 EXIT_TIMEOUT: Final = 10.0
 """Seconds a Windows game has to quit after SIGTERM."""
 
+_LOG: Final = LOGS / "windows-setup.log"
+
+_GAME_ID: Final = "retrobox"
+"""umu's id of a game without one. Any but umu's own ("default"), with which each window
+would have the class of its program: Proton gives all of them ``steam_app_<id>``."""
+
 _SEVEN_ZIP: Final = ("7zz", "7z", "7za")
 
 
-def _run_step(label: str, command: Sequence[str], check: Path) -> None:
-    """Run a slow preparation step, on the overlay's task screen when there is one.
+def _run_step(headline: str, command: Sequence[str]) -> None:
+    """Run a slow preparation step, shown on the boot screen.
 
     Raises:
         RetroboxException: The step failed or was cancelled.
     """
-    status = run_task(
-        label, LOGS / "windows-setup.log", command, check=check, download=True, hold=True
-    )
-    if status in (EXIT_DECLINED, EXIT_FAILED):
-        raise RetroboxException(f"{label} failed: see windows-setup.log")
-    if status != EXIT_INSTALLED:
-        try:
-            subprocess.run(list(command), check=True)
-        except (OSError, subprocess.CalledProcessError) as err:
-            raise RetroboxException(f"{label} failed: {err}") from err
+    boot_screen.headline(headline, can_cancel=True)
+    run_step(command, _LOG)
 
 
 def _unpack_wtgz(archive: Path, prefix: Path) -> None:
@@ -78,9 +76,9 @@ def _unpack_wtgz(archive: Path, prefix: Path) -> None:
     prefix.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=".unpack-", dir=prefix.parent))
     try:
-        subprocess.run(["tar", "-xzf", str(archive), "-C", str(work)], check=True)
+        _run_step("boot.unpack", ["tar", "-xvzf", str(archive), "-C", str(work)])
         work.rename(prefix)
-    except (OSError, subprocess.CalledProcessError) as err:
+    except OSError as err:
         raise RetroboxException(f"Cannot unpack {archive.name}: {err}") from err
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -125,6 +123,8 @@ class UmuGenerator(Generator):
         prefix = self._prefix_of(system, rom, installing)
         self._prefix = prefix
 
+        _LOG.unlink(missing_ok=True)
+        boot_screen.open_screen(f"steam_app_{_GAME_ID}")
         environment = self._environment(system, playersControllers, prefix)
         if rom.suffix.lower() == ".wtgz" and not installing:
             _unpack_wtgz(rom, prefix)
@@ -149,6 +149,7 @@ class UmuGenerator(Generator):
             arguments = [*_virtual_desktop(gameResolution), *arguments]
 
         environment["STEAM_COMPAT_INSTALL_PATH"] = str(directory)
+        boot_screen.game_starts()
         # the launcher starts the command from the current folder
         os.chdir(directory)
         return Command.Command(array=[umu, *arguments], env=environment)
@@ -161,7 +162,7 @@ class UmuGenerator(Generator):
             **option_environment(system.config),
             "PROTONPATH": proton.resolve(str(system.config.get_str("wine-runner", "auto"))),
             "WINEPREFIX": str(prefix),
-            "GAMEID": "umu-default",
+            "GAMEID": f"umu-{_GAME_ID}",
         }
 
     @staticmethod
@@ -196,10 +197,11 @@ class UmuGenerator(Generator):
             RetroboxException: Something the game needs is missing.
         """
         value = environment["PROTONPATH"]
-        registry = prefix / "system.reg"
+        # Proton writes it once the prefix is its own: a system.reg may be another Wine's
+        made = prefix / "version"
         ready = proton_download.ready(value)
         update = not ready or proton_download.outdated(value)
-        if update or not registry.exists():
+        if update or not made.exists():
             prefix.mkdir(parents=True, exist_ok=True)
             # not umu's "createprefix": it runs no program, so Proton always ends with an error
             command = [
@@ -207,10 +209,10 @@ class UmuGenerator(Generator):
                 sys.executable, "-m", "retrobox.proton_download", value, umu, "cmd", "/c", "exit",
             ]
             try:
-                _run_step("Proton" if update else "Windows prefix", command, registry)
+                _run_step("boot.download" if update else "boot.prepare", command)
             except RetroboxException:
                 # an update can wait: the game runs with what is installed
-                if not ready or not registry.exists():
+                if not ready or not made.exists():
                     raise
                 _logger.warning("Proton was not updated")
         runner = proton.local_build(value)
@@ -257,10 +259,9 @@ class UmuGenerator(Generator):
             shutil.rmtree(disc, ignore_errors=True)
             disc.mkdir(parents=True)
             _run_step(
-                "Disc image",
+                "boot.unpack",
                 ["sh", "-c", '"$1" x -y -o"$2" "$3" && : > "$4"', "sh",
                  seven_zip, str(disc), str(rom), str(done)],
-                done,
             )
         # the disc stays in D: for the installers (and games) that look for it
         drive = prefix / "dosdevices" / "d:"

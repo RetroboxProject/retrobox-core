@@ -82,3 +82,10 @@ environ.STEAM_LIBRARY_DIR.help: "En plus des installations habituelles de Steam 
 choice.none: Ne pas synchroniser
 choice.on-base-dir: Dans le dossier des données
 choice.follow-roms-dir: Dans le dossier des jeux
+
+# the screen of a Windows game that is starting (retrobox.bsod)
+boot.download: "Tout va bien. Téléchargement de Proton..."
+boot.prepare: "Tout va bien. Préparation de Windows pour le jeu..."
+boot.unpack: "Tout va bien. Décompression du jeu..."
+boot.start: "Tout va bien. Le jeu démarre..."
+boot.cancel: "Échap ou Select : annuler"

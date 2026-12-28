@@ -16,13 +16,13 @@ from pathlib import Path
 from retrobox.configgen import profiler
 from retrobox.configgen.exceptions import BaseRetroboxException, RetroboxException
 from retrobox.configgen.utils.logger import setup_logging
+from retrobox.launcher import boot_screen
 from retrobox.launcher.cli import MAX_PLAYERS, build_argument_parser
 from retrobox.launcher.hooks import call_retrohook
 from retrobox.launcher.launch_phase import end_launch, start_launch
 from retrobox.launcher.process import install_interrupt_handler, normalize_exit_code
 from retrobox.launcher.runner import run_rom
 from retrobox.paths import LOGS
-from retrobox.utils import task_screen
 
 __all__ = ["call_retrohook", "launch"]
 
@@ -39,7 +39,7 @@ def launch() -> None:
     try:
         _launch()
     finally:
-        task_screen.release()
+        boot_screen.close()
         end_launch()
 
 
