@@ -59,7 +59,9 @@ def _run_step(label: str, command: Sequence[str], check: Path) -> None:
     Raises:
         RetroboxException: The step failed or was cancelled.
     """
-    status = run_task(label, LOGS / "windows-setup.log", command, check=check, download=True)
+    status = run_task(
+        label, LOGS / "windows-setup.log", command, check=check, download=True, hold=True
+    )
     if status in (EXIT_DECLINED, EXIT_FAILED):
         raise RetroboxException(f"{label} failed: see windows-setup.log")
     if status != EXIT_INSTALLED:

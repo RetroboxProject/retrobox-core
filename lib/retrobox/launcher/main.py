@@ -22,6 +22,7 @@ from retrobox.launcher.launch_phase import end_launch, start_launch
 from retrobox.launcher.process import install_interrupt_handler, normalize_exit_code
 from retrobox.launcher.runner import run_rom
 from retrobox.paths import LOGS
+from retrobox.utils import task_screen
 
 __all__ = ["call_retrohook", "launch"]
 
@@ -38,6 +39,7 @@ def launch() -> None:
     try:
         _launch()
     finally:
+        task_screen.release()
         end_launch()
 
 

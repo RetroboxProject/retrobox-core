@@ -42,6 +42,7 @@ DEFAULT_OWN_APP_IDS: Final = (
     "retrobox-emulationstation",
     "emulationstation",
     "retrobox-overlay",
+    "retrobox-task",
     "retrobox",
 )
 # EmulationStation's window on a wlroots compositor, where a window has no process
