@@ -2,13 +2,19 @@ from __future__ import annotations
 
 import os
 import re
+from typing import TYPE_CHECKING
 
 from retrobox.configgen import Command
 from retrobox.configgen.controller import Controller, generate_sdl_game_controller_config
 from retrobox.configgen.generators.Generator import Generator
 from retrobox.configgen.generators.scummvm.scummvm_paths import _SCUMMVM_EXTRA, _SCUMMVM_SAVES, _SCUMMVM_XDG, SCUMMVM, SCUMMVM_CFG
+from retrobox.configgen.hotkeys import HotkeyAction, Keys
 from retrobox.paths import CACHE, LOGS, SCREENSHOTS, ensure_parents_and_open, mkdir_if_not_exists
 from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
+
+if TYPE_CHECKING:
+    from retrobox.configgen.Emulator import Emulator
+    from retrobox.configgen.hotkeys import Bindings
 
 
 class ScummVMGenerator(Generator):
@@ -106,6 +112,15 @@ class ScummVMGenerator(Generator):
                 "SDL_GAMECONTROLLERCONFIG": generate_sdl_game_controller_config(playersControllers)
             }
         )
+
+    def overlay_menu(self, system: Emulator) -> bool:
+        """ScummVM's global main menu is the overlay's "Emulator menu" entry."""
+        return True
+
+    def hotkey_bindings(self, system: Emulator) -> Bindings:
+        """The global main menu on Ctrl+F5, pressed by the overlay's Menu entry
+        (no hotkey combination opens it: it would collide with the overlay's)."""
+        return {HotkeyAction.MENU: Keys(("KEY_LEFTCTRL", "KEY_F5"))}
 
     def getInGameRatio(self, config, gameResolution, rom):
         if config.get("scumm_stretch") in ["fit_force_aspect", "pixel-perfect"]:

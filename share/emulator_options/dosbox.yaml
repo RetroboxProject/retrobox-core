@@ -1,6 +1,7 @@
 emulator_name: dosbox
 features:
   - padtokeyboard
+  - osk
 sharedFeatures:
   - power_profile
   - videomode

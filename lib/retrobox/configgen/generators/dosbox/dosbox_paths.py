@@ -9,4 +9,4 @@ _DOSBOX_XDG: Final = _DOSBOX_DIR
 _DOSBOX_CFGDIR: Final = _DOSBOX_XDG / 'dosbox'
 # Use a separate file from dosbox.conf to avoid overwriting by dosbox
 DOSBOX_CFG: Final = _DOSBOX_CFGDIR / 'dosbox-custom.conf'
-DOSBOX: Final = EmulatorBinary("dosbox", ("dosbox",), appimage=False)
+DOSBOX: Final = EmulatorBinary("dosbox", ("dosbox",), installer="dosbox", appimage=False)

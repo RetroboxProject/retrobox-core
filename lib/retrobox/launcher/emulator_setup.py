@@ -61,6 +61,7 @@ _INSTALLABLE: Final[dict[str, Installable]] = {
     "cemu": Installable("cemu", "Cemu", "cemu.cemuPaths", "CEMU"),
     "dolphin": _DOLPHIN,
     "dolphin-emu": _DOLPHIN,
+    "dosbox": Installable("dosbox", "DOSBox", "dosbox.dosbox_paths", "DOSBOX"),
     "eden": _EDEN,
     "eden-emu": _EDEN,
     "flycast": Installable("flycast", "Flycast", "flycast.flycastPaths", "FLYCAST"),
@@ -75,6 +76,7 @@ _INSTALLABLE: Final[dict[str, Installable]] = {
     "rpcs3": Installable("rpcs3", "RPCS3", "rpcs3.rpcs3Paths", "RPCS3"),
     "ryujinx": _RYUJINX,
     "ryujinx-emu": _RYUJINX,
+    "scummvm": Installable("scummvm", "ScummVM", "scummvm.scummvm_paths", "SCUMMVM"),
     "keisho": Installable("keisho", "Keisho", "keisho.keisho_paths", "KEISHO"),
     # EmulationStation's Kodi app (Kodi.kodi) asks for it: the Flatpak
     # on x86_64, a build elsewhere; its data is in ~/.kodi or the Flatpak's, not app/

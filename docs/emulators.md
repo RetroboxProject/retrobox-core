@@ -37,7 +37,7 @@ Retrobox uses the first one that it finds:
 2. An AppImage of yours in `~/Applications`, `~/AppImages` or `~/.local/bin`.
 3. The one of your distribution.
 
-This is how Azahar, DOSBox, MAME, melonDS, ScummVM and shadPS4 work, which have no installer here. RetroArch,
+This is how Azahar, MAME, melonDS and shadPS4 work, which have no installer here. RetroArch,
 Redream, Supermodel and Keisho have to be Retrobox's. The ones of Flatpak are not used (but Kodi), as they do
 not see the settings that Retrobox writes.
 

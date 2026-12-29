@@ -1,6 +1,7 @@
 emulator_name: scummvm
 features:
   - padtokeyboard
+  - osk
 sharedFeatures:
   - power_profile
   - videomode

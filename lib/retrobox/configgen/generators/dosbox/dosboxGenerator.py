@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..Generator import Generator
-from .dosbox_paths import DOSBOX, DOSBOX_CFG
+from .dosbox_paths import _DOSBOX_XDG, DOSBOX, DOSBOX_CFG
 from ...utils.configparser import CaseSensitiveConfigParser
 
 from ... import Command
@@ -64,4 +64,14 @@ class DosBoxGenerator(Generator):
             "-conf", DOSBOX_CFG
         ])
 
-        return Command.Command(array=commandArray)
+        # DOSBox keeps its own configuration (dosbox.conf, the mapper file)
+        # under XDG_CONFIG_HOME/dosbox: pointed at Retrobox's config folder
+        # (see patches/dosbox), so it is kept with the other emulators'
+        return Command.Command(
+            array=commandArray,
+            env={"XDG_CONFIG_HOME": str(_DOSBOX_XDG)},
+        )
+
+    def writesToRom(self, config):
+        """DOS games write their saves next to their files."""
+        return True
