@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from retrobox.paths import configure_emulator
+from retrobox.paths import configure_emulator, ensure_parents_and_open
 
 from ..Generator import Generator
 from .dosbox_paths import _DOSBOX_XDG, DOSBOX, DOSBOX_CFG
@@ -44,7 +44,7 @@ class DosBoxGenerator(Generator):
         ini_settings.set("cpu", "cycles", system.config.get("dosbox_cpu_cycles", "auto"))
 
         # save
-        with DOSBOX_CFG.open('w') as config:
+        with ensure_parents_and_open(DOSBOX_CFG, 'w') as config:
             ini_settings.write(config)
 
         commandArray: list[str | Path] = [
