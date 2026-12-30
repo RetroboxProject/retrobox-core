@@ -42,6 +42,7 @@ jobs:
           for _ in 1 2; do bash install.sh --prerelease; done
           retrobox --version
           retrobox --components
+          test -x /usr/local/bin/retrobox-emukill
           # (these images have not the libraries of a desktop to run it)
           test -x /usr/local/bin/retrobox-overlay
 

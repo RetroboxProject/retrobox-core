@@ -113,9 +113,9 @@ ask_layout() {
             read -r -u 3 answer
             [[ -n "${answer}" ]] || die "no folder was given"
             PREFIX="$(absolute "${answer/#\~/${HOME}}")"
-            printf 'Set up the system too (udev rules, input group, MangoHud), with sudo? [Y/n]: ' >&3
+            printf 'Set up the system too (udev rules, input group, MangoHud), with sudo? [y/N]: ' >&3
             read -r -u 3 answer
-            [[ "${answer}" != [nN]* ]] || USER_MODE=1
+            [[ "${answer}" == [yY]* ]] || USER_MODE=1
             ;;
         *) die "not an option: ${answer}" ;;
     esac
@@ -327,6 +327,7 @@ install_core() {
     "${SUDO[@]}" mv "${new}" "${PREFIX}"
 
     link "${PREFIX}/bin/retrobox" "${BIN_DIR}/retrobox"
+    link "${PREFIX}/bin/retrobox-emukill" "${BIN_DIR}/retrobox-emukill"
     link "${PREFIX}/bin/retrobox-winetricks" "${BIN_DIR}/retrobox-winetricks"
     # (the keys of the volume of a console open it, out of Retrobox)
     link "${PREFIX}/components/overlay/bin/retrobox-overlay" "${BIN_DIR}/retrobox-overlay"
