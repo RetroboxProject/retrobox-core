@@ -34,6 +34,9 @@ Options:
                     ~/.local/share/retrobox.
   -h, --help
 
+What needs root asks for the password once, with pkexec or else sudo (RETROBOX_ELEVATE=sudo
+picks one).
+
 Without --prefix, it updates the installation that there is (the one of the retrobox command)
 and, if there is none and no --user, it asks where to put it (/opt/retrobox with no terminal).
 EOF
@@ -45,7 +48,9 @@ PREFIX=""
 USER_MODE=0
 UNINSTALL=0
 CHECK=0
-SUDO=()
+AS_ROOT=()
+# Runs a command without its error messages, also through AS_ROOT
+QUIET=(sh -c 'exec "$@" 2>/dev/null' sh)
 
 log() { printf '==> %s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -113,7 +118,7 @@ ask_layout() {
             read -r -u 3 answer
             [[ -n "${answer}" ]] || die "no folder was given"
             PREFIX="$(absolute "${answer/#\~/${HOME}}")"
-            printf 'Set up the system too (udev rules, input group, MangoHud), with sudo? [y/N]: ' >&3
+            printf 'Set up the system too (udev rules, input group, MangoHud), as root? [y/N]: ' >&3
             read -r -u 3 answer
             [[ "${answer}" == [yY]* ]] || USER_MODE=1
             ;;
@@ -140,6 +145,31 @@ choose_layout() {
     fi
 }
 
+# Opens the shell of root that as_root uses. pkexec asks for the password each time it is run,
+# so it is run only once.
+open_root_shell() {
+    local elevate="${RETROBOX_ELEVATE:-}"
+    [[ -n "${elevate}" ]] || elevate="$(command -v pkexec || command -v sudo)" ||
+        die "run it as root, or install pkexec or sudo (or --user, without root)"
+    # (bash closes these pipes in the programs it starts: they do not get the shell)
+    coproc ROOT_SHELL { exec "${elevate}" bash -c 'echo ready; exec bash --norc --noprofile'; }
+    ROOT_FDS=("${ROOT_SHELL[@]}")
+    { read -r _ <&"${ROOT_FDS[0]}"; } 2>/dev/null || die "it needs root, and the password was not given"
+}
+
+# as_root COMMAND...: run it in that shell. Its output goes to stderr; its status is returned.
+# Not from a subshell or a pipe: bash closes the pipes of the shell there.
+as_root() {
+    local status
+    ((${#ROOT_FDS[@]})) || open_root_shell
+    {
+        printf '%q ' "$@"
+        printf '</dev/null >&2; echo $?\n'
+    } >&"${ROOT_FDS[1]}"
+    read -r status <&"${ROOT_FDS[0]}" || die "the shell of root has ended"
+    return "${status}"
+}
+
 get() { curl -fsSL --retry 3 "$@"; }
 
 # Of retrobox-mangohud, which has its own installer
@@ -153,9 +183,10 @@ RELEASES_DIR=/etc/retrobox/releases.d
 # Whether files can be made in a folder (in its nearest parent that exists). Tried, as the
 # permissions say nothing in a read-only mount.
 can_write() {
-    local dir="$1" probe
+    local dir="$1"
     while [[ ! -d "${dir}" ]]; do dir="$(dirname "${dir}")"; done
-    probe="$("${SUDO[@]}" mktemp "${dir}/.retrobox-XXXXXX" 2>/dev/null)" && "${SUDO[@]}" rm -f "${probe}"
+    # shellcheck disable=SC2016  # expanded by that sh
+    "${AS_ROOT[@]}" sh -c 'probe="$(mktemp "$1/.retrobox-XXXXXX" 2>/dev/null)" && rm -f "${probe}"' sh "${dir}"
 }
 
 set_layout() {
@@ -201,22 +232,22 @@ PY
 # Lets the system see the udev rules and the menu entry (what there is of it).
 refresh() {
     if ((USER_MODE == 0)) && command -v udevadm >/dev/null; then
-        "${SUDO[@]}" udevadm control --reload-rules 2>/dev/null || true
-        "${SUDO[@]}" udevadm trigger --action=change \
-            --subsystem-match=input --subsystem-match=hidraw --subsystem-match=misc 2>/dev/null || true
+        "${AS_ROOT[@]}" "${QUIET[@]}" udevadm control --reload-rules || true
+        "${AS_ROOT[@]}" "${QUIET[@]}" udevadm trigger --action=change \
+            --subsystem-match=input --subsystem-match=hidraw --subsystem-match=misc || true
     fi
-    "${SUDO[@]}" touch "${SHARE_DIR}/icons/hicolor" 2>/dev/null || true
-    "${SUDO[@]}" update-desktop-database -q "${SHARE_DIR}/applications" 2>/dev/null || true
+    "${AS_ROOT[@]}" "${QUIET[@]}" touch "${SHARE_DIR}/icons/hicolor" || true
+    "${AS_ROOT[@]}" "${QUIET[@]}" update-desktop-database -q "${SHARE_DIR}/applications" || true
 }
 
 uninstall() {
     local file
     [[ -f "${MANIFEST}" ]] || die "there is nothing of this script in ${PREFIX}"
     check_user_dirs "${PREFIX}"
-    while IFS= read -r file; do "${SUDO[@]}" rm -f "${file}"; done <"${MANIFEST}"
-    "${SUDO[@]}" rm -rf "${PREFIX}"
+    while IFS= read -r file; do "${AS_ROOT[@]}" rm -f "${file}"; done <"${MANIFEST}"
+    "${AS_ROOT[@]}" rm -rf "${PREFIX}"
     if ((USER_MODE == 0)) && [[ -x "${MANGOHUD}/install.sh" ]]; then
-        "${SUDO[@]}" "${MANGOHUD}/install.sh" --uninstall
+        "${AS_ROOT[@]}" "${MANGOHUD}/install.sh" --uninstall
     fi
     refresh
     log "Removed. Your data is still in ~/.config/retrobox and ~/.local/share/retrobox"
@@ -294,12 +325,12 @@ make_venv() {
 
 # link TARGET FILE, put SOURCE FILE: something out of the folder, which --uninstall removes.
 link() {
-    "${SUDO[@]}" mkdir -p "$(dirname "$2")"
-    "${SUDO[@]}" ln -sfn "$1" "$2"
+    "${AS_ROOT[@]}" mkdir -p "$(dirname "$2")"
+    "${AS_ROOT[@]}" ln -sfn "$1" "$2"
     echo "$2" >>"${WORK}/manifest"
 }
 put() {
-    "${SUDO[@]}" install -D -m 644 "$1" "$2"
+    "${AS_ROOT[@]}" install -D -m 644 "$1" "$2"
     echo "$2" >>"${WORK}/manifest"
 }
 
@@ -311,8 +342,8 @@ install_core() {
     # what there is stays in its place until the new one is complete
     log "Downloading Retrobox ${version}"
     : >"${WORK}/manifest"
-    "${SUDO[@]}" rm -rf "${new}"
-    "${SUDO[@]}" install -d -o "$(id -u)" "${new}"
+    "${AS_ROOT[@]}" rm -rf "${new}"
+    "${AS_ROOT[@]}" install -d -o "$(id -u)" "${new}"
     get "${GITHUB}/RetroboxProject/retrobox-core/archive/refs/tags/${tag}.tar.gz" | tar -xz --strip-components=1 -C "${new}"
     echo "${version}" >"${new}/VERSION"
     log "Making its virtual environment"
@@ -322,9 +353,9 @@ install_core() {
         [[ ! -d "${dir}" ]] || cp -a "${dir}" "${new}/components/"
     done
     chmod -R a+rX,go-w "${new}"
-    ((USER_MODE)) || "${SUDO[@]}" chown -R root:root "${new}"
-    "${SUDO[@]}" rm -rf "${PREFIX}"
-    "${SUDO[@]}" mv "${new}" "${PREFIX}"
+    ((USER_MODE)) || "${AS_ROOT[@]}" chown -R root:root "${new}"
+    "${AS_ROOT[@]}" rm -rf "${PREFIX}"
+    "${AS_ROOT[@]}" mv "${new}" "${PREFIX}"
 
     link "${PREFIX}/bin/retrobox" "${BIN_DIR}/retrobox"
     link "${PREFIX}/bin/retrobox-emukill" "${BIN_DIR}/retrobox-emukill"
@@ -341,7 +372,7 @@ install_core() {
     if ((USER_MODE == 0)); then
         for file in "${PREFIX}"/system/udev/*.rules; do put "${file}" "/etc/udev/rules.d/${file##*/}"; done
         put "${PREFIX}/system/modules-load.d/retrobox.conf" /etc/modules-load.d/retrobox.conf
-        "${SUDO[@]}" modprobe uinput 2>/dev/null || true
+        "${AS_ROOT[@]}" "${QUIET[@]}" modprobe uinput || true
         # what the installers of the emulators say when they ask for the password
         policy=/usr/share/polkit-1/actions/org.retroboxproject.core.policy
         if can_write "$(dirname "${policy}")"; then
@@ -349,9 +380,9 @@ install_core() {
             put "${WORK}/policy" "${policy}"
         fi
         # RetroArch reads the keyboard as a member of this group
-        "${SUDO[@]}" "${PREFIX}/libexec/retrobox-input-group" || warn "could not add your user to the input group"
+        "${AS_ROOT[@]}" "${PREFIX}/libexec/retrobox-input-group" || warn "could not add your user to the input group"
     fi
-    "${SUDO[@]}" install -m 644 "${WORK}/manifest" "${MANIFEST}"
+    "${AS_ROOT[@]}" install -m 644 "${WORK}/manifest" "${MANIFEST}"
     refresh
     [[ ":${PATH}:" == *":${BIN_DIR}:"* ]] || warn "${BIN_DIR} is not in your PATH"
 }
@@ -363,14 +394,14 @@ install_mangohud() {
     log "Downloading MangoHud, for the bezels"
     download "$1" "${file}"
     tar -xzf "${WORK}/files/${file}" -C "${WORK}"
-    "${SUDO[@]}" "${WORK}/retrobox-mangohud/install.sh"
+    "${AS_ROOT[@]}" "${WORK}/retrobox-mangohud/install.sh"
 }
 
 # install_appimages URL...: retrostation and the overlay.
 install_appimages() {
     log "Downloading ${*##*/}"
-    "${SUDO[@]}" env PYTHONPATH="${PREFIX}/lib" "${PREFIX}/venv/bin/python3" -m retrobox.components install "$@"
-    "${SUDO[@]}" chmod -R a+rX,go-w "${PREFIX}/components"
+    "${AS_ROOT[@]}" env PYTHONPATH="${PREFIX}/lib" "${PREFIX}/venv/bin/python3" -m retrobox.components install "$@"
+    "${AS_ROOT[@]}" chmod -R a+rX,go-w "${PREFIX}/components"
 }
 
 # install_console URL...: the packages of these releases that there are in the console, and the
@@ -393,9 +424,9 @@ install_console() {
         done < <(get "${url}/SHA256SUMS")
         download "${url}" "${files[@]}"
     done
-    "${SUDO[@]}" apt-get update
+    "${AS_ROOT[@]}" apt-get update
     # (the configuration files that were changed by hand stay)
-    "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    "${AS_ROOT[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
         "${WORK}"/files/*.deb
     [[ -z "${CONSOLE}" ]] || log "Restart the computer to start the ${CONSOLE} session"
@@ -410,7 +441,7 @@ install_all() {
     # (MangoHud goes in /opt, which some systems cannot write to)
     if ((USER_MODE == 0)) && [[ "${PREFIX}" != /var/opt/retrobox || /opt -ef /var/opt ]]; then
         projects+=(retrobox-mangohud)
-        [[ -z "${CONSOLE}" || "${PRERELEASE}" -eq 0 ]] || "${SUDO[@]}" install -D -m 644 /dev/null "${PRERELEASES_FILE}"
+        [[ -z "${CONSOLE}" || "${PRERELEASE}" -eq 0 ]] || "${AS_ROOT[@]}" install -D -m 644 /dev/null "${PRERELEASES_FILE}"
         [[ ! -e "${PRERELEASES_FILE}" ]] || PRERELEASE=1
         if [[ -n "${CONSOLE}" || -n "$(installed_version retrobox-console-settings)" ]]; then
             projects+=(retrobox-console-settings retrobox-greeter)
@@ -458,8 +489,8 @@ main() {
         die "--console is only for Debian"
     choose_layout
     if ((EUID != 0 && USER_MODE == 0 && CHECK == 0)); then
-        command -v sudo >/dev/null || die "run it as root, or install sudo (or --user, without root)"
-        SUDO=(sudo)
+        AS_ROOT=(as_root)
+        ROOT_FDS=()
     fi
     WORK="$(mktemp -d)"
     trap 'rm -rf "${WORK}"' EXIT

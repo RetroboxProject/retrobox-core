@@ -37,10 +37,13 @@ It runs the installer again, which only downloads what has a new version.
 
 | Options | Folder | Commands and menu entry | udev rules, `input` group, MangoHud |
 |---|---|---|---|
-| none | `/opt/retrobox` | `/usr/local` | Yes, with `sudo` |
+| none | `/opt/retrobox` | `/usr/local` | Yes |
 | `--user` | `~/.local/lib/retrobox` | `~/.local` | No |
-| `--prefix DIR` | `DIR` | `/usr/local` | Yes, with `sudo` |
+| `--prefix DIR` | `DIR` | `/usr/local` | Yes |
 | `--prefix DIR --user` | `DIR` | `~/.local` | No |
+
+What needs root asks for the password once, with `pkexec` (with `sudo` if there is no `pkexec`, or with
+`RETROBOX_ELEVATE=sudo`).
 
 `DIR` has to be empty or not exist yet: each update replaces it as a whole, so your games and settings cannot be in it.
 Running the installer again updates the installation of the `retrobox` command, wherever it is. `--console` is always in
