@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from retrobox.paths import configure_emulator
+
 from ..Generator import Generator
 from .dosbox_paths import _DOSBOX_XDG, DOSBOX, DOSBOX_CFG
 from ...utils.configparser import CaseSensitiveConfigParser
@@ -50,14 +52,19 @@ class DosBoxGenerator(Generator):
             "-fullscreen",
             # This loads _CONFIG_DIR / dosbox.conf
             "-userconf",
-            "-exit",
-            game_bat_file,
-            "-c", f"""set ROOT={rom}""",
         ]
 
-        if game_cfg_file.exists():
-            # Then load gameConfFile if it exists
-            commandArray.extend(['-conf', game_cfg_file])
+        # a ".menu" entry (the emuconfig system) opens DOSBox's own shell,
+        # without a game
+        if not configure_emulator(rom):
+            commandArray.extend([
+                "-exit",
+                game_bat_file,
+                "-c", f"""set ROOT={rom}""",
+            ])
+            if game_cfg_file.exists():
+                # Then load gameConfFile if it exists
+                commandArray.extend(['-conf', game_cfg_file])
 
         commandArray.extend([
             # Then load _CUSTOM_CONFIG after all the others

@@ -9,7 +9,14 @@ from retrobox.configgen.controller import Controller, generate_sdl_game_controll
 from retrobox.configgen.generators.Generator import Generator
 from retrobox.configgen.generators.scummvm.scummvm_paths import _SCUMMVM_EXTRA, _SCUMMVM_SAVES, _SCUMMVM_XDG, SCUMMVM, SCUMMVM_CFG
 from retrobox.configgen.hotkeys import HotkeyAction, Keys
-from retrobox.paths import CACHE, LOGS, SCREENSHOTS, ensure_parents_and_open, mkdir_if_not_exists
+from retrobox.paths import (
+    CACHE,
+    LOGS,
+    SCREENSHOTS,
+    configure_emulator,
+    ensure_parents_and_open,
+    mkdir_if_not_exists,
+)
 from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
 
 if TYPE_CHECKING:
@@ -93,12 +100,13 @@ class ScummVMGenerator(Generator):
 
         commandArray.extend(
             [f"--joystick={id}",
-            f"--screenshotspath={SCREENSHOTS}",
+            f"--screenshotpath={SCREENSHOTS}",
             f"--extrapath={_SCUMMVM_EXTRA}",
-            f"--savepath={_SCUMMVM_SAVES}",
-            f"--path={rom_path}",
-            f"{target}"]
+            f"--savepath={_SCUMMVM_SAVES}"]
         )
+        # a ".menu" entry (the emuconfig system) opens the launcher, without a game
+        if not configure_emulator(rom):
+            commandArray.extend([f"--path={rom_path}", f"{target}"])
 
         # Determine SDL Video Driver
         sdl_videodriver = "wayland" if "WAYLAND_DISPLAY" in os.environ else "x11"
