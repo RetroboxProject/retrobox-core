@@ -26,15 +26,22 @@ Options:
                     come with the ones of the system: retrobox-update.
   --prerelease      the build of the last push, if it is newer than the last release
   --check           say what there is to install or update, and nothing else
-  --user            under ~/.local, without root: no udev rules, no MangoHud
-  --uninstall       remove it (with --user, if it was with it). Your data stays:
-                    ~/.config/retrobox and ~/.local/share/retrobox.
+  --user            without root (no udev rules, no MangoHud), by default in
+                    ~/.local/lib/retrobox
+  --prefix DIR      in DIR, a folder of its own: empty or not there yet. With --user too,
+                    without root. Not with --console, which is always in /opt/retrobox.
+  --uninstall       remove it. Your data stays: ~/.config/retrobox and
+                    ~/.local/share/retrobox.
   -h, --help
+
+Without --prefix, it updates the installation that there is (the one of the retrobox command)
+and, if there is none and no --user, it asks where to put it (/opt/retrobox with no terminal).
 EOF
 }
 
 CONSOLE=""
 PRERELEASE=0
+PREFIX=""
 USER_MODE=0
 UNINSTALL=0
 CHECK=0
@@ -54,6 +61,11 @@ parse_args() {
                 ;;
             --prerelease) PRERELEASE=1 ;;
             --user) USER_MODE=1 ;;
+            --prefix)
+                [[ -n "${2:-}" ]] || die "--prefix needs a folder"
+                PREFIX="$(absolute "$2")"
+                shift
+                ;;
             --check) CHECK=1 ;;
             --uninstall) UNINSTALL=1 ;;
             -h | --help) usage; exit 0 ;;
@@ -61,6 +73,71 @@ parse_args() {
         esac
         shift
     done
+    [[ -z "${CONSOLE}" || (-z "${PREFIX}" && "${USER_MODE}" -eq 0) ]] ||
+        die "--console is for all the users, in /opt/retrobox: without --prefix or --user"
+}
+
+absolute() { realpath -m -- "$1"; }
+
+# The folder of the installation that there is: the one of this script if it is the installed
+# one, else the one of the retrobox command. Nothing if there is none.
+installed_prefix() {
+    local dir command
+    if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
+        dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+        if [[ -f "${dir}/.install-manifest" ]]; then
+            echo "${dir}"
+            return
+        fi
+    fi
+    command="$(command -v retrobox)" || return 0
+    dir="$(dirname "$(dirname "$(readlink -f "${command}")")")"
+    [[ ! -f "${dir}/.install-manifest" ]] || echo "${dir}"
+}
+
+# Asks on the terminal (stdin is the script, with curl | bash). Without one, nothing changes.
+ask_layout() {
+    local answer
+    { exec 3<>/dev/tty; } 2>/dev/null || return 0
+    printf '%s\n' "Where should Retrobox go?" \
+        "  1) /opt/retrobox, for all the users" \
+        "  2) ${HOME}/.local/lib/retrobox, only for you, without root" \
+        "  3) another folder" >&3
+    printf 'Choose [1]: ' >&3
+    read -r -u 3 answer
+    case "${answer:-1}" in
+        1) ;;
+        2) USER_MODE=1 ;;
+        3)
+            printf 'Folder: ' >&3
+            read -r -u 3 answer
+            [[ -n "${answer}" ]] || die "no folder was given"
+            PREFIX="$(absolute "${answer/#\~/${HOME}}")"
+            printf 'Set up the system too (udev rules, input group, MangoHud), with sudo? [Y/n]: ' >&3
+            read -r -u 3 answer
+            [[ "${answer}" != [nN]* ]] || USER_MODE=1
+            ;;
+        *) die "not an option: ${answer}" ;;
+    esac
+    exec 3>&-
+}
+
+# Where it goes: what the options say, else where it is already, else what is answered.
+choose_layout() {
+    local found
+    [[ -z "${CONSOLE}" ]] || return 0
+    if [[ -z "${PREFIX}" ]]; then
+        found="$(installed_prefix)"
+        # (--user does not take over an installation for all the users)
+        ((USER_MODE == 0)) || [[ -O "${found}" ]] || found=""
+        PREFIX="${found}"
+    fi
+    # an installation of your own is updated as one
+    if ((EUID != 0)) && [[ -f "${PREFIX}/.install-manifest" && -O "${PREFIX}" ]]; then
+        USER_MODE=1
+    elif [[ -z "${PREFIX}" ]] && ((USER_MODE + CHECK + UNINSTALL == 0)); then
+        ask_layout
+    fi
 }
 
 get() { curl -fsSL --retry 3 "$@"; }
@@ -84,19 +161,41 @@ can_write() {
 set_layout() {
     BIN_DIR="${HOME}/.local/bin"
     SHARE_DIR="${HOME}/.local/share"
-    if ((USER_MODE)); then
-        PREFIX="${HOME}/.local/opt/retrobox"
-    elif ((CHECK)); then # (only reading, which needs no root)
-        PREFIX=/opt/retrobox
-        [[ ! -d /var/opt/retrobox ]] || PREFIX=/var/opt/retrobox
-    else
-        PREFIX=/opt/retrobox
-        can_write /opt || PREFIX=/var/opt/retrobox
-        can_write "${PREFIX}" || die "neither /opt nor /var/opt can be written to: try --user"
+    if [[ -z "${PREFIX}" ]]; then
+        if ((USER_MODE)); then
+            PREFIX="${HOME}/.local/lib/retrobox"
+        elif ((CHECK)); then # (only reading, which needs no root)
+            PREFIX=/opt/retrobox
+            [[ ! -d /var/opt/retrobox ]] || PREFIX=/var/opt/retrobox
+        else
+            PREFIX=/opt/retrobox
+            can_write /opt || PREFIX=/var/opt/retrobox
+        fi
+    fi
+    ((CHECK)) || can_write "${PREFIX}" || die "${PREFIX} cannot be written to: try --prefix or --user"
+    if ((USER_MODE == 0 && CHECK == 0)); then
         ! can_write /usr/local/bin || BIN_DIR=/usr/local/bin
         ! can_write /usr/local/share || SHARE_DIR=/usr/local/share
     fi
     MANIFEST="${PREFIX}/.install-manifest"
+}
+
+# check_user_dirs TREE: none of your folders may be in ${PREFIX}, which is replaced or removed
+# as a whole. TREE is the Retrobox whose Python says where they are.
+check_user_dirs() {
+    [[ -x "$1/venv/bin/python3" ]] || return 0
+    RETROBOX_ROOTDIR="$1" PYTHONPATH="$1/lib" "$1/venv/bin/python3" -P - "${PREFIX}" <<'PY' || die "move it out first"
+import sys
+from pathlib import Path
+
+from retrobox import paths
+
+prefix = Path(sys.argv[1]).resolve()
+for name in ("CONFIG_DIR", "DATA_DIR", "STATE_DIR", "ROMS", "SAVES", "BIOS"):
+    folder = getattr(paths, name)
+    if folder.resolve().is_relative_to(prefix):
+        sys.exit(f"error: {folder} is in {prefix}, which is replaced or removed as a whole")
+PY
 }
 
 # Lets the system see the udev rules and the menu entry (what there is of it).
@@ -113,6 +212,7 @@ refresh() {
 uninstall() {
     local file
     [[ -f "${MANIFEST}" ]] || die "there is nothing of this script in ${PREFIX}"
+    check_user_dirs "${PREFIX}"
     while IFS= read -r file; do "${SUDO[@]}" rm -f "${file}"; done <"${MANIFEST}"
     "${SUDO[@]}" rm -rf "${PREFIX}"
     if ((USER_MODE == 0)) && [[ -x "${MANGOHUD}/install.sh" ]]; then
@@ -150,6 +250,8 @@ installed_version() {
         *) package_version "${1#*:}" ;;
     esac 2>/dev/null || true
 }
+
+is_empty_dir() { [[ -d "$1" && -r "$1" && -z "$(ls -A "$1")" ]]; }
 
 # newer INSTALLED VERSION: whether VERSION is a later one.
 newer() { [[ "$1" != "$2" && "$(printf '%s\n' "$@" | sort -V | tail -n1)" == "$2" ]]; }
@@ -215,6 +317,7 @@ install_core() {
     echo "${version}" >"${new}/VERSION"
     log "Making its virtual environment"
     make_venv "${new}" "$2"
+    check_user_dirs "${new}"
     for dir in "${PREFIX}"/components/*/; do
         [[ ! -d "${dir}" ]] || cp -a "${dir}" "${new}/components/"
     done
@@ -301,9 +404,10 @@ install_console() {
 install_all() {
     local project package release version installed outdated=0
     local -a projects=(retrobox-core retrostation retrobox-overlay) appimages=() console=()
-    [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] ||
-        die "${PREFIX} is not of this script: remove it first (if it is of a package, with the package manager)"
-    if [[ "${PREFIX}" == /opt/retrobox ]]; then
+    [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] || is_empty_dir "${PREFIX}" ||
+        die "${PREFIX} is not empty nor of this script: use a folder of its own (--prefix), or remove its package"
+    # (MangoHud goes in /opt, which some systems cannot write to)
+    if ((USER_MODE == 0)) && [[ "${PREFIX}" != /var/opt/retrobox || /opt -ef /var/opt ]]; then
         projects+=(retrobox-mangohud)
         [[ -z "${CONSOLE}" || "${PRERELEASE}" -eq 0 ]] || "${SUDO[@]}" install -D -m 644 /dev/null "${PRERELEASES_FILE}"
         [[ ! -e "${PRERELEASES_FILE}" ]] || PRERELEASE=1
@@ -351,6 +455,7 @@ main() {
     family=" ${ID:-} ${ID_LIKE:-} "
     [[ -z "${CONSOLE}" || ("${family}" == *" debian "* && "${family}" != *" ubuntu "*) ]] ||
         die "--console is only for Debian"
+    choose_layout
     if ((EUID != 0 && USER_MODE == 0 && CHECK == 0)); then
         command -v sudo >/dev/null || die "run it as root, or install sudo (or --user, without root)"
         SUDO=(sudo)

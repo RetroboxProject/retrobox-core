@@ -10,8 +10,8 @@ You can [read the script](../install.sh) first. Options go after `bash -s --`:
 curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --console labwc
 ```
 
-Everything goes in `/opt/retrobox`, with a Python of its own, and nothing is taken from the package manager: it works in
-any distribution as recent as Debian 13 (glibc 2.41), also in the ones that cannot be changed (Bazzite, Silverblue,
+The first time, it asks [where to put it](#where-it-goes). It has a Python of its own, and nothing is taken from the
+package manager: it works in any distribution as recent as Debian 13 (glibc 2.41), also in the ones that cannot be changed (Bazzite, Silverblue,
 SteamOS...).
 
 **To update it:**
@@ -28,9 +28,23 @@ It runs the installer again, which only downloads what has a new version.
 |---|---|
 | `--check` | Only say what there is to install or update |
 | `--prerelease` | The [version in development](#the-version-in-development) |
-| `--user` | Without root, in `~/.local` |
-| `--uninstall` | Remove it (with `--user` too, if it was with it) |
+| `--user` | Without root, by default in `~/.local/lib/retrobox` |
+| `--prefix DIR` | In a folder of your choice |
+| `--uninstall` | Remove it |
 | `--console labwc`, `--console openbox` | Only in Debian: make a computer that starts Retrobox and nothing else, with [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings). `retrobox-update` updates it with the rest of the system |
+
+## Where it goes
+
+| Options | Folder | Commands and menu entry | udev rules, `input` group, MangoHud |
+|---|---|---|---|
+| none | `/opt/retrobox` | `/usr/local` | Yes, with `sudo` |
+| `--user` | `~/.local/lib/retrobox` | `~/.local` | No |
+| `--prefix DIR` | `DIR` | `/usr/local` | Yes, with `sudo` |
+| `--prefix DIR --user` | `DIR` | `~/.local` | No |
+
+`DIR` has to be empty or not exist yet: each update replaces it as a whole, so your games and settings cannot be in it.
+Running the installer again updates the installation of the `retrobox` command, wherever it is. `--console` is always in
+`/opt/retrobox`.
 
 ## Bezels outside RetroArch
 
