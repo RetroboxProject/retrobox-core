@@ -46,7 +46,8 @@ def test_bad_command_lines_change_nothing(tmp_path: Path, args: tuple[str, ...])
 
 
 def test_update(tmp_path: Path) -> None:
-    """--update runs the installer that made the install, as it was made; a checkout has none."""
+    """--update and --uninstall run the installer of the install, as it was made; a checkout
+    has none."""
     assert _retrobox(tmp_path, "--update").returncode == 1
 
     install = tmp_path / "install"
@@ -65,6 +66,12 @@ def test_update(tmp_path: Path) -> None:
             capture_output=True, text=True, timeout=60, check=False,
         )
         assert result.stdout.strip() == "options:" + options.strip(), result.stderr
+    result = subprocess.run(
+        [str(install / "bin" / "retrobox"), "--uninstall"],
+        env=sandbox_environment(tmp_path),
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    assert result.stdout.strip() == "options:--uninstall" + user, result.stderr
 
 
 def test_lists(tmp_path: Path) -> None:

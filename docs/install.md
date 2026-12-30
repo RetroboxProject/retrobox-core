@@ -30,7 +30,7 @@ It runs the installer again, which only downloads what has a new version.
 | `--prerelease` | The [version in development](#the-version-in-development) |
 | `--user` | Without root, by default in `~/.local/lib/retrobox` |
 | `--prefix DIR` | In a folder of your choice |
-| `--uninstall` | Remove it |
+| `--uninstall` | [Remove it](#removing-it) |
 | `--console labwc`, `--console openbox` | Only in Debian: make a computer that starts Retrobox and nothing else, with [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings). `retrobox-update` updates it with the rest of the system |
 
 ## Where it goes
@@ -73,10 +73,21 @@ group is enough; many distributions already allow it, for Steam.
 ## Removing it
 
 ```bash
-curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --uninstall
+retrobox --uninstall
 ```
 
-In a console, remove its packages first: `sudo apt remove retrobox-console-settings retrobox-greeter`.
+Run it as yourself, without `sudo`: it asks for the password if it needs it. It removes the program with its
+components, what it put in the system, your emulators (with their Flatpaks), and its logs and cache. It asks before:
 
-Your games and settings stay in `~/.local/share/retrobox`, `~/.config/retrobox` and
-`~/.local/state/retrobox`.
+- purging the `retrobox-*` packages, those of a console;
+- deleting your settings (`~/.config/retrobox`);
+- deleting your data (`~/.local/share/retrobox`, with the saves, BIOS and ROMs in it).
+
+The answer is no unless you type `y`, and with no terminal. ROMs, saves and BIOS in folders of their own are never
+deleted. The `input` group and the system packages that the emulators asked for stay. Other users keep their folders.
+
+Without the `retrobox` command:
+
+```bash
+curl -fsSL https://retroboxproject.github.io/install.sh | bash -s -- --uninstall
+```

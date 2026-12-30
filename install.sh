@@ -30,8 +30,8 @@ Options:
                     ~/.local/lib/retrobox
   --prefix DIR      in DIR, a folder of its own: empty or not there yet. With --user too,
                     without root. Not with --console, which is always in /opt/retrobox.
-  --uninstall       remove it. Your data stays: ~/.config/retrobox and
-                    ~/.local/share/retrobox.
+  --uninstall       remove it, with its components and emulators. It asks about your
+                    settings and your data, which stay unless you say so.
   -h, --help
 
 What needs root asks for the password once, with pkexec or else sudo (RETROBOX_ELEVATE=sudo
@@ -100,6 +100,16 @@ installed_prefix() {
     [[ ! -f "${dir}/.install-manifest" ]] || echo "${dir}"
 }
 
+# confirm QUESTION: asks on the terminal. No without one, and with any answer but y.
+confirm() {
+    local answer
+    { exec 3<>/dev/tty; } 2>/dev/null || return 1
+    printf '%s [y/N]: ' "$1" >&3
+    read -r -u 3 answer
+    exec 3>&-
+    [[ "${answer}" == [yY]* ]]
+}
+
 # Asks on the terminal (stdin is the script, with curl | bash). Without one, nothing changes.
 ask_layout() {
     local answer
@@ -118,9 +128,7 @@ ask_layout() {
             read -r -u 3 answer
             [[ -n "${answer}" ]] || die "no folder was given"
             PREFIX="$(absolute "${answer/#\~/${HOME}}")"
-            printf 'Set up the system too (udev rules, input group, MangoHud), as root? [y/N]: ' >&3
-            read -r -u 3 answer
-            [[ "${answer}" == [yY]* ]] || USER_MODE=1
+            confirm 'Set up the system too (udev rules, input group, MangoHud), as root?' || USER_MODE=1
             ;;
         *) die "not an option: ${answer}" ;;
     esac
@@ -211,11 +219,18 @@ set_layout() {
     MANIFEST="${PREFIX}/.install-manifest"
 }
 
+# retrobox_python TREE ARGS...: the Python of the Retrobox in TREE.
+retrobox_python() {
+    local tree="$1"
+    shift
+    RETROBOX_ROOTDIR="${tree}" PYTHONPATH="${tree}/lib" "${tree}/venv/bin/python3" -P "$@"
+}
+
 # check_user_dirs TREE: none of your folders may be in ${PREFIX}, which is replaced or removed
 # as a whole. TREE is the Retrobox whose Python says where they are.
 check_user_dirs() {
     [[ -x "$1/venv/bin/python3" ]] || return 0
-    RETROBOX_ROOTDIR="$1" PYTHONPATH="$1/lib" "$1/venv/bin/python3" -P - "${PREFIX}" <<'PY' || die "move it out first"
+    retrobox_python "$1" - "${PREFIX}" <<'PY' || die "move it out first"
 import sys
 from pathlib import Path
 
@@ -241,16 +256,54 @@ refresh() {
 }
 
 uninstall() {
-    local file
+    local file status package user_side=0
+    local -a packages=() emulators=() options=()
     [[ -f "${MANIFEST}" ]] || die "there is nothing of this script in ${PREFIX}"
     check_user_dirs "${PREFIX}"
+
+    # everything is asked before anything is removed
+    if ((USER_MODE == 0)) && command -v dpkg-query >/dev/null; then
+        # (the ones of a console, also the removed ones that left their configuration)
+        while read -r status package; do
+            [[ "${status:1:1}" == n ]] || packages+=("${package}")
+        done < <(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'retrobox-*' 2>/dev/null)
+        ((${#packages[@]} == 0)) ||
+            confirm "Purge these packages too: ${packages[*]}? They do not work without Retrobox" ||
+            packages=()
+    fi
+    # (the one installed may be an older one, without it, or broken)
+    if [[ -x "${PREFIX}/venv/bin/python3" && -f "${PREFIX}/lib/retrobox/uninstall.py" ]]; then
+        user_side=1
+        # shellcheck source=/dev/null
+        RETROBOX_PYTHON="${PREFIX}/venv/bin/python3" source "${PREFIX}/tools/lib/paths.sh"
+        ! confirm "Delete your settings (${RETROBOX_CONFIGDIR})?" || options+=(--settings)
+        ! confirm "Delete your data (${RETROBOX_DATADIR}, with the saves, BIOS and ROMs in it)?" ||
+            options+=(--data)
+    else
+        warn "this Retrobox cannot remove your emulators and folders: they are left"
+    fi
+
+    ((${#packages[@]} == 0)) ||
+        "${AS_ROOT[@]}" env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${packages[@]}" ||
+        warn "the packages could not be removed"
+    if ((user_side)); then # (while the program is still there)
+        mapfile -t emulators < <(retrobox_python "${PREFIX}" -m retrobox.uninstall emulators)
+        ((${#emulators[@]} == 0)) || "${PREFIX}/bin/retrobox" --remove-emulator "${emulators[@]}" ||
+            warn "not every emulator could be removed"
+        retrobox_python "${PREFIX}" -m retrobox.uninstall folders "${options[@]}"
+    fi
     while IFS= read -r file; do "${AS_ROOT[@]}" rm -f "${file}"; done <"${MANIFEST}"
     "${AS_ROOT[@]}" rm -rf "${PREFIX}"
     if ((USER_MODE == 0)) && [[ -x "${MANGOHUD}/install.sh" ]]; then
         "${AS_ROOT[@]}" "${MANGOHUD}/install.sh" --uninstall
     fi
+    if ((USER_MODE == 0)) && [[ -e "${PRERELEASES_FILE}" ]]; then
+        "${AS_ROOT[@]}" rm -f "${PRERELEASES_FILE}"
+        # (the rest of /etc/retrobox is the administrator's)
+        "${AS_ROOT[@]}" "${QUIET[@]}" rmdir "$(dirname "${PRERELEASES_FILE}")" || true
+    fi
     refresh
-    log "Removed. Your data is still in ~/.config/retrobox and ~/.local/share/retrobox"
+    log "Retrobox is removed"
 }
 
 # "VERSION URL" of the release of a project to install, and of its files: the last one or,
@@ -342,6 +395,7 @@ install_core() {
     # what there is stays in its place until the new one is complete
     log "Downloading Retrobox ${version}"
     : >"${WORK}/manifest"
+    cat "${MANIFEST}" >"${WORK}/former" 2>/dev/null || true
     "${AS_ROOT[@]}" rm -rf "${new}"
     "${AS_ROOT[@]}" install -d -o "$(id -u)" "${new}"
     get "${GITHUB}/RetroboxProject/retrobox-core/archive/refs/tags/${tag}.tar.gz" | tar -xz --strip-components=1 -C "${new}"
@@ -383,6 +437,12 @@ install_core() {
         "${AS_ROOT[@]}" "${PREFIX}/libexec/retrobox-input-group" || warn "could not add your user to the input group"
     fi
     "${AS_ROOT[@]}" install -m 644 "${WORK}/manifest" "${MANIFEST}"
+    # what a former version linked or copied and this one does not
+    if [[ -s "${WORK}/former" ]]; then
+        while IFS= read -r file; do
+            "${AS_ROOT[@]}" rm -f "${file}" || warn "could not remove ${file}"
+        done < <(grep -Fxv -f "${WORK}/manifest" "${WORK}/former")
+    fi
     refresh
     [[ ":${PATH}:" == *":${BIN_DIR}:"* ]] || warn "${BIN_DIR} is not in your PATH"
 }
@@ -487,6 +547,8 @@ main() {
     family=" ${ID:-} ${ID_LIKE:-} "
     [[ -z "${CONSOLE}" || ("${family}" == *" debian "* && "${family}" != *" ubuntu "*) ]] ||
         die "--console is only for Debian"
+    ((UNINSTALL == 0 || EUID != 0)) || [[ -z "${SUDO_USER:-}${PKEXEC_UID:-}" ]] ||
+        die "uninstall without sudo or pkexec: it asks for the password itself, and your folders are yours"
     choose_layout
     if ((EUID != 0 && USER_MODE == 0 && CHECK == 0)); then
         AS_ROOT=(as_root)

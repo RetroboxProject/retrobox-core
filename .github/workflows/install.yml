@@ -48,7 +48,7 @@ jobs:
 
       - name: Uninstall
         run: |
-          bash install.sh --uninstall
+          retrobox --uninstall
           test ! -e /opt/retrobox
           test ! -e /usr/local/bin/retrobox
           test ! -L /usr/local/bin/retrobox-overlay

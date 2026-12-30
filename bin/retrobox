@@ -63,6 +63,8 @@ Actions (one per call; each runs and exits):
   --update [check] [prerelease] update Retrobox to the last release or, with
                                 prerelease, to the build of the last change if
                                 it is newer (check: only say what there is)
+  --uninstall                   remove Retrobox, its components and emulators;
+                                it asks about your settings and data
   --install-emulator [NAME...]  install or update emulators (no name: list
                                 the installers and how each installs)
   --remove-emulator NAME...     uninstall emulators (their configuration
@@ -105,6 +107,17 @@ function retrobox_version() {
     elif ! git -C "${RETROBOX_ROOTDIR}" describe --tags --always --dirty 2>/dev/null; then
         echo "unknown"
     fi
+}
+
+# The install.sh of this install, as it was made (a checkout has none).
+function installer() {
+    if [[ ! -f "${RETROBOX_ROOTDIR}/.install-manifest" ]]; then
+        log_err "${RETROBOX_ROOTDIR} is not of Retrobox's installer: it cannot be updated or removed from here."
+        exit 1
+    fi
+    local -a options=("$@")
+    [[ "${EUID}" -eq 0 || ! -O "${RETROBOX_ROOTDIR}" ]] || options+=(--user)
+    exec bash "${RETROBOX_ROOTDIR}/install.sh" "${options[@]}"
 }
 
 function usage_error() {
@@ -155,13 +168,11 @@ case "${action}" in
                 *) usage_error "--update takes 'check' and 'prerelease', not '${option}'." ;;
             esac
         done
-        # (what install.sh leaves; a checkout has none)
-        if [[ ! -f "${RETROBOX_ROOTDIR}/.install-manifest" ]]; then
-            log_err "${RETROBOX_ROOTDIR} is not of Retrobox's installer: it cannot be updated from here."
-            exit 1
-        fi
-        [[ "${EUID}" -eq 0 || ! -O "${RETROBOX_ROOTDIR}" ]] || update_options+=(--user)
-        exec bash "${RETROBOX_ROOTDIR}/install.sh" "${update_options[@]}"
+        installer "${update_options[@]}"
+        ;;
+    --uninstall)
+        [[ $# -eq 0 ]] || usage_error "--uninstall takes no arguments."
+        installer --uninstall
         ;;
     --install-emulator) each_installer emulators -i "${action}" "$@" ;;
     --remove-emulator) each_installer emulators -u "${action}" "$@" ;;
