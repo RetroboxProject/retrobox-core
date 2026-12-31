@@ -1,18 +1,22 @@
-"""Tests for the launcher file parser of the Firefox generator."""
-from retrobox.configgen.generators.firefox.firefoxGenerator import _parse_rom_launcher
+"""Tests for the profile the Firefox generator writes for a web app."""
+from pathlib import Path
+
+from retrobox.configgen.generators.firefox.firefoxGenerator import _write_prefs
 
 
-def test_kodi_webapp_format() -> None:
-    """Kodi webapp format."""
-    lines = ["[kodi_webapp]", "name=YT", "url=https://a.b/?x=1", "user_agent=UA 1.0"]
-    assert _parse_rom_launcher(lines) == ("https://a.b/?x=1", "UA 1.0")
+def test_scale_and_agent(tmp_path: Path) -> None:
+    """The size of the pages and the agent of the web app go in user.js."""
+    _write_prefs(tmp_path / "new", 1.5, 'UA "quoted"')
+    text = (tmp_path / "new" / "user.js").read_text(encoding="utf-8")
+    assert 'user_pref("layout.css.devPixelsPerPx", "1.50");\n' in text
+    assert 'user_pref("general.useragent.override", "UA \\"quoted\\"");\n' in text
 
 
-def test_kodi_webapp_without_user_agent() -> None:
-    """Kodi webapp without user agent."""
-    assert _parse_rom_launcher(["[kodi_webapp]", "url=https://a.b"]) == ("https://a.b", None)
-
-
-def test_plain_format_still_works() -> None:
-    """Plain format still works."""
-    assert _parse_rom_launcher(["https://a.b/?run=1", "UA"]) == ("https://a.b/?run=1", "UA")
+def test_agent_of_the_last_web_app_is_forgotten(tmp_path: Path) -> None:
+    """A web app without an agent does not keep the one Firefox saved."""
+    saved = tmp_path / "prefs.js"
+    agent = 'user_pref("general.useragent.override", "UA");\n'
+    saved.write_text(agent + 'user_pref("a.b", 1);\n', encoding="utf-8")
+    _write_prefs(tmp_path, 1.0, None)
+    assert saved.read_text(encoding="utf-8") == 'user_pref("a.b", 1);\n'
+    assert "useragent" not in (tmp_path / "user.js").read_text(encoding="utf-8")

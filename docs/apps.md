@@ -29,8 +29,11 @@ nothing else.
 
 ## The size of the pages
 
-By default a page is as large as in a 720p screen, whatever the resolution, to be read from the sofa. In Chrome it can
-be changed with *Size of the pages*, in the options of the system or of each app.
+By default a page is as large as in a 720p screen, whatever the resolution, to be read from the sofa. It can be
+changed with *Size of the pages*, in the options of the system or of each app.
+
+Each browser uses a profile of its own, in the saves, apart from the one of your desktop: sign in once in each.
+In Firefox's, `user.js` is written again on every start.
 
 ## Your own programs
 

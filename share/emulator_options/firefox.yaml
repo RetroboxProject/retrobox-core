@@ -2,3 +2,5 @@ emulator_name: firefox
 features:
   - padtokeyboard
   - osk
+sharedFeatures:
+  - web_scale

@@ -1,8 +1,8 @@
-"""Tests for the .webapp file parser of the Chrome generator, and the size of its pages."""
+"""Tests for the .webapp file parser of the web apps, and the size of their pages."""
 import pytest
 
 from retrobox.configgen.config import SystemConfig
-from retrobox.configgen.generators.chrome.chromeGenerator import page_scale, parse_webapp
+from retrobox.configgen.generators.webapp import page_scale, parse_webapp
 
 
 def test_ini_format() -> None:
