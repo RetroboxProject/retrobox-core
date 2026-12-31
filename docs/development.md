@@ -65,4 +65,5 @@ everything and publishes:
 
 Then *Try install.sh* installs the pre-releases in clean containers of several distributions.
 
-`dev/release.sh minor` makes the release of all the projects at once. It needs [`gh`](https://cli.github.com).
+`dev/release.sh minor` makes the release of all the projects at once, leaving out the ones with nothing
+pushed since their last one. It needs [`gh`](https://cli.github.com).

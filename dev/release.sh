@@ -4,8 +4,9 @@
 #   dev/release.sh minor    the next x.Y of every project (v0.11.2 -> v0.12)
 #   dev/release.sh major    the next stable one, X.0 (v0.12 -> v1.0)
 #
-# What is released is what is pushed. It shows the versions and asks; then it runs the
-# workflow of each project and waits for all of them. If one fails, it says how to repeat it.
+# What is released is what is pushed, and a project with nothing pushed since its last
+# release is left out. It shows the versions and asks; then it runs the workflow of each
+# project and waits for all of them. If one fails, it says how to repeat it.
 # Needs gh, logged in.
 set -euo pipefail
 
@@ -53,11 +54,22 @@ case "${mode}" in
     *) usage >&2; exit 2 ;;
 esac
 
+# unchanged REPOSITORY TAG: the tag is where the default branch is, so there is nothing to release.
+unchanged() {
+    local refs
+    refs="$(git ls-remote "https://github.com/${ORG}/$1" HEAD "refs/tags/$2")" || die "cannot read $1"
+    [[ -n "$(cut -f1 <<<"${refs}" | uniq -d)" ]]
+}
+
 declare -A versions=()
 for repo in "${PROJECTS[@]}"; do
     last="$(gh release view --repo "${ORG}/${repo}" --json tagName --jq .tagName)"
-    versions["${repo}"]="$(next_version "${mode}" "${last}")"
-    printf '%-28s %s -> %s\n' "${repo}" "${last}" "${versions[${repo}]}"
+    if unchanged "${repo}" "${last}"; then
+        printf '%-28s %s, nothing new\n' "${repo}" "${last}"
+    else
+        versions["${repo}"]="$(next_version "${mode}" "${last}")"
+        printf '%-28s %s -> %s\n' "${repo}" "${last}" "${versions[${repo}]}"
+    fi
     if [[ -n "$(git -C "${SRC}/${repo}" log --oneline '@{upstream}..' 2>/dev/null)" ]]; then
         printf '%-28s has commits that are not pushed\n' ''
     fi
@@ -67,7 +79,7 @@ read -r -p "Go on? [y/N] " answer
 [[ "${answer}" == [yY] ]] || exit 0
 
 for repo in "${PROJECTS[@]}"; do
-    run "${repo}" -f version="${versions[${repo}]}"
+    [[ -z "${versions[${repo}]:-}" ]] || run "${repo}" -f version="${versions[${repo}]}"
 done
 run "${MANGOHUD}"
 
