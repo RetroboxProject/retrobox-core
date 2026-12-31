@@ -310,7 +310,8 @@ def _run_emulator(session: GameSession) -> int:
 
     setup_hud(session, cmd)
 
-    as_mouse = pad_profiles.get("other_mode") == "mouse"
+    # a console session has a mouse mode: the game's own profile or the other one
+    as_mouse = "other_mode" in pad_profiles
     control = _control(session, cmd, osk=osk_enabled(system, as_mouse=as_mouse))
     with profiler.pause(), control_channel.serve(control):
         exit_code = run_command(

@@ -69,6 +69,12 @@ def test_an_app_becomes_a_controller(profiles, monkeypatch: pytest.MonkeyPatch) 
     assert {m["type"] for m in _mappings(said["other_profile"])} == {"exec"}
 
 
+def test_a_profile_that_is_a_mouse_opens_the_keyboard(profiles) -> None:
+    """Its own pointer counts as much as the mouse mode."""
+    said = profiles(APPS)
+    assert _trigger_of(_mappings(said["pad_profile"]), "retrobox-overlay --osk") == ["hotkey", "y"]
+
+
 def test_only_in_a_console_session(profiles, monkeypatch: pytest.MonkeyPatch) -> None:
     """On a desktop there is a mouse already."""
     monkeypatch.setattr(pad_profile, "in_own_session", lambda: False)
