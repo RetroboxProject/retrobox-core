@@ -26,10 +26,11 @@ Options:
                     come with the ones of the system: retrobox-update.
   --prerelease      the build of the last push, if it is newer than the last release
   --check           say what there is to install or update, and nothing else
-  --user            without root (no udev rules, no MangoHud), by default in
-                    ~/.local/lib/retrobox
+  --user            only for you, by default in ~/.local/lib/retrobox
+  --system-setup    with an installation of your own: the udev rules, the input group and
+                    MangoHud too, as root. Without it, you are asked when installing.
   --prefix DIR      in DIR, a folder of its own: empty or not there yet. With --user too,
-                    without root. Not with --console, which is always in /opt/retrobox.
+                    only for you. Not with --console, which is always in /opt/retrobox.
   --uninstall       remove it, with its components and emulators. It asks about your
                     settings and your data, which stay unless you say so.
   -h, --help
@@ -48,7 +49,10 @@ PREFIX=""
 USER_MODE=0
 UNINSTALL=0
 CHECK=0
-AS_ROOT=()
+# Whether the udev rules, the input group and MangoHud are set up too: "" until it is known
+SYSTEM_SETUP=""
+AS_ROOT=() # changes the installation
+SYS_ROOT=() # changes the system, which an installation of your own may do too
 # Runs a command without its error messages, also through AS_ROOT
 QUIET=(sh -c 'exec "$@" 2>/dev/null' sh)
 
@@ -66,6 +70,7 @@ parse_args() {
                 ;;
             --prerelease) PRERELEASE=1 ;;
             --user) USER_MODE=1 ;;
+            --system-setup) SYSTEM_SETUP=1 ;;
             --prefix)
                 [[ -n "${2:-}" ]] || die "--prefix needs a folder"
                 PREFIX="$(absolute "$2")"
@@ -116,7 +121,7 @@ ask_layout() {
     { exec 3<>/dev/tty; } 2>/dev/null || return 0
     printf '%s\n' "Where should Retrobox go?" \
         "  1) /opt/retrobox, for all the users" \
-        "  2) ${HOME}/.local/lib/retrobox, only for you, without root" \
+        "  2) ${HOME}/.local/lib/retrobox, only for you" \
         "  3) another folder" >&3
     printf 'Choose [1]: ' >&3
     read -r -u 3 answer
@@ -128,7 +133,10 @@ ask_layout() {
             read -r -u 3 answer
             [[ -n "${answer}" ]] || die "no folder was given"
             PREFIX="$(absolute "${answer/#\~/${HOME}}")"
-            confirm 'Set up the system too (udev rules, input group, MangoHud), as root?' || USER_MODE=1
+            if ! confirm 'Set up the system too (udev rules, input group, MangoHud), as root?'; then
+                USER_MODE=1
+                SYSTEM_SETUP="${SYSTEM_SETUP:-0}" # (answered: not asked again)
+            fi
             ;;
         *) die "not an option: ${answer}" ;;
     esac
@@ -151,6 +159,25 @@ choose_layout() {
     elif [[ -z "${PREFIX}" ]] && ((USER_MODE + CHECK + UNINSTALL == 0)); then
         ask_layout
     fi
+}
+
+# Whether there is an installation for all the users, which has set up the system already
+system_wide() { [[ -f /opt/retrobox/.install-manifest || -f /var/opt/retrobox/.install-manifest ]]; }
+
+# Always in an installation for all the users. In one of your own, if it is asked for, now or
+# when it was installed: the manifest says so, and it is not asked again.
+choose_system_setup() {
+    if ((USER_MODE == 0)); then
+        SYSTEM_SETUP=1
+    elif [[ -z "${SYSTEM_SETUP}" ]]; then
+        SYSTEM_SETUP=0
+        if [[ -f "${MANIFEST}" ]]; then
+            ! grep -q '^/etc/' "${MANIFEST}" || SYSTEM_SETUP=1
+        elif ((CHECK + UNINSTALL == 0)) && ! system_wide; then
+            ! confirm 'Set up the system too (udev rules, input group, MangoHud), as root?' || SYSTEM_SETUP=1
+        fi
+    fi
+    ((SYSTEM_SETUP == 0 || EUID == 0 || CHECK)) || SYS_ROOT=(as_root)
 }
 
 # Opens the shell of root that as_root uses. pkexec asks for the password each time it is run,
@@ -246,9 +273,9 @@ PY
 
 # Lets the system see the udev rules and the menu entry (what there is of it).
 refresh() {
-    if ((USER_MODE == 0)) && command -v udevadm >/dev/null; then
-        "${AS_ROOT[@]}" "${QUIET[@]}" udevadm control --reload-rules || true
-        "${AS_ROOT[@]}" "${QUIET[@]}" udevadm trigger --action=change \
+    if ((SYSTEM_SETUP)) && command -v udevadm >/dev/null; then
+        "${SYS_ROOT[@]}" "${QUIET[@]}" udevadm control --reload-rules || true
+        "${SYS_ROOT[@]}" "${QUIET[@]}" udevadm trigger --action=change \
             --subsystem-match=input --subsystem-match=hidraw --subsystem-match=misc || true
     fi
     "${AS_ROOT[@]}" "${QUIET[@]}" touch "${SHARE_DIR}/icons/hicolor" || true
@@ -282,6 +309,7 @@ uninstall() {
     else
         warn "this Retrobox cannot remove your emulators and folders: they are left"
     fi
+    "${SYS_ROOT[@]}" true # (the password, if needed, before anything is removed)
 
     ((${#packages[@]} == 0)) ||
         "${AS_ROOT[@]}" env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${packages[@]}" ||
@@ -292,10 +320,10 @@ uninstall() {
             warn "not every emulator could be removed"
         retrobox_python "${PREFIX}" -m retrobox.uninstall folders "${options[@]}"
     fi
-    while IFS= read -r file; do "${AS_ROOT[@]}" rm -f "${file}"; done <"${MANIFEST}"
+    while IFS= read -r file; do remove "${file}"; done <"${MANIFEST}"
     "${AS_ROOT[@]}" rm -rf "${PREFIX}"
-    if ((USER_MODE == 0)) && [[ -x "${MANGOHUD}/install.sh" ]]; then
-        "${AS_ROOT[@]}" "${MANGOHUD}/install.sh" --uninstall
+    if ((SYSTEM_SETUP)) && [[ -x "${MANGOHUD}/install.sh" ]] && { ((USER_MODE == 0)) || ! system_wide; }; then
+        "${SYS_ROOT[@]}" "${MANGOHUD}/install.sh" --uninstall
     fi
     if ((USER_MODE == 0)) && [[ -e "${PRERELEASES_FILE}" ]]; then
         "${AS_ROOT[@]}" rm -f "${PRERELEASES_FILE}"
@@ -387,12 +415,40 @@ put() {
     echo "$2" >>"${WORK}/manifest"
 }
 
+# remove FILE: one of the manifest. The ones in /etc are of the system.
+remove() {
+    if [[ "$1" != /etc/* ]]; then
+        "${AS_ROOT[@]}" rm -f "$1"
+    elif ((USER_MODE == 0)) || ! system_wide; then # (else they are of that installation too)
+        "${SYS_ROOT[@]}" rm -f "$1"
+    fi
+}
+
+# The udev rules and what goes with them, of the Retrobox in ${PREFIX}.
+setup_system() {
+    local file policy
+    local -a AS_ROOT=("${SYS_ROOT[@]}") # (for put, in an installation of your own)
+    for file in "${PREFIX}"/system/udev/*.rules; do put "${file}" "/etc/udev/rules.d/${file##*/}"; done
+    put "${PREFIX}/system/modules-load.d/retrobox.conf" /etc/modules-load.d/retrobox.conf
+    "${AS_ROOT[@]}" "${QUIET[@]}" modprobe uinput || true
+    # what the installers of the emulators say when they ask for the password (not for a
+    # script that you can write to)
+    policy=/usr/share/polkit-1/actions/org.retroboxproject.core.policy
+    if ((USER_MODE == 0)) && can_write "$(dirname "${policy}")"; then
+        sed "s|@PREFIX@|${PREFIX}|g" "${PREFIX}/system/polkit/${policy##*/}.in" >"${WORK}/policy"
+        put "${WORK}/policy" "${policy}"
+    fi
+    # RetroArch reads the keyboard as a member of this group
+    "${AS_ROOT[@]}" "${PREFIX}/libexec/retrobox-input-group" || warn "could not add your user to the input group"
+}
+
 # install_core VERSION URL: retrobox-core, with the components that there are.
 install_core() {
-    local version="$1" tag="v$1" new="${PREFIX}.new" dir file policy
+    local version="$1" tag="v$1" new="${PREFIX}.new" dir file
     [[ "$2" != */continuous ]] || tag=continuous
 
     # what there is stays in its place until the new one is complete
+    "${SYS_ROOT[@]}" true # (the password, if needed, before anything changes)
     log "Downloading Retrobox ${version}"
     : >"${WORK}/manifest"
     cat "${MANIFEST}" >"${WORK}/former" 2>/dev/null || true
@@ -423,24 +479,12 @@ install_core() {
         put "${file}" "${SHARE_DIR}/icons/${file#*/packaging/icons/}"
     done
     link "${PREFIX}/share/icons/retrobox_logo.png" "${SHARE_DIR}/icons/hicolor/512x512/apps/retrobox.png"
-    if ((USER_MODE == 0)); then
-        for file in "${PREFIX}"/system/udev/*.rules; do put "${file}" "/etc/udev/rules.d/${file##*/}"; done
-        put "${PREFIX}/system/modules-load.d/retrobox.conf" /etc/modules-load.d/retrobox.conf
-        "${AS_ROOT[@]}" "${QUIET[@]}" modprobe uinput || true
-        # what the installers of the emulators say when they ask for the password
-        policy=/usr/share/polkit-1/actions/org.retroboxproject.core.policy
-        if can_write "$(dirname "${policy}")"; then
-            sed "s|@PREFIX@|${PREFIX}|g" "${PREFIX}/system/polkit/${policy##*/}.in" >"${WORK}/policy"
-            put "${WORK}/policy" "${policy}"
-        fi
-        # RetroArch reads the keyboard as a member of this group
-        "${AS_ROOT[@]}" "${PREFIX}/libexec/retrobox-input-group" || warn "could not add your user to the input group"
-    fi
+    ((SYSTEM_SETUP == 0)) || setup_system
     "${AS_ROOT[@]}" install -m 644 "${WORK}/manifest" "${MANIFEST}"
     # what a former version linked or copied and this one does not
     if [[ -s "${WORK}/former" ]]; then
         while IFS= read -r file; do
-            "${AS_ROOT[@]}" rm -f "${file}" || warn "could not remove ${file}"
+            remove "${file}" || warn "could not remove ${file}"
         done < <(grep -Fxv -f "${WORK}/manifest" "${WORK}/former")
     fi
     refresh
@@ -454,7 +498,7 @@ install_mangohud() {
     log "Downloading MangoHud, for the bezels"
     download "$1" "${file}"
     tar -xzf "${WORK}/files/${file}" -C "${WORK}"
-    "${AS_ROOT[@]}" "${WORK}/retrobox-mangohud/install.sh"
+    "${SYS_ROOT[@]}" "${WORK}/retrobox-mangohud/install.sh"
 }
 
 # install_appimages URL...: retrostation and the overlay.
@@ -499,15 +543,17 @@ install_all() {
     [[ ! -e "${PREFIX}" || -f "${MANIFEST}" ]] || is_empty_dir "${PREFIX}" ||
         die "${PREFIX} is not empty nor of this script: use a folder of its own (--prefix), or remove its package"
     # (MangoHud goes in /opt, which some systems cannot write to)
-    if ((USER_MODE == 0)) && [[ "${PREFIX}" != /var/opt/retrobox || /opt -ef /var/opt ]]; then
+    if ((SYSTEM_SETUP)) && [[ "${PREFIX}" != /var/opt/retrobox || /opt -ef /var/opt ]]; then
         projects+=(retrobox-mangohud)
-        [[ -z "${CONSOLE}" || "${PRERELEASE}" -eq 0 ]] || "${AS_ROOT[@]}" install -D -m 644 /dev/null "${PRERELEASES_FILE}"
-        [[ ! -e "${PRERELEASES_FILE}" ]] || PRERELEASE=1
-        if [[ -n "${CONSOLE}" || -n "$(installed_version retrobox-console-settings)" ]]; then
-            projects+=(retrobox-console-settings retrobox-greeter)
-            while read -r project package; do
-                projects+=("${project}:${package}")
-            done < <(cat "${RELEASES_DIR}"/*.list 2>/dev/null)
+        if ((USER_MODE == 0)); then
+            [[ -z "${CONSOLE}" || "${PRERELEASE}" -eq 0 ]] || "${AS_ROOT[@]}" install -D -m 644 /dev/null "${PRERELEASES_FILE}"
+            [[ ! -e "${PRERELEASES_FILE}" ]] || PRERELEASE=1
+            if [[ -n "${CONSOLE}" || -n "$(installed_version retrobox-console-settings)" ]]; then
+                projects+=(retrobox-console-settings retrobox-greeter)
+                while read -r project package; do
+                    projects+=("${project}:${package}")
+                done < <(cat "${RELEASES_DIR}"/*.list 2>/dev/null)
+            fi
         fi
     fi
 
@@ -535,6 +581,13 @@ install_all() {
     ((outdated || CHECK)) || log "There is nothing to update"
     ((${#appimages[@]} == 0)) || install_appimages "${appimages[@]}"
     ((${#console[@]} == 0)) || install_console "${console[@]}"
+    # asked for after installing without it
+    if ((USER_MODE && SYSTEM_SETUP && !CHECK)) && ! grep -q '^/etc/' "${MANIFEST}"; then
+        : >"${WORK}/manifest"
+        setup_system
+        cat "${WORK}/manifest" >>"${MANIFEST}"
+        refresh
+    fi
 }
 
 main() {
@@ -550,14 +603,13 @@ main() {
     ((UNINSTALL == 0 || EUID != 0)) || [[ -z "${SUDO_USER:-}${PKEXEC_UID:-}" ]] ||
         die "uninstall without sudo or pkexec: it asks for the password itself, and your folders are yours"
     choose_layout
-    if ((EUID != 0 && USER_MODE == 0 && CHECK == 0)); then
-        AS_ROOT=(as_root)
-        ROOT_FDS=()
-    fi
+    ROOT_FDS=()
+    ((EUID == 0 || USER_MODE || CHECK)) || AS_ROOT=(as_root)
     WORK="$(mktemp -d)"
     trap 'rm -rf "${WORK}"' EXIT
 
     set_layout
+    choose_system_setup
     if ((UNINSTALL)); then uninstall; return; fi
     install_all
     ((CHECK)) || log "Retrobox is installed. Start it with: retrobox"

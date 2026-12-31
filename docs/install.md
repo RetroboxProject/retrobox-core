@@ -28,7 +28,8 @@ It runs the installer again, which only downloads what has a new version.
 |---|---|
 | `--check` | Only say what there is to install or update |
 | `--prerelease` | The [version in development](#the-version-in-development) |
-| `--user` | Without root, by default in `~/.local/lib/retrobox` |
+| `--user` | Only for you, by default in `~/.local/lib/retrobox` |
+| `--system-setup` | With an installation of your own, [set up the system](#where-it-goes) too, as root |
 | `--prefix DIR` | In a folder of your choice |
 | `--uninstall` | [Remove it](#removing-it) |
 | `--console labwc`, `--console openbox` | Only in Debian: make a computer that starts Retrobox and nothing else, with [retrobox-console-settings](https://github.com/RetroboxProject/retrobox-console-settings). `retrobox-update` updates it with the rest of the system |
@@ -38,9 +39,19 @@ It runs the installer again, which only downloads what has a new version.
 | Options | Folder | Commands and menu entry | udev rules, `input` group, MangoHud |
 |---|---|---|---|
 | none | `/opt/retrobox` | `/usr/local` | Yes |
-| `--user` | `~/.local/lib/retrobox` | `~/.local` | No |
+| `--user` | `~/.local/lib/retrobox` | `~/.local` | If you say so |
 | `--prefix DIR` | `DIR` | `/usr/local` | Yes |
-| `--prefix DIR --user` | `DIR` | `~/.local` | No |
+| `--prefix DIR --user` | `DIR` | `~/.local` | If you say so |
+
+An installation of your own asks, the first time, whether to set up the system too (no, with no terminal), and its
+updates keep doing what you answered. To add it later:
+
+```bash
+bash ~/.local/lib/retrobox/install.sh --system-setup
+```
+
+If there is also an installation for all the users, the system is its business: nothing is asked, and removing yours
+leaves the udev rules and MangoHud.
 
 What needs root asks for the password once, with `pkexec` (with `sudo` if there is no `pkexec`, or with
 `RETROBOX_ELEVATE=sudo`).
@@ -52,8 +63,8 @@ Running the installer again updates the installation of the `retrobox` command, 
 ## Bezels outside RetroArch
 
 RetroArch draws the bezels itself. The other emulators need
-[retrobox-mangohud](https://github.com/RetroboxProject/retrobox-mangohud), which the installer brings too, except with
-`--user`.
+[retrobox-mangohud](https://github.com/RetroboxProject/retrobox-mangohud), which the installer brings too when it sets up
+the system.
 
 ## The version in development
 
@@ -67,7 +78,7 @@ controllers, permissions, folders, emulators and BIOS files. Each line says `[ O
 works worse, or not in every game) or `[ERR ]` (it will not work), and how to fix it. `--json` prints the same
 to attach it to a bug report: it has no passwords.
 
-With `--user`, your user must be able to read the controllers and to use `/dev/uinput`. Being in the `input`
+Without the system set up, your user must be able to read the controllers and to use `/dev/uinput`. Being in the `input`
 group is enough; many distributions already allow it, for Steam.
 
 ## Removing it
