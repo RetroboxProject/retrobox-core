@@ -470,6 +470,7 @@ install_core() {
     link "${PREFIX}/bin/retrobox" "${BIN_DIR}/retrobox"
     link "${PREFIX}/bin/retrobox-emukill" "${BIN_DIR}/retrobox-emukill"
     link "${PREFIX}/bin/retrobox-winetricks" "${BIN_DIR}/retrobox-winetricks"
+    link "${PREFIX}/bin/retrobox-romtools" "${BIN_DIR}/retrobox-romtools"
     # (the keys of the volume of a console open it, out of Retrobox)
     link "${PREFIX}/components/overlay/bin/retrobox-overlay" "${BIN_DIR}/retrobox-overlay"
     link "${PREFIX}/share/fonts" "${SHARE_DIR}/retrobox/fonts"

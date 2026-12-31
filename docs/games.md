@@ -10,6 +10,25 @@ settings > Update gamelists* in the menu, or restart Retrobox.
 To have them in another place, such as an external drive, see
 [the folders](configuration.md#moving-the-games).
 
+### Tools for your ROMs
+
+`retrobox-romtools` helps with folders of games, also the ones of RetroBat and Batocera. Every command
+explains its options with `--help`.
+
+```bash
+# .m3u playlists for the games of several discs: "Game (Disc 1).chd", "Game (Disc 2).chd"...
+retrobox-romtools m3u ~/.local/share/retrobox/roms/psx
+
+# .cue, .gdi or .iso to CHD and back (needs chdman, from the mame-tools package)
+retrobox-romtools chd *.cue
+retrobox-romtools chd --dvd game.iso
+retrobox-romtools chd game.chd
+
+# a smaller ROM set with only your favorite games, for another device
+retrobox-romtools export-favorites /media/sdcard/roms
+retrobox-romtools export-favorites --from /path/to/roms --list
+```
+
 ## BIOS files
 
 Some systems (PlayStation, Dreamcast, Neo Geo...) need files of the original machine. They go in
