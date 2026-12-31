@@ -63,7 +63,8 @@ def run_rom(args: argparse.Namespace, max_players: int) -> int:
     Returns:
         The exit code of the launched emulator command.
     """
-    original_rom = args.rom
+    # a link in the library plays its target (args.rom keeps the path as listed)
+    original_rom = args.rom if args.rom == Path("config") else args.rom.resolve()
 
     # squashfs roms if squashed
     if original_rom.suffix == ".squashfs":
@@ -201,7 +202,8 @@ def _session_pad_profiles(session: GameSession) -> dict[str, str | None]:
     if session.generator.hotkeys_opt_in() and not overlay_enabled(system):
         return {}
     base = find_profile(
-        (session.args.rom, session.rom),
+        # as listed (where EmulationStation writes it), its target, what is played
+        (session.args.rom, session.args.rom.resolve(), session.rom),
         session.args.system, system.config.emulator, effective_core(system),
     )
     return session_profiles(session.generator, system, base)

@@ -40,13 +40,6 @@ _FLAG_ARGUMENTS = (
 )
 
 
-def _resolve_rom_path(path_str: str) -> Path:
-    """Resolve the rom path, leaving the special "config" value untouched."""
-    if path_str == "config":
-        return Path(path_str)
-    return Path(path_str).resolve()
-
-
 def build_argument_parser(
     max_players: int = MAX_PLAYERS, require_game: bool = True
 ) -> argparse.ArgumentParser:
@@ -76,7 +69,7 @@ def build_argument_parser(
         "-system", help="select the system to launch", type=str, required=require_game
     )
     parser.add_argument(
-        "-rom", help="rom absolute path", type=_resolve_rom_path, required=require_game
+        "-rom", help="rom absolute path", type=Path, required=require_game
     )
 
     for name, description in _STRING_ARGUMENTS:
