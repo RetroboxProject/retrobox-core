@@ -117,14 +117,9 @@ def find_profile(roms: Iterable[Path], system: str, emulator: str, core: str) ->
     return None
 
 
-def effective_bindings(
-    generator: Generator, system: Emulator, *, as_mouse: bool = False
-) -> dict[HotkeyAction, Binding]:
+def effective_bindings(generator: Generator, system: Emulator) -> dict[HotkeyAction, Binding]:
     """The common bindings, overridden by the emulator's own; unbound actions dropped."""
-    merged = {
-        **common_bindings(system, as_mouse=as_mouse),
-        **generator.hotkey_bindings(system),
-    }
+    merged = {**common_bindings(system), **generator.hotkey_bindings(system)}
     return {action: binding for action, binding in merged.items() if binding is not None}
 
 
@@ -295,11 +290,8 @@ def build_session_profile(
     ``as_mouse``: the controller is a mouse while this profile is used, and the
     emulator does not get it, so it reads no combination itself.
     """
-    # a game's own profile can make a mouse of the controller too, and over a
-    # mouse the on-screen keyboard opens in any game
-    mouse = as_mouse or (in_own_session() and _moves_pointer(base))
-    bindings = effective_bindings(generator, system, as_mouse=mouse)
-    common = common_bindings(system, as_mouse=mouse)
+    bindings = effective_bindings(generator, system)
+    common = common_bindings(system, as_mouse=as_mouse)
     emulator = system.config.emulator
     pad_bindings = {
         action: _performed_here(binding, common.get(action))
