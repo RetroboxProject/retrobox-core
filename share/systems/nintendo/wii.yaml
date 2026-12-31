@@ -17,6 +17,7 @@ wii:
   - .dol
   - .m3u
   - .json
+  - .wiix
   platform:
   - wii
   theme: wii

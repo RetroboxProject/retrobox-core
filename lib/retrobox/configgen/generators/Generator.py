@@ -9,7 +9,7 @@ from abc import ABCMeta, abstractmethod
 from typing import TYPE_CHECKING
 
 from retrobox.configgen.exceptions import RetroboxException
-from retrobox.configgen.utils import dcx
+from retrobox.configgen.utils import disc_folder
 from retrobox.launcher.game_state import DEFAULT_EXIT_TIMEOUT
 
 if TYPE_CHECKING:
@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 
 class Generator(metaclass=ABCMeta):
     """What the launcher needs from the generator of an emulator."""
+
+    plays_playlists = True  # whether the emulator can be given an .m3u
 
     @abstractmethod
     def generate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -50,11 +52,11 @@ class Generator(metaclass=ABCMeta):
     def resolve_rom(self, system: Emulator, rom: Path) -> Path:
         """The file the emulator is given for ``rom`` (``generate()`` and the session get it).
 
-        A ``.dcx`` folder (several Dreamcast discs) is played through its
-        ``.m3u`` playlist; an emulator without playlists (Redream) overrides
-        this. Raises a RetroboxException when the game cannot be played.
+        A folder of discs (``.dcx``, ``.ps2x``...) is played through its
+        ``.m3u`` playlist, or by its first disc when the emulator has no
+        playlists. Raises a RetroboxException when the game cannot be played.
         """
-        return dcx.resolve(rom)
+        return disc_folder.resolve(rom, self.plays_playlists)
 
     def executionDirectory(self, config: SystemConfig, rom: Path) -> Path | None:
         """Return the folder to run the emulator from, or None to keep the current one."""

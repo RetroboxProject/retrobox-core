@@ -1,4 +1,4 @@
-""".dcx games: a folder of Dreamcast discs, played by disc or by playlist."""
+"""Folders of discs, played by disc or by playlist."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from retrobox.configgen.generators.redream import redreamGenerator
 from retrobox.configgen.generators.redream.redreamGenerator import RedreamGenerator
 from retrobox.configgen.hotkeys import HotkeyAction, Keys
 from retrobox.configgen.input import Input
-from retrobox.configgen.utils import dcx
+from retrobox.configgen.utils import disc_folder
 
 
 def _game(tmp_path: Path, files: dict[str, str], name: str = "Shenmue.dcx") -> Path:
@@ -23,25 +23,25 @@ def _game(tmp_path: Path, files: dict[str, str], name: str = "Shenmue.dcx") -> P
     return folder
 
 
-def test_is_dcx_only_for_folders(tmp_path: Path) -> None:
-    """A .dcx is a folder; a file with that suffix is not one."""
+def test_only_folders_are_disc_folders(tmp_path: Path) -> None:
+    """A file with the suffix of a disc folder is not one."""
     (tmp_path / "file.dcx").write_text("", encoding="utf-8")
-    assert dcx.is_dcx(_game(tmp_path, {}, "Game.DCX"))
-    assert not dcx.is_dcx(tmp_path / "file.dcx")
-    assert dcx.resolve(tmp_path / "file.dcx") == tmp_path / "file.dcx"
+    assert disc_folder.is_disc_folder(_game(tmp_path, {}, "Game.DCX"))
+    assert not disc_folder.is_disc_folder(tmp_path / "file.dcx")
+    assert disc_folder.resolve(tmp_path / "file.dcx") == tmp_path / "file.dcx"
 
 
 def test_playlist_prefers_the_games_own(tmp_path: Path) -> None:
     """<game>.m3u wins over any other playlist of the folder."""
     game = _game(tmp_path, {"a.m3u": "", "Shenmue.m3u": ""})
-    assert dcx.resolve(game) == game / "Shenmue.m3u"
+    assert disc_folder.resolve(game) == game / "Shenmue.m3u"
 
 
 def test_playlist_missing_raises(tmp_path: Path) -> None:
     """Without an .m3u, the emulators with playlists can't play it."""
     game = _game(tmp_path, {"Disc 1.chd": ""})
     with pytest.raises(RetroboxException):
-        dcx.resolve(game)
+        disc_folder.resolve(game)
 
 
 def test_first_disc_follows_the_playlist(tmp_path: Path) -> None:
@@ -51,19 +51,19 @@ def test_first_disc_follows_the_playlist(tmp_path: Path) -> None:
         "Disc 1.chd": "",
         "Disc 2.chd": "",
     })
-    assert dcx.first_disc(game) == game / "Disc 2.chd"
+    assert disc_folder.first_disc(game) == game / "Disc 2.chd"
 
 
 def test_first_disc_in_natural_order(tmp_path: Path) -> None:
     """Without a playlist: the first disc file, "Disc 2" before "Disc 10"."""
     game = _game(tmp_path, {"Disc 10.chd": "", "Disc 2.gdi": "", "track01.bin": ""})
-    assert dcx.first_disc(game) == game / "Disc 2.gdi"
+    assert disc_folder.first_disc(game) == game / "Disc 2.gdi"
 
 
 def test_first_disc_missing_raises(tmp_path: Path) -> None:
     """A folder without discs is no game."""
     with pytest.raises(RetroboxException):
-        dcx.first_disc(_game(tmp_path, {"notes.txt": ""}))
+        disc_folder.first_disc(_game(tmp_path, {"notes.txt": ""}))
 
 
 def test_redream_boots_the_first_disc(tmp_path: Path) -> None:
@@ -110,3 +110,12 @@ def test_redream_menu_is_offered_by_the_overlay(monkeypatch: pytest.MonkeyPatch)
     assert RedreamGenerator().overlay_menu(SimpleNamespace())
     assert "menu" in control.Control(bindings=bindings, overlay_menu=True).actions()
     assert "menu" not in control.Control(bindings=bindings).actions()
+
+
+@pytest.mark.parametrize("name, disc", [
+    ("Game.ps2x", "Disc 1.bin"), ("Game.gcx", "Disc 1.rvz"), ("Game.wiix", "Disc 1.wbfs"),
+])
+def test_each_folder_boots_the_discs_of_its_console(tmp_path: Path, name: str, disc: str) -> None:
+    """Without playlists the first disc of the console's formats is booted."""
+    game = _game(tmp_path, {disc: "", "cover.png": ""}, name)
+    assert disc_folder.resolve(game, playlists=False) == game / disc

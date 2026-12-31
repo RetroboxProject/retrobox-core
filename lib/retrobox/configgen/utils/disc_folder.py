@@ -1,16 +1,16 @@
-""".dcx games: a Dreamcast game of several discs, kept in one folder.
+"""Games of several discs, kept in one folder.
 
-A ``.dcx`` is not a file format but a folder named ``<game>.dcx`` that holds
-the game's discs (``.chd``, ``.gdi``, ``.cdi`` or ``.cue``) and, usually, an
-``.m3u`` playlist of them. EmulationStation lists the folder as one game (a
-folder whose name ends in one of the system's extensions is a game).
+A folder named ``<game>.dcx`` (Dreamcast), ``<game>.ps2x`` (PlayStation 2),
+``<game>.gcx`` (GameCube) or ``<game>.wiix`` (Wii) holds the game's discs and,
+usually, an ``.m3u`` playlist of them. EmulationStation lists the folder as one
+game (a folder whose name ends in one of the system's extensions is a game).
 
 How the game is started depends on the emulator:
 
-* Redream has no playlists: it boots the first disc (``first_disc``) and
-  lists only the folder's discs in its library, to change them from its menu;
-* the others (Flycast, standalone or libretro core) play the folder's
-  playlist (``playlist``), as they play any ``.m3u``.
+* one with playlists (Flycast, Dolphin, the PCSX2 core) plays the folder's
+  playlist (``playlist``), as it plays any ``.m3u``;
+* one without them (Redream, standalone PCSX2) boots the first disc
+  (``first_disc``) and changes discs from its own menu.
 """
 
 from __future__ import annotations
@@ -23,17 +23,21 @@ from retrobox.configgen.exceptions import RetroboxException
 if TYPE_CHECKING:
     from pathlib import Path
 
-DCX_SUFFIX: Final = ".dcx"
 PLAYLIST_SUFFIX: Final = ".m3u"
-DISC_SUFFIXES: Final = (".chd", ".gdi", ".cdi", ".cue")
-"""The disc images a .dcx may hold, in no particular order."""
+FOLDER_DISCS: Final = {
+    ".dcx": (".chd", ".gdi", ".cdi", ".cue"),
+    ".ps2x": (".iso", ".chd", ".cso", ".bin", ".img", ".mdf", ".nrg", ".gz", ".dump"),
+    ".gcx": (".rvz", ".iso", ".gcm", ".gcz", ".ciso"),
+    ".wiix": (".rvz", ".iso", ".wbfs", ".gcz", ".ciso"),
+}
+"""The disc images each kind of folder may hold, in no particular order."""
 
 _DIGITS: Final = re.compile(r"(\d+)")
 
 
-def is_dcx(rom: Path) -> bool:
-    """Whether ``rom`` is a .dcx game (a folder, whatever the case of its suffix)."""
-    return rom.suffix.lower() == DCX_SUFFIX and rom.is_dir()
+def is_disc_folder(rom: Path) -> bool:
+    """Whether ``rom`` is a folder of discs (whatever the case of its suffix)."""
+    return rom.suffix.lower() in FOLDER_DISCS and rom.is_dir()
 
 
 def _natural_key(path: Path) -> list[int | str]:
@@ -52,7 +56,7 @@ def _files(folder: Path, suffixes: tuple[str, ...]) -> list[Path]:
 
 
 def find_playlist(folder: Path) -> Path | None:
-    """The playlist of a .dcx: ``<game>.m3u`` if there is one, else the first .m3u."""
+    """The playlist of a disc folder: ``<game>.m3u`` if there is one, else the first .m3u."""
     playlists = _files(folder, (PLAYLIST_SUFFIX,))
     for candidate in playlists:
         if candidate.stem.lower() == folder.stem.lower():
@@ -78,7 +82,7 @@ def _playlist_discs(m3u: Path) -> list[Path]:
 
 
 def playlist(folder: Path) -> Path:
-    """The playlist to play a .dcx with.
+    """The playlist to play a disc folder with.
 
     Raises:
         RetroboxException: When the folder has no .m3u.
@@ -86,28 +90,29 @@ def playlist(folder: Path) -> Path:
     found = find_playlist(folder)
     if found is None:
         raise RetroboxException(
-            f"{folder.name} has no .m3u playlist: this emulator plays a .dcx "
+            f"{folder.name} has no .m3u playlist: this emulator plays a disc folder "
             "through its playlist (one disc per line)."
         )
     return found
 
 
 def first_disc(folder: Path) -> Path:
-    """The disc to boot a .dcx with: the playlist's first, else the first disc file.
+    """The disc to boot a disc folder with: the playlist's first, else the first disc file.
 
     Raises:
         RetroboxException: When the folder holds no disc.
     """
     if (found := find_playlist(folder)) is not None and (discs := _playlist_discs(found)):
         return discs[0]
-    discs = _files(folder, DISC_SUFFIXES)
+    suffixes = FOLDER_DISCS[folder.suffix.lower()]
+    discs = _files(folder, suffixes)
     if not discs:
-        raise RetroboxException(
-            f"{folder.name} holds no disc ({', '.join(DISC_SUFFIXES)})."
-        )
+        raise RetroboxException(f"{folder.name} holds no disc ({', '.join(suffixes)}).")
     return discs[0]
 
 
-def resolve(rom: Path) -> Path:
-    """What an emulator with playlists plays for ``rom``: a .dcx's playlist, else ``rom``."""
-    return playlist(rom) if is_dcx(rom) else rom
+def resolve(rom: Path, playlists: bool = True) -> Path:
+    """What an emulator plays for ``rom``: itself, unless it is a disc folder."""
+    if not is_disc_folder(rom):
+        return rom
+    return playlist(rom) if playlists else first_disc(rom)

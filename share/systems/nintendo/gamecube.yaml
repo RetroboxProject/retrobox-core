@@ -16,6 +16,7 @@ gamecube:
   - .dol
   - .m3u
   - .json
+  - .gcx
   platform:
   - gc
   theme: gc

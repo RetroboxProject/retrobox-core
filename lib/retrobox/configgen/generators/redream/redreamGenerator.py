@@ -12,7 +12,7 @@ from retrobox.paths import mkdir_if_not_exists
 from ... import Command
 from ...controller import generate_sdl_game_controller_config
 from ...hotkeys import HotkeyAction, Keys
-from ...utils import dcx
+from ...utils import disc_folder
 from ..Generator import Generator
 from .redream_paths import _REDREAM_ROMS, REDREAM, REDREAM_CFG, REDREAM_DIR
 
@@ -117,18 +117,16 @@ def _controller_lines(controllers: Controllers) -> Iterator[str]:
 class RedreamGenerator(Generator):
     """Redream: a portable emulator configured by its redream.cfg."""
 
-    def resolve_rom(self, system: Emulator, rom: Path) -> Path:
-        """A .dcx boots its first disc: Redream has no playlists."""
-        return dcx.first_disc(rom) if dcx.is_dcx(rom) else rom
+    plays_playlists = False
 
     def generate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self, system, rom, playersControllers, metadata, wheels, gameResolution
     ):
         mkdir_if_not_exists(REDREAM_DIR)
         config = system.config
-        # the library of a .dcx game is its folder: only its discs, to change
+        # the library of a disc folder is the folder itself: only its discs, to change
         # them from the menu
-        gamedir = rom.parent if rom.parent.suffix.lower() == dcx.DCX_SUFFIX else _REDREAM_ROMS
+        gamedir = rom.parent if disc_folder.is_disc_folder(rom.parent) else _REDREAM_ROMS
         width, height = gameResolution["width"], gameResolution["height"]
         lines = [
             f"gamedir={gamedir}",

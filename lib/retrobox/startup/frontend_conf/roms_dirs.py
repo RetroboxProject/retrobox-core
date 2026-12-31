@@ -26,6 +26,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Final
 
+from retrobox.configgen.utils.disc_folder import FOLDER_DISCS
 from retrobox.paths import ROMS, get_ini_value
 from retrobox.startup.frontend_conf.pcgames_paths import PCGAMES_SYSTEMS
 from retrobox.startup.frontend_conf.system_list_generator import load_systems, system_roms_path
@@ -151,11 +152,11 @@ def info_text(name: str, content: Mapping[str, Any]) -> str:
             "- Games of several discs: put the discs in one folder and add an .m3u playlist "
             "that lists them, one file per line, then play the .m3u."
         )
-    if ".dcx" in extensions:
+    for suffix in (ext for ext in extensions if ext in FOLDER_DISCS):
         lines += _wrapped(
-            "- Or put the discs and their .m3u in a folder named <game>.dcx: it is listed "
-            "as one game. Redream boots its first disc and changes discs from its menu; "
-            "the other emulators need the .m3u."
+            f"- Or put the discs and their .m3u in a folder named <game>{suffix}: it is "
+            "listed as one game. An emulator without playlists boots its first disc and "
+            "changes discs from its own menu; the others need the .m3u."
         )
     return "\n".join(lines) + "\n"
 

@@ -57,6 +57,8 @@ class Pcsx2Generator(Generator):
     # the method names are fixed by the Generator interface
     # pylint: disable=invalid-name
 
+    plays_playlists = False
+
     def pauses_when_unfocused(self, system) -> bool:
         """The generator turns on the emulator's pause on focus loss."""
         return True
@@ -64,6 +66,10 @@ class Pcsx2Generator(Generator):
     def hotkey_bindings(self, system):
         """PCSX2's own keyboard hotkeys (PCSX2.ini)."""
         return pcsx2_config.hotkey_bindings()
+
+    def overlay_menu(self, system) -> bool:
+        """The overlay offers PCSX2's pause menu (where the discs are changed)."""
+        return True
 
     def usesOpenGLDirectPreload(self, config) -> bool:
         """MangoHud is preloaded when the renderer that ends up used is OpenGL."""

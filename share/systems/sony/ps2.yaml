@@ -17,6 +17,7 @@ ps2:
   - .chd
   - .m3u
   - .elf
+  - .ps2x
   platform:
   - ps2
   theme: ps2
@@ -27,6 +28,7 @@ ps2:
         play:
           incompatible_extensions:
           - .m3u
+          - .ps2x
     pcsx2:
       cores:
         pcsx2:
