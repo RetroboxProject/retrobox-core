@@ -114,6 +114,7 @@ sharedFeatures:
   - smooth
   - integerscale
   - bezel
+  - bezel_priority
   - bezel_stretch
   - hud
   - hud_corner

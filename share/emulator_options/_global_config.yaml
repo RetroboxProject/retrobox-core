@@ -38,6 +38,14 @@ groups:
           value: bezel
           description: ""
           preset: bezel
+        - name: BEZEL PRIORITY
+          value: bezel_priority
+          description: Which bezel goes first in the games that have one downloaded by the scraper. It needs a decoration set.
+          choices:
+            - name: Downloaded for the game (Default)
+              value: scraped
+            - name: Decoration set
+              value: set
         - name: "STRETCH BEZELS (4K & ULTRAWIDE)"
           value: bezel_stretch
           description: >-
@@ -358,6 +366,7 @@ sharedFeatures:
   - smooth
   - integerscale
   - bezel
+  - bezel_priority
   - bezel_stretch
   - hud
   - hud_corner

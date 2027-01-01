@@ -5,6 +5,7 @@ sharedFeatures:
   - power_profile
   - videomode
   - bezel
+  - bezel_priority
   - bezel_stretch
   - use_wheels
   - wheel_rotation

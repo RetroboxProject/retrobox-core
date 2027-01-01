@@ -21,7 +21,7 @@ from retrobox.paths import MAME_ARTWORK_DIR, SHARE_DIR, RUNTIME_DIR
 
 from ...exceptions import RetroboxException
 from ...utils import bezels as bezels_util
-from ...utils.bezel_policy import BezelSettings, resolve_bezel_settings
+from ...utils.bezel_policy import BezelSettings, resolve_bezel_settings, scraped_bezel
 from .mamePaths import MAME
 
 if TYPE_CHECKING:
@@ -219,7 +219,7 @@ def _find_bezel_files(request: MameBezelRequest) -> Mapping[str, Any] | None:
     return bezels_util.get_bezel_infos(
         request.rom, request.bezel, request.system.name, "mame",
         screen=(resolution["width"], resolution["height"]),
-        scraped=request.system.es_game_info.get("bezel", ""),
+        scraped=scraped_bezel(request.system),
     )
 
 

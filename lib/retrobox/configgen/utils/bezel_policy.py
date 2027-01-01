@@ -22,16 +22,33 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 if TYPE_CHECKING:
     from ..config import Config
+    from ..Emulator import Emulator
 
 _logger = logging.getLogger(__name__)
 
 FORCE_NO_BEZEL_KEY = "force_no_bezel"
 NO_BEZEL = "none"
+# Which goes first: the bezel the scraper downloaded for the game ("scraped",
+# the default) or the ones of the bezel set ("set")
+BEZEL_PRIORITY_KEY = "bezel_priority"
+_SET_FIRST = "set"
 MODE_DISABLED = "0"
+
+
+class ScrapedBezel(NamedTuple):
+    """The bezel the scraper downloaded for a game.
+
+    Attributes:
+        image: Its path, empty when there is none.
+        first: Whether it goes before the ones of the bezel set, or after them.
+    """
+
+    image: str = ""
+    first: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +99,14 @@ def configured_bezel(config: Config) -> str | None:
     if name in ("", NO_BEZEL):
         return None
     return name
+
+
+def scraped_bezel(system: Emulator) -> ScrapedBezel:
+    """Return the bezel the scraper downloaded for the game, and its priority."""
+    return ScrapedBezel(
+        image=system.es_game_info.get("bezel", ""),
+        first=system.config.get_str(BEZEL_PRIORITY_KEY) != _SET_FIRST,
+    )
 
 
 def _flag(config: Config, key: str) -> str:

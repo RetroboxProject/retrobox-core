@@ -4,6 +4,7 @@ features:
 sharedFeatures:
   - power_profile
   - bezel
+  - bezel_priority
   - bezel_stretch
   - hud
   - hud_corner

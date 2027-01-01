@@ -92,7 +92,8 @@ the games, a system or a game. To use your own, put them in
   before the others. The shapes are `4_3`, `16_10`, `16_9`, `21_9`...
 
 With a set chosen, the bezel that the scraper downloads for a game (*Bezel (16:9)*, from ScreenScraper) goes before
-all of these. To use another one in a game, remove that one from its metadata.
+all of these. *Bezel priority*, next to the decorations, puts the ones of the set first instead: for all the games, a
+system or a game.
 
 Shaders are downloaded from the same place (`retrobox-shaders`).
 

@@ -20,6 +20,7 @@ from retrobox.paths import (
     SHARE_DIR,
 )
 from ..exceptions import RetroboxException
+from .bezel_policy import ScrapedBezel
 from .videoMode import get_alt_decoration
 
 if TYPE_CHECKING:
@@ -191,6 +192,7 @@ def _scraped_bezel(image: str) -> BezelInfos | None:
     except (OSError, ValueError) as err:
         _logger.warning("unable to use the scraped bezel %s: %s", png, err)
         return None
+    _logger.debug("Scraped bezel used: %s", png)
     infos = _build(RUNTIME_DIR, _SCRAPED_BEZEL_INFO.stem, True)
     infos["png"] = png
     return infos
@@ -204,13 +206,14 @@ def get_bezel_infos(
     emulator: str,
     screen: tuple[int, int] | None = None,
     *,
-    scraped: str = "",
+    scraped: ScrapedBezel = ScrapedBezel(),
 ) -> BezelInfos | None:
     """Obtain bezel info based on this search order for decoration files.
 
-    ``scraped``, the image the scraper downloaded for the game (see
-    ``Emulator.es_game_info``), goes before all of them. It is a 16:9 one, so
-    on a screen too narrow for it the bezels made for that screen go first.
+    ``scraped``, the bezel the scraper downloaded for the game, goes before all
+    of them, or after them when the user wants so (``bezel_priority``). It is a
+    16:9 one, so on a screen too narrow for it the bezels made for that screen
+    always go first.
 
     Then, within each root (user decorations first, then the default ones):
     #1. rom name inside games/<systemName>/          -> specific to this game
@@ -245,11 +248,9 @@ def get_bezel_infos(
         Path(_DECORATIONS_DEF_DIR) / bezel, rom_base, system_name, alt_decoration, False
     )
 
-    scraped_infos = _scraped_bezel(scraped)
     narrow = screen is not None and screen[0] < screen[1] * MIN_BEZEL_SCREEN_RATIO
-    if scraped_infos and not narrow:
-        _logger.debug("Scraped bezel used: %s", scraped_infos["png"])
-        return scraped_infos
+    if scraped.first and not narrow and (infos := _scraped_bezel(scraped.image)):
+        return infos
 
     suffixes = ratio_suffixes(*screen) if screen else []
     for suffix in suffixes:
@@ -259,15 +260,15 @@ def get_bezel_infos(
                 _logger.debug("Bezel made for the %s screen used: %s", suffix, variant["png"])
                 return variant
 
-    if scraped_infos:
-        return scraped_infos
+    if scraped.first and narrow and (infos := _scraped_bezel(scraped.image)):
+        return infos
 
     for candidate in candidates:
         if candidate["png"].exists():
             _logger.debug("Original bezel file used: %s", candidate["png"])
             return candidate
 
-    return None
+    return None if scraped.first else _scraped_bezel(scraped.image)
 
 
 def read_bezel_infos(info_file: Path) -> dict[str, Any]:

@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from retrobox.configgen.exceptions import RetroboxException
 from retrobox.configgen.utils import bezels as bezels_util
-from retrobox.configgen.utils.bezel_policy import resolve_bezel_settings
+from retrobox.configgen.utils.bezel_policy import resolve_bezel_settings, scraped_bezel
 from retrobox.paths import RUNTIME_DIR
 
 if TYPE_CHECKING:
@@ -69,7 +69,7 @@ def _load_overlay(
         bezel_infos = bezels_util.get_bezel_infos(
             rom, bezel, system.name, system.config.emulator,
             screen=(resolution["width"], resolution["height"]),
-            scraped=system.es_game_info.get("bezel", ""),
+            scraped=scraped_bezel(system),
         )
         if bezel_infos is None:
             _logger.debug("no bezel info file found")

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
 
+from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.utils import bezels
+from retrobox.configgen.utils.bezel_policy import ScrapedBezel, scraped_bezel
 
 
 @pytest.fixture(name="roots")
@@ -119,9 +122,12 @@ def fixture_scraped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return path
 
 
-def _with_scraped(image: Path, screen: tuple[int, int]) -> bezels.BezelInfos:
+def _with_scraped(
+    image: Path, screen: tuple[int, int], first: bool = True
+) -> bezels.BezelInfos:
     infos = bezels.get_bezel_infos(
-        "Sonic.md", "set", "megadrive", "retroarch", screen, scraped=str(image)
+        "Sonic.md", "set", "megadrive", "retroarch", screen,
+        scraped=ScrapedBezel(str(image), first),
     )
     assert infos is not None
     return infos
@@ -139,6 +145,22 @@ def test_scraped_bezel_comes_first(roots: tuple[Path, Path], scraped: Path) -> N
     assert bezels.read_bezel_infos(infos["info"]) == {
         "width": 160, "height": 90, "left": 20, "right": 40, "top": 4, "bottom": 6,
     }
+
+
+def test_scraped_bezel_after_the_set(roots: tuple[Path, Path], scraped: Path) -> None:
+    """With the set first, it is only for what the set has nothing for."""
+    user, _ = roots
+    assert _with_scraped(scraped, (1920, 1080), first=False)["png"] == scraped
+    default = _touch(user / "set" / "default.png")
+    assert _with_scraped(scraped, (1920, 1080), first=False)["png"] == default
+
+
+@pytest.mark.parametrize(("priority", "first"), [(None, True), ("scraped", True), ("set", False)])
+def test_bezel_priority(priority: str | None, first: bool) -> None:
+    """The option of the game decides which goes first."""
+    config = SystemConfig({} if priority is None else {"bezel_priority": priority})
+    system = SimpleNamespace(config=config, es_game_info={"bezel": "/roms/a-bezel.png"})
+    assert scraped_bezel(system) == ScrapedBezel("/roms/a-bezel.png", first)
 
 
 def test_scraped_bezel_on_a_narrow_screen(roots: tuple[Path, Path], scraped: Path) -> None:

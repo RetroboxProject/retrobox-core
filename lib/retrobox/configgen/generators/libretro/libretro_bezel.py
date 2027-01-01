@@ -16,7 +16,7 @@ from retrobox.paths import SHADER_BEZELS_DIR, RUNTIME_DIR
 
 from ...exceptions import RetroboxException
 from ...utils import bezels as bezels_util
-from ...utils.bezel_policy import resolve_bezel_settings
+from ...utils.bezel_policy import resolve_bezel_settings, scraped_bezel
 from .libretro_ratio import CUSTOM_RATIO_INDEX
 from .libretroPaths import RETROARCH_OVERLAY_CONFIG
 
@@ -73,7 +73,7 @@ def _find_overlay(request: BezelRequest) -> _Overlay | None:
     found = bezels_util.get_bezel_infos(
         request.rom, request.bezel, request.system.name, "retroarch",
         screen=(resolution["width"], resolution["height"]),
-        scraped=request.system.es_game_info.get("bezel", ""),
+        scraped=scraped_bezel(request.system),
     )
     if found is None:
         return None
