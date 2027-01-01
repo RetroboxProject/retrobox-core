@@ -20,7 +20,7 @@ from xml.sax.saxutils import quoteattr
 from pathlib import Path
 from typing import Final
 
-from retrobox.paths import ES_SETTINGS_CFG, SYSCONF_DIR
+from retrobox.paths import ES_SETTINGS_CFG, FRONTEND_MEDIA_DIR, ROMS, SYSCONF_DIR
 from retrobox.paths._base import _ini_files
 
 _logger = logging.getLogger(__name__)
@@ -68,6 +68,19 @@ def load_es_settings(path: Path = ES_SETTINGS_CFG) -> dict[str, str]:
         for file in _ini_files(SYSCONF_DIR, name="retrostation.cfg"):
             settings |= read_es_settings(file)
     return settings | read_es_settings(path)
+
+
+def gamelist_path(system_dir: Path) -> Path:
+    """The gamelist.xml of the system whose games are in ``system_dir``.
+
+    RetroStation keeps the ones of the ROMs of Retrobox with their media, unless
+    its library is the one compatible with Batocera (``OwnLibrary`` off). Any
+    other folder of games has its own inside.
+    """
+    if (system_dir.parent.resolve() == ROMS.resolve()
+            and load_es_settings().get("OwnLibrary") != "false"):
+        return FRONTEND_MEDIA_DIR / system_dir.name / "gamelist.xml"
+    return system_dir / "gamelist.xml"
 
 
 def confirm_is_east() -> bool:

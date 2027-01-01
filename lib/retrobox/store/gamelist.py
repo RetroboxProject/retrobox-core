@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 from typing import TYPE_CHECKING, Final, Literal
 
 from retrobox.paths import ROMS
+from retrobox.utils.es_settings import gamelist_path
 
 from .state import is_valid_name
 
@@ -130,5 +131,5 @@ def apply(text: str, mode: Mode, roms_dir: Path = ROMS) -> bool:
         return False
 
     if not _call_service(argument, games, mode):
-        _edit_file(roms_dir / argument / "gamelist.xml", games, mode)
+        _edit_file(gamelist_path(roms_dir / argument), games, mode)
     return True

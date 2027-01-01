@@ -1,6 +1,7 @@
 """Copy the favorite games of a ROMs folder to another one.
 
-The favorites are the ones marked in the gamelist.xml of each system. FROM is
+The favorites are the ones marked in the gamelist.xml of each system (see
+retrobox.utils.es_settings.gamelist_path). FROM is
 a ROMs folder (one folder per system) or the folder of a single system; the
 copy keeps the same layout. The discs and tracks of playlists and disc images
 go with them, and so do the games that are folders.
@@ -15,6 +16,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from retrobox.utils.es_settings import gamelist_path
+
 from .discs import referenced_files
 
 if TYPE_CHECKING:
@@ -23,7 +26,6 @@ if TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 
-_GAMELIST: Final = "gamelist.xml"
 _MIB: Final = 1024 * 1024
 # FAT and exFAT keep modification times with a 2 second precision
 _MTIME_SLACK: Final = 2
@@ -43,17 +45,17 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 def _systems(source: Path) -> list[Path]:
     """The system folders of ``source``: itself, or those inside it with a gamelist."""
-    if (source / _GAMELIST).is_file():
+    if gamelist_path(source).is_file():
         return [source]
-    return sorted(folder for folder in source.iterdir() if (folder / _GAMELIST).is_file())
+    return sorted(folder for folder in source.iterdir() if gamelist_path(folder).is_file())
 
 
 def favorites(system: Path) -> list[Path]:
     """The favorite games of a system, as paths relative to its folder."""
     try:
-        tree = ET.parse(system / _GAMELIST)
+        tree = ET.parse(gamelist_path(system))
     except ET.ParseError as err:
-        _logger.warning("%s: broken %s (%s), skipped", system.name, _GAMELIST, err)
+        _logger.warning("%s: broken gamelist.xml (%s), skipped", system.name, err)
         return []
     games = set()
     for game in tree.getroot().iter("game"):
@@ -113,7 +115,7 @@ def run(args: argparse.Namespace) -> int:
     source = _source_folder(args.source)
     systems = _systems(source)
     if not systems:
-        raise ValueError(f"no {_GAMELIST} in {source} nor in its folders")
+        raise ValueError(f"no gamelist.xml for {source} nor for its folders")
     if not args.list and args.destination.resolve().is_relative_to(source.resolve()):
         raise ValueError("the destination can't be inside the source folder")
     single = systems == [source]

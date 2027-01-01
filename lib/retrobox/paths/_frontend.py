@@ -32,6 +32,9 @@ FRONTEND_SEED_DIR: Final = RETROBOX_ROOTDIR / "frontend" / ".emulationstation"
 FRONTEND_HOME: Final = CONFIG_DIR / "frontend"
 THEMES_DIR: Final = DATA_DIR / "themes"
 MUSIC_DIR: Final = DATA_DIR / "music"
+# What EmulationStation keeps of each system: its media and, unless its library
+# is the one compatible with Batocera, its gamelist.xml.
+FRONTEND_MEDIA_DIR: Final = DATA_DIR / "frontend" / "media"
 
 _USER_ES_DIR: Final = FRONTEND_HOME / ".emulationstation"
 # X11 WM_CLASS / Wayland app_id of every Retrobox window (EmulationStation and

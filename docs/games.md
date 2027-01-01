@@ -29,6 +29,10 @@ retrobox-romtools export-favorites /media/sdcard/roms
 retrobox-romtools export-favorites --from /path/to/roms --list
 ```
 
+The favorites are read from the gamelist of each system: the one that Retrostation keeps with its media
+(`~/.local/share/retrobox/frontend/media/<system>/gamelist.xml`) for the ROMs of Retrobox, unless its library is the one
+compatible with Batocera, and the `gamelist.xml` inside any other folder.
+
 ## BIOS files
 
 Some systems (PlayStation, Dreamcast, Neo Geo...) need files of the original machine. They go in

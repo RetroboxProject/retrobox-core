@@ -33,6 +33,7 @@ _logger = logging.getLogger(__name__)
 INI_CONTENT = f"""
 # ROOT AND LOGS
 root={DATA_DIR}
+userdata={DATA_DIR}
 log={LOGS}
 
 # OPTIONS OF THE GAMES
