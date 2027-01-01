@@ -69,6 +69,7 @@ def _load_overlay(
         bezel_infos = bezels_util.get_bezel_infos(
             rom, bezel, system.name, system.config.emulator,
             screen=(resolution["width"], resolution["height"]),
+            scraped=system.es_game_info.get("bezel", ""),
         )
         if bezel_infos is None:
             _logger.debug("no bezel info file found")

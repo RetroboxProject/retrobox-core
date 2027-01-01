@@ -33,8 +33,6 @@ if TYPE_CHECKING:
 _logger = logging.getLogger(__name__)
 
 _TATTOOED_BEZEL_PNG = RUNTIME_DIR / "bezel_tattooed.png"
-# below this screen ratio (4:3 and the like) a bezel leaves no room for the game
-_MIN_BEZEL_SCREEN_RATIO = 1.6
 # 240 = half of the difference between 4:3 and 16:9 on 1920px (0.5 * 1920 / 16 * 4)
 _TATTOO_WIDTH_RATIO = 240 / 1920
 _TATTOO_MARGIN = 20  # pixels, vertical margin on a 1080p bezel
@@ -221,6 +219,7 @@ def _find_bezel_files(request: MameBezelRequest) -> Mapping[str, Any] | None:
     return bezels_util.get_bezel_infos(
         request.rom, request.bezel, request.system.name, "mame",
         screen=(resolution["width"], resolution["height"]),
+        scraped=request.system.es_game_info.get("bezel", ""),
     )
 
 
@@ -268,7 +267,7 @@ def write_bezel_config(request: MameBezelRequest) -> None:
         return
 
     screen_ratio = request.resolution["width"] / request.resolution["height"]
-    if screen_ratio < _MIN_BEZEL_SCREEN_RATIO:
+    if screen_ratio < bezels_util.MIN_BEZEL_SCREEN_RATIO:
         return
 
     # let's generate the artwork folder

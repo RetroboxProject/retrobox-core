@@ -30,8 +30,6 @@ _logger = logging.getLogger(__name__)
 
 _PER_GAME_BEZEL_PNG = RUNTIME_DIR / "bezel_per_game.png"
 
-# below this screen ratio (4:3 and the like) a bezel leaves no room for the game
-_MIN_BEZEL_SCREEN_RATIO = 1.6
 _VIEWPORT_KEYS = ("width", "height", "top", "left", "bottom", "right")
 _RATIO_EPSILON = 0.01
 # notifications: fractions of the screen from its left and bottom edges
@@ -75,6 +73,7 @@ def _find_overlay(request: BezelRequest) -> _Overlay | None:
     found = bezels_util.get_bezel_infos(
         request.rom, request.bezel, request.system.name, "retroarch",
         screen=(resolution["width"], resolution["height"]),
+        scraped=request.system.es_game_info.get("bezel", ""),
     )
     if found is None:
         return None
@@ -98,7 +97,7 @@ def _needs_adaptation(
     width = request.resolution["width"]
     height = request.resolution["height"]
     infos = overlay.infos
-    too_narrow = width / height < _MIN_BEZEL_SCREEN_RATIO
+    too_narrow = width / height < bezels_util.MIN_BEZEL_SCREEN_RATIO
 
     if viewport_used:
         needs_adaptation = (width, height) != (infos["width"], infos["height"])

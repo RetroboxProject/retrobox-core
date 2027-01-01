@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from retrobox.configgen.utils import bezels
 
@@ -102,6 +103,77 @@ def test_ratio_variant_carries_its_files(roots: tuple[Path, Path]) -> None:
     assert infos["layout"].name == "megadrive_4_3.lay"
     assert infos["mamezip"].name == "megadrive_4_3.zip"
     assert infos["specific_to_game"] is False
+
+
+@pytest.fixture(name="scraped")
+def fixture_scraped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A downloaded bezel: 160x90, with a hole of 100x80 a bit to the left."""
+    monkeypatch.setattr(bezels, "RUNTIME_DIR", tmp_path)
+    monkeypatch.setattr(bezels, "_SCRAPED_BEZEL_PNG", tmp_path / "bezel_scraped.png")
+    monkeypatch.setattr(bezels, "_SCRAPED_BEZEL_INFO", tmp_path / "bezel_scraped.info")
+    path = tmp_path / "images" / "Sonic-bezel.png"
+    path.parent.mkdir()
+    picture = Image.new("RGBA", (160, 90), (255, 0, 0, 255))
+    picture.paste((0, 0, 0, 0), (20, 4, 120, 84))
+    picture.save(path)
+    return path
+
+
+def _with_scraped(image: Path, screen: tuple[int, int]) -> bezels.BezelInfos:
+    infos = bezels.get_bezel_infos(
+        "Sonic.md", "set", "megadrive", "retroarch", screen, scraped=str(image)
+    )
+    assert infos is not None
+    return infos
+
+
+def test_scraped_bezel_comes_first(roots: tuple[Path, Path], scraped: Path) -> None:
+    """It beats the game's own one, and the ones made for the screen."""
+    user, _ = roots
+    _touch(user / "set" / "games" / "megadrive" / "Sonic.png")
+    _touch(user / "set" / "systems" / "megadrive_16_9.png")
+    infos = _with_scraped(scraped, (1920, 1080))
+    assert infos["png"] == scraped
+    assert infos["specific_to_game"] is True
+    assert not infos["layout"].exists()
+    assert bezels.read_bezel_infos(infos["info"]) == {
+        "width": 160, "height": 90, "left": 20, "right": 40, "top": 4, "bottom": 6,
+    }
+
+
+def test_scraped_bezel_on_a_narrow_screen(roots: tuple[Path, Path], scraped: Path) -> None:
+    """A 4:3 screen has no room for it: only the bezels made for 4:3 go before."""
+    user, _ = roots
+    _touch(user / "set" / "systems" / "megadrive.png")
+    assert _with_scraped(scraped, (1024, 768))["png"] == scraped
+    made_for_it = _touch(user / "set" / "systems" / "megadrive_4_3.png")
+    assert _with_scraped(scraped, (1024, 768))["png"] == made_for_it
+
+
+def test_scraped_palette_bezel_is_converted(roots: tuple[Path, Path], scraped: Path) -> None:
+    """A PNG with a palette becomes an RGBA one, with the same hole."""
+    del roots
+    picture = Image.new("P", (160, 90), 1)
+    picture.putpalette([0, 0, 0, 255, 0, 0])
+    picture.paste(0, (20, 4, 120, 84))
+    picture.save(scraped, transparency=0)
+    infos = _with_scraped(scraped, (1920, 1080))
+    assert infos["png"] != scraped
+    with Image.open(infos["png"]) as converted:
+        assert converted.mode == "RGBA"
+        assert converted.getpixel((0, 0)) == (255, 0, 0, 255)
+    assert bezels.read_bezel_infos(infos["info"])["left"] == 20
+
+
+def test_useless_scraped_bezel_is_skipped(roots: tuple[Path, Path], scraped: Path) -> None:
+    """Missing, broken or opaque: the usual ones are looked up."""
+    user, _ = roots
+    system = _touch(user / "set" / "systems" / "megadrive.png")
+    assert _with_scraped(scraped.with_name("none.png"), (1920, 1080))["png"] == system
+    Image.new("RGB", (160, 90)).save(scraped)
+    assert _with_scraped(scraped, (1920, 1080))["png"] == system
+    scraped.write_bytes(b"<html>")
+    assert _with_scraped(scraped, (1920, 1080))["png"] == system
 
 
 def test_read_bezel_infos_tolerates_bad_files(tmp_path: Path) -> None:

@@ -91,6 +91,9 @@ the games, a system or a game. To use your own, put them in
 - Ending in the shape of the screen (`megadrive_16_10.png`), one is only for the screens like that, and goes
   before the others. The shapes are `4_3`, `16_10`, `16_9`, `21_9`...
 
+With a set chosen, the bezel that the scraper downloads for a game (*Bezel (16:9)*, from ScreenScraper) goes before
+all of these. To use another one in a game, remove that one from its metadata.
+
 Shaders are downloaded from the same place (`retrobox-shaders`).
 
 ## Achievements

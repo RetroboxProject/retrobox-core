@@ -41,6 +41,17 @@ _NAMED_RATIOS: tuple[tuple[int, int], ...] = (
 )
 _RATIO_TOLERANCE = 0.03
 
+# Below this screen ratio (4:3 and the like) a bezel made for 16:9 leaves no
+# room for the game.
+MIN_BEZEL_SCREEN_RATIO = 1.6
+
+# The bezel the scraper downloaded for the game: its .info is made on each
+# launch, and its image too if it has to be converted.
+_SCRAPED_BEZEL_PNG = RUNTIME_DIR / "bezel_scraped.png"
+_SCRAPED_BEZEL_INFO = RUNTIME_DIR / "bezel_scraped.info"
+# Alpha from which a pixel of it hides the game.
+_OPAQUE_ALPHA = 128
+
 # A bezel whose aspect ratio doesn't match the screen is stretched (or
 # narrowed) to it unless the "bezel_stretch" option of the game is off.
 DEFAULT_BEZEL_STRETCH = True
@@ -130,16 +141,78 @@ def _with_ratio(candidate: BezelInfos, suffix: str) -> BezelInfos:
     }
 
 
+def _hole(alpha: Image.Image) -> dict[str, int] | None:
+    """Borders of the transparent hole around the centre of a bezel.
+
+    None when the centre is opaque: the game could not be seen.
+    """
+    width, height = alpha.size
+    middle_x, middle_y = width // 2, height // 2
+    opaque = alpha.point([255 * (value >= _OPAQUE_ALPHA) for value in range(256)])
+    if opaque.getpixel((middle_x, middle_y)):
+        return None
+    # the closest opaque pixel from the centre to each side
+    left = opaque.crop((0, middle_y, middle_x, middle_y + 1)).getbbox()
+    right = opaque.crop((middle_x, middle_y, width, middle_y + 1)).getbbox()
+    top = opaque.crop((middle_x, 0, middle_x + 1, middle_y)).getbbox()
+    bottom = opaque.crop((middle_x, middle_y, middle_x + 1, height)).getbbox()
+    return {
+        "width": width,
+        "height": height,
+        "left": left[2] if left else 0,
+        "right": width - middle_x - right[0] if right else 0,
+        "top": top[3] if top else 0,
+        "bottom": height - middle_y - bottom[1] if bottom else 0,
+    }
+
+
+def _scraped_bezel(image: str) -> BezelInfos | None:
+    """The bezel the scraper downloaded, with an .info made from its hole.
+
+    None when there is none, or when it cannot be used (not transparent, a
+    broken download...).
+    """
+    png = Path(image)
+    if not image or not png.is_file():
+        return None
+    try:
+        with Image.open(png) as source:
+            picture = source.convert("RGBA")
+            converted = source.format != "PNG" or source.mode != "RGBA"
+        hole = _hole(picture.getchannel("A"))
+        if hole is None:
+            _logger.warning("the scraped bezel %s has no hole for the game", png)
+            return None
+        _SCRAPED_BEZEL_INFO.write_text(json.dumps(hole), encoding="utf-8")
+        if converted:
+            # the emulators and pad_image want an RGBA PNG
+            picture.save(_SCRAPED_BEZEL_PNG, format="PNG", compress_level=1)
+            png = _SCRAPED_BEZEL_PNG
+    except (OSError, ValueError) as err:
+        _logger.warning("unable to use the scraped bezel %s: %s", png, err)
+        return None
+    infos = _build(RUNTIME_DIR, _SCRAPED_BEZEL_INFO.stem, True)
+    infos["png"] = png
+    return infos
+
+
+# pylint: disable-next=too-many-arguments
 def get_bezel_infos(
     rom: str | Path,
     bezel: str,
     system_name: str,
     emulator: str,
     screen: tuple[int, int] | None = None,
+    *,
+    scraped: str = "",
 ) -> BezelInfos | None:
     """Obtain bezel info based on this search order for decoration files.
 
-    Within each root (user decorations first, then the default ones):
+    ``scraped``, the image the scraper downloaded for the game (see
+    ``Emulator.es_game_info``), goes before all of them. It is a 16:9 one, so
+    on a screen too narrow for it the bezels made for that screen go first.
+
+    Then, within each root (user decorations first, then the default ones):
     #1. rom name inside games/<systemName>/          -> specific to this game
     #2. rom name inside games/                        -> specific to this game
     #3. systemName + alt decoration inside systems/   -> only if altDecoration != "0"
@@ -172,6 +245,12 @@ def get_bezel_infos(
         Path(_DECORATIONS_DEF_DIR) / bezel, rom_base, system_name, alt_decoration, False
     )
 
+    scraped_infos = _scraped_bezel(scraped)
+    narrow = screen is not None and screen[0] < screen[1] * MIN_BEZEL_SCREEN_RATIO
+    if scraped_infos and not narrow:
+        _logger.debug("Scraped bezel used: %s", scraped_infos["png"])
+        return scraped_infos
+
     suffixes = ratio_suffixes(*screen) if screen else []
     for suffix in suffixes:
         for candidate in candidates:
@@ -179,6 +258,9 @@ def get_bezel_infos(
             if variant["png"].exists():
                 _logger.debug("Bezel made for the %s screen used: %s", suffix, variant["png"])
                 return variant
+
+    if scraped_infos:
+        return scraped_infos
 
     for candidate in candidates:
         if candidate["png"].exists():
