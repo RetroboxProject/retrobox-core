@@ -16,3 +16,4 @@ pv1000:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]

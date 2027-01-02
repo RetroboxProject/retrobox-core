@@ -16,3 +16,4 @@ sv8000:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]

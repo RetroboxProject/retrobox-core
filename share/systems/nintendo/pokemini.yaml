@@ -14,3 +14,4 @@ pokemini:
   emulators:
     libretro:
       pokemini: {}
+  android: [pokemini_libretro]

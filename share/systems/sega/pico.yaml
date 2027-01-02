@@ -18,3 +18,8 @@ pico:
       genesis_plus_gx: {}
       genesis_plus_gx_wide: {}
       picodrive: {}
+  android:
+  - genesis_plus_gx_libretro
+  - picodrive_libretro
+  - blastem_libretro
+  - genesis_plus_gx_wide_libretro

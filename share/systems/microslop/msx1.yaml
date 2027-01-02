@@ -36,3 +36,4 @@ msx1:
         - .m3u
         - .ogv
         - .openmsx
+  android: [bluemsx_libretro, fmsx_libretro]

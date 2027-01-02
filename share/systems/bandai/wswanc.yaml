@@ -18,3 +18,4 @@ wswanc:
       wonderswan:
         incompatible_extensions:
         - .7z
+  android: [mednafen_wswan_libretro, mesen2_libretro]

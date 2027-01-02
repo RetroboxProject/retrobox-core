@@ -1,0 +1,13 @@
+j2me:
+  # (only on Android: nothing plays it on the desktop)
+  fullname: J2ME
+  manufacturer: Sun Microsystems
+  release: 1998
+  hardware: portable
+  extension:
+  - .jar
+  - .kjx
+  platform:
+  - j2me
+  theme: j2me
+  android: [j2me-loader, jl-mod, squirreljme_libretro]

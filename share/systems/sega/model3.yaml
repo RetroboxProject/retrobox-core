@@ -19,3 +19,4 @@ model3:
       supermodel: {}
     keisho:
       keisho: {}
+  android: [supermodel_libretro, mamearcade_libretro]

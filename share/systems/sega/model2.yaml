@@ -17,3 +17,4 @@ model2:
       mame: {}
     keisho:
       keisho: {}
+  android: [mamearcade_libretro]

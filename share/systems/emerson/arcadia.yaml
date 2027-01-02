@@ -16,3 +16,4 @@ arcadia:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro, amiarcadia_libretro]

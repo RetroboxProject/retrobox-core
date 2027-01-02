@@ -26,6 +26,7 @@ amiga500:
     libretro:
       puae: {}
       puae2021: {}
+  android: [puae_libretro, puae2021_libretro, amiberry_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: amiga/kick33180.A500

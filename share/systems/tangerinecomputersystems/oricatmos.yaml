@@ -16,6 +16,7 @@ oricatmos:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: Oric/basic11.rom

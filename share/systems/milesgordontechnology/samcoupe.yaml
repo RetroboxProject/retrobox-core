@@ -21,6 +21,7 @@ samcoupe:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: samcoupe.zip

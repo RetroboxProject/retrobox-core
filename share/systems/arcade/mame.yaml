@@ -16,3 +16,9 @@ mame:
       mame: {}
     mame:
       mame: {}
+  android:
+  - mamearcade_libretro
+  - hbmame_libretro
+  - mame_libretro
+  - mame2015_libretro
+  - mame2016_libretro

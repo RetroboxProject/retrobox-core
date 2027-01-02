@@ -30,6 +30,7 @@ pc98:
   emulators:
     libretro:
       np2kai: {}
+  android: [np2kai_libretro, nekop2_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: np2kai/BIOS.ROM

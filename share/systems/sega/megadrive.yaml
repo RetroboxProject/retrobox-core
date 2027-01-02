@@ -25,3 +25,9 @@ megadrive:
       picodrive: {}
     ares:
       megadrive: {}
+  android:
+  - genesis_plus_gx_libretro
+  - picodrive_libretro
+  - blastem_libretro
+  - clownmdemu_libretro
+  - genesis_plus_gx_wide_libretro

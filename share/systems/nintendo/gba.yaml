@@ -19,6 +19,15 @@ gba:
       gba:
         incompatible_extensions:
         - .7z
+  android:
+  - mgba_libretro
+  - vbam_libretro
+  - boytacean_libretro
+  - gpsp_libretro
+  - mednafen_gba_libretro
+  - mesen2_libretro
+  - skyemu_libretro
+  - vba_next_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: gba_bios.bin

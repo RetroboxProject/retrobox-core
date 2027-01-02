@@ -26,6 +26,8 @@ gamecube:
       dolphin: {}
     libretro:
       dolphin: {}
+  android: [dolphin, dolphin_libretro]
+  android_extension: [.gcm, .iso, .gcz, .ciso, .wbfs, .rvz, .elf, .dol, .m3u, .json]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: GC/EUR/IPL.bin

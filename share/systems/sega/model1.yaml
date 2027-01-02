@@ -18,3 +18,4 @@ model1:
       mame: {}
     mame:
       mame: {}
+  android: [mamearcade_libretro]

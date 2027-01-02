@@ -28,6 +28,7 @@ apple2:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro, applewin_libretro]
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: apple2e.zip

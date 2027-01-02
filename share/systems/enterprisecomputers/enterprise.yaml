@@ -25,6 +25,7 @@ enterprise:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro, ep128emu_core_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: ep128emu/roms/exos21.rom

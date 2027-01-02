@@ -19,6 +19,19 @@ satellaview:
     libretro:
       mesen-s: {}
       snes9x: {}
+  android:
+  - snes9x_libretro
+  - mesen-s_libretro
+  - bsnes_libretro
+  - bsnes-jg_libretro
+  - bsnes2014_accuracy_libretro
+  - bsnes2014_balanced_libretro
+  - bsnes2014_performance_libretro
+  - bsnes_hd_beta_libretro
+  - bsnes_mercury_accuracy_libretro
+  - bsnes_mercury_balanced_libretro
+  - bsnes_mercury_performance_libretro
+  - mesen2_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Satellaview BIOS

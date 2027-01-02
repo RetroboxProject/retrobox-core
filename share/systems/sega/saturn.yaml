@@ -34,6 +34,7 @@ saturn:
         - .iso
         - .zip
         - .mds
+  android: [mednafen_saturn_libretro, yabasanshiro_libretro, yabause_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Saturn BIOS

@@ -13,3 +13,4 @@ fbneo:
   emulators:
     libretro:
       fbneo: {}
+  android: [fbneo_libretro, fbalpha2012_libretro]

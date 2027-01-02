@@ -19,3 +19,4 @@ systemsp:
       flycast: {}
     libretro:
       flycast: {}
+  android: [flycast_libretro, flycast]

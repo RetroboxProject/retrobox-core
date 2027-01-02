@@ -25,6 +25,7 @@ dreamcast:
       flycast: {}
     redream:
       redream: {}
+  android: [flycast, flycast_libretro, redream, parallel_dc_libretro]
   # md5 of the known good dump: batocera-systems (batocera.linux)
   bios:
   # Flycast and Redream boot without it (a replacement BIOS of their own),

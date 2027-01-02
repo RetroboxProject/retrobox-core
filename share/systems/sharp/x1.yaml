@@ -23,6 +23,7 @@ x1:
   emulators:
     libretro:
       x1: {}
+  android: [x1_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: xmil/IPLROM.X1

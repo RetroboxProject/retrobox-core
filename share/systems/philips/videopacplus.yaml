@@ -14,6 +14,7 @@ videopacplus:
   emulators:
     libretro:
       o2em: {}
+  android: [o2em_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Videopac+ BIOS

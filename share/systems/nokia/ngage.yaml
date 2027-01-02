@@ -1,0 +1,12 @@
+ngage:
+  # (only on Android: nothing plays it on the desktop)
+  fullname: N-Gage
+  manufacturer: Nokia
+  release: 2003
+  hardware: portable
+  extension:
+  - .json
+  platform:
+  - ngage
+  theme: ngage
+  android: [eka2l1]

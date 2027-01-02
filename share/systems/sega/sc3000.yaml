@@ -28,3 +28,4 @@ sc3000:
         - .cas
         - .bit
         - .7z
+  android: [mamemess_libretro]

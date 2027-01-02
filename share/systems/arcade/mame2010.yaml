@@ -14,3 +14,4 @@ mame2010:
   emulators:
     libretro:
       mame2010: {}
+  android: [mame2010_libretro]

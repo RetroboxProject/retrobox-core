@@ -14,6 +14,14 @@ it only needs the keys that change, and ``null`` takes a key out::
             incompatible_extensions: [.zip]
             options:             # the options of its games, when it runs them
               bezel: none
+      android: [snes9x_libretro]   # who plays it on Android, the default first
+      android_default: bsnes_libretro   # the default there, to not say the whole list again
+      android_extension: [.sfc]    # its extensions there, when they are not the same
+      deleted: true            # the system is not there (without the file it is again as it came)
+
+What is of Android is for RetroStation (see ``dev/make_catalog.py``), and its
+emulators are in ``share/android/emulators.yaml``. Retrobox does not use it, but
+the files of the user are the same there (in ``systems`` of its data folder).
 """
 
 from __future__ import annotations
@@ -83,7 +91,7 @@ def load_system(name: str, folders: Iterable[Path] | None = None) -> System:
 def load_systems(
     folders: Iterable[Path] | None = None, *, ignored: bool = False
 ) -> dict[str, System]:
-    """Every system by name, in the order of the shipped folders.
+    """Every system by name, in the order of the shipped folders, without the deleted ones.
 
     Args:
         folders: Where to look, lowest priority first (None: ``systems`` of every layer).
@@ -95,7 +103,15 @@ def load_systems(
             name = path.stem
             if ignored or name.lower() not in IGNORED_SYSTEMS:
                 systems[name] = _merge(systems.get(name, {}), _read(path, name))
-    return {name: system for name, system in systems.items() if system}
+    return {
+        name: system for name, system in systems.items()
+        if system and not system.get("deleted")
+    }
+
+
+def on_desktop(system: Mapping[str, Any]) -> bool:
+    """Whether a system is for the desktop: not if it only has emulators of Android."""
+    return "emulators" in system or "android" not in system
 
 
 def default_options() -> System:

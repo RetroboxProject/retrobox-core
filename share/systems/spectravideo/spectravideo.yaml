@@ -14,3 +14,4 @@ spectravideo:
   emulators:
     libretro:
       bluemsx: {}
+  android: [bluemsx_libretro]

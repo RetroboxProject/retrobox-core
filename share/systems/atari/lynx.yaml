@@ -19,6 +19,7 @@ lynx:
       handy: {}
       holani: {}
       mednafen_lynx: {}
+  android: [mednafen_lynx_libretro, handy_libretro, holani_libretro, gearlynx_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Lynx boot ROM

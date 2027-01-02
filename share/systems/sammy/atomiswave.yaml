@@ -19,6 +19,7 @@ atomiswave:
       flycast: {}
     libretro:
       flycast: {}
+  android: [flycast_libretro, flycast, parallel_dc_libretro]
   bios:
   - name: Atomiswave BIOS
     # Flycast also finds it next to the games

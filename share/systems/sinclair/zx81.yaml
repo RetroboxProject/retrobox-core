@@ -15,3 +15,4 @@ zx81:
   emulators:
     libretro:
       '81': {}
+  android: [81_libretro]

@@ -16,6 +16,7 @@ intellivision:
   emulators:
     libretro:
       freeintv: {}
+  android: [freeintv_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Executive ROM

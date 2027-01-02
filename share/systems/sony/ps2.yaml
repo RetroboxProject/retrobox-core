@@ -35,6 +35,8 @@ ps2:
         - .m3u
         options:
           hud_support: true
+  android: [pcsx2, armsx2, pcsx2_libretro, armsx2_libretro, pcee2_libretro, play_libretro]
+  android_extension: [.iso, .mdf, .nrg, .bin, .img, .dump, .gz, .cso, .chd, .m3u, .elf]
   # md5 of the known good dumps: libretro's System.dat
   bios:
   - name: PlayStation 2 BIOS

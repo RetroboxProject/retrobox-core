@@ -45,6 +45,7 @@ fmtowns:
         incompatible_extensions:
         - .xdf
         - .m3u
+  android: [mamemess_libretro, geartowns_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: fmtowns/FMT_DIC.ROM

@@ -17,6 +17,13 @@ sgb:
     libretro:
       mesen-s: {}
       mgba: {}
+  android:
+  - mesen-s_libretro
+  - mgba_libretro
+  - gearboy_libretro
+  - mesen2_libretro
+  - sameboy_libretro
+  - vbam_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Super Game Boy BIOS

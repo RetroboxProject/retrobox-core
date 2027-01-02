@@ -17,3 +17,4 @@ mame2003:
       mame2003: {}
       mame2003_midway: {}
       mame2003_plus: {}
+  android: [mame2003_plus_libretro, mame2000_libretro, mame2003_libretro, mame2003_midway_libretro]

@@ -13,3 +13,4 @@ cassettevision:
   emulators:
     libretro:
       pd777: {}
+  android: [pd777_libretro]

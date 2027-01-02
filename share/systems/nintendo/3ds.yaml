@@ -22,3 +22,4 @@
   emulators:
     azahar:
       azahar: {}
+  android: [azahar, lime3ds, azahar_libretro, citra_libretro, citra2018_libretro]

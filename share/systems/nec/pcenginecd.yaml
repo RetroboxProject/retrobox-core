@@ -27,6 +27,12 @@ pcenginecd:
         - .ccd
         - .iso
         - .img
+  android:
+  - mednafen_pce_libretro
+  - mednafen_pce_fast_libretro
+  - geargrafx_libretro
+  - mednafen_supergrafx_libretro
+  - mesen2_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   # the CD games run on it

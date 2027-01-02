@@ -35,6 +35,7 @@ atari5200:
         - .cas
         - .xex
         - .7z
+  android: [a5200_libretro, atari800_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: 5200.rom

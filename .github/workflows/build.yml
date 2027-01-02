@@ -69,6 +69,30 @@ jobs:
       - name: Tests of the release scripts
         run: .github/scripts/ci-scripts-test.sh
 
+  # What RetroStation reads where there is no Retrobox (see dev/make_catalog.py), in a branch with only that file
+  catalog:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out (full history, for the version)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Publish the catalog, if it changed
+        run: |
+          sudo apt-get install -y -qq python3-yaml
+          python3 dev/make_catalog.py "${RUNNER_TEMP}/catalog.xml"
+          git fetch -q origin catalog && git show FETCH_HEAD:catalog.xml | cmp -s - "${RUNNER_TEMP}/catalog.xml" && exit 0
+          blob="$(git hash-object -w "${RUNNER_TEMP}/catalog.xml")"
+          tree="$(printf '100644 blob %s\tcatalog.xml\n' "${blob}" | git mktree)"
+          commit="$(git -c user.name=github-actions -c user.email=github-actions@github.com \
+            commit-tree -m "Catalog of ${GITHUB_SHA}" "${tree}")"
+          git push -q --force origin "${commit}:refs/heads/catalog"
+
   # evdev has wheels for amd64 (evdev-binary) but not for arm64: without this one, install.sh
   # would need a C compiler there
   wheel:

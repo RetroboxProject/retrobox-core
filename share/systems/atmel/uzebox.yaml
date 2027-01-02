@@ -20,3 +20,4 @@ uzebox:
         - .zip
     mame:
       mame: {}
+  android: [uzem_libretro, mamemess_libretro]

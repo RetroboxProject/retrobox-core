@@ -34,6 +34,7 @@ msx2:
         - .m3u
         - .ogv
         - .openmsx
+  android: [bluemsx_libretro, fmsx_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: MSX2.ROM

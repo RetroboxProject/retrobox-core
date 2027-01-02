@@ -36,6 +36,12 @@ psx:
         - .m3u
         - .ccd
         - .iso
+  android:
+  - pcsx_rearmed_libretro
+  - mednafen_psx_libretro
+  - swanstation_libretro
+  - mednafen_psx_hw_libretro
+  - riverhorse_libretro
   # md5 of the known good dumps: libretro's System.dat and batocera-systems
   bios:
   - name: PlayStation BIOS

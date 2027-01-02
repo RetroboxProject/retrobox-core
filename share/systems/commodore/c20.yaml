@@ -26,3 +26,4 @@ c20:
   emulators:
     libretro:
       vice_xvic: {}
+  android: [vice_xvic_libretro]

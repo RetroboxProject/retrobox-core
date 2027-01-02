@@ -23,3 +23,11 @@ n64:
       gliden64: {}
       glide64mk2: {}
       rice: {}
+  android:
+  - joey64
+  - mupen64plus
+  - mupen64plus-pro
+  - mupen64plus-amazon
+  - mupen64plus_next_gles3_libretro
+  - parallel_n64_libretro
+  - mupen64plus_next_gles2_libretro

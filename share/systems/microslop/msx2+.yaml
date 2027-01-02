@@ -24,3 +24,4 @@ msx2+:
       fmsx:
         incompatible_extensions:
         - .openmsx
+  android: [bluemsx_libretro, fmsx_libretro]

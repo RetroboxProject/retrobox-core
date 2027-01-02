@@ -18,3 +18,4 @@ pdp1:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]

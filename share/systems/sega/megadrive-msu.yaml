@@ -18,6 +18,7 @@ megadrive-msu:
     libretro:
       genesis_plus_gx: {}
       genesis_plus_gx_wide: {}
+  android: [genesis_plus_gx_libretro, genesis_plus_gx_wide_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Mega-CD BIOS

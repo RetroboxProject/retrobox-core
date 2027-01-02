@@ -19,6 +19,16 @@ nds:
       melondsds: {}
     melonds:
       melonds: {}
+  android:
+  - melonds
+  - melondualds
+  - melonds_libretro
+  - desmume_libretro
+  - drastic
+  - desmume2015_libretro
+  - melondsds_libretro
+  - noods_libretro
+  - skyemu_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   # melonDS has free replacements for the DS ones; the real dumps are more

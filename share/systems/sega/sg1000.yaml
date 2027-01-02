@@ -21,3 +21,10 @@ sg1000:
         incompatible_extensions:
         - .bin
         - .7z
+  android:
+  - genesis_plus_gx_libretro
+  - gearsystem_libretro
+  - blastem_libretro
+  - bluemsx_libretro
+  - genesis_plus_gx_wide_libretro
+  - mesen2_libretro

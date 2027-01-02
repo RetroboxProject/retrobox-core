@@ -20,3 +20,4 @@ triforce:
   emulators:
     dolphin:
       dolphin: {}
+  android: [dolphin]

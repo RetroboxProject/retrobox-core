@@ -31,3 +31,5 @@ wii:
       dolphin:
         options:
           force_no_bezel: true
+  android: [dolphin, dolphin_libretro]
+  android_extension: [.gcm, .iso, .gcz, .ciso, .wbfs, .wad, .rvz, .elf, .dol, .m3u, .json]

@@ -16,3 +16,4 @@ ctvboy:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]

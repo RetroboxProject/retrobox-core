@@ -17,3 +17,4 @@ megaduck:
       sameduck: {}
     mame:
       mame: {}
+  android: [sameduck_libretro, mamemess_libretro]

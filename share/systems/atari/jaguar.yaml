@@ -21,3 +21,4 @@ jaguar:
       virtualjaguar:
         incompatible_extensions:
         - .7z
+  android: [virtualjaguar_libretro]

@@ -1,0 +1,147 @@
+# The emulators of Android, and how each one is started: RetroStation reads them from the catalog that
+# dev/make_catalog.py makes with this file and the systems. Nothing of this is for the desktop.
+#
+# The command has the words of "am start", with what stands for the game:
+#
+#   %ROM%          its path
+#   %ROMURI%       its address as a content:// of the frontend, for the emulators that cannot read the folder
+#   %ROMDOCUMENT%  the same as the document that the picker of Android gives, for the ones that only take those
+#   %TITLEID%      the ID of an installed game of PS Vita
+#   %ROMTARGET%    the target of a game of ScummVM: the first line of its file
+#   %SYSTEM%       the folder of the console
+#   %CORE%         the core of RetroArch
+#
+# With "--min-version N" it is only for the app from that version (its code) on. When the game that is started is the
+# one of the last time, the options that clear what the emulator has open are left out, so that it goes on with it.
+# A command can be a list: the first one whose app is installed is the one that starts. That is only for the builds of
+# RetroArch and for the activities of one app: any other package is an emulator of its own, even a fork.
+
+# What a console can be, as RetroStation offers it
+types: [console, portable, computer, arcade]
+
+# What starts RetroArch, for all its cores: the 64 bit build, the 32 bit one and the one of the store. A core needs no
+# entry: in a system it is its name and "_libretro" (snes9x_libretro).
+# The builds of libretro since 2026-01-07 (their version is the time of the build) stay behind: they go on with the game
+# that they have if it is started again, and change to another one by themselves. The older ones do not, so they quit
+# when they are left (QUITFOCUS, that is taken out with root).
+libretro:
+- android-am start --min-version 1767744000 -n com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture -e ROM %ROM% -e LIBRETRO /data/data/com.retroarch.aarch64/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.aarch64/files/retroarch.cfg
+- android-am start -n com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture --activity-clear-task --activity-clear-top -e ROM %ROM% -e QUITFOCUS true -e LIBRETRO /data/data/com.retroarch.aarch64/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.aarch64/files/retroarch.cfg
+- android-am start --min-version 1767744000 -n com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture -e ROM %ROM% -e LIBRETRO /data/data/com.retroarch.ra32/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.ra32/files/retroarch.cfg
+- android-am start -n com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture --activity-clear-task --activity-clear-top -e ROM %ROM% -e QUITFOCUS true -e LIBRETRO /data/data/com.retroarch.ra32/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.ra32/files/retroarch.cfg
+- android-am start -n com.retroarch/com.retroarch.browser.retroactivity.RetroActivityFuture --activity-clear-task --activity-clear-top -e ROM %ROM% -e QUITFOCUS true -e LIBRETRO /data/data/com.retroarch/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch/files/retroarch.cfg
+
+# What can be installed when it is missing, and updated with L1+R1 as a game starts, by its package
+apks:
+  com.retroarch.aarch64:
+    name: RetroArch
+    abi: arm64-v8a
+    url: https://buildbot.libretro.com/nightly/android/RetroArch_aarch64.apk
+  com.retroarch.ra32:
+    name: RetroArch
+    abi: armeabi-v7a
+    url: https://buildbot.libretro.com/nightly/android/RetroArch_ra32.apk
+  com.retroarch:
+    name: RetroArch
+    url: https://buildbot.libretro.com/nightly/android/RetroArch.apk
+
+emulators:
+  rpcs3:
+    label: aPS3e
+    command: android-am start -n aenu.aps3e/aenu.aps3e.EmulatorActivity -a aenu.intent.action.APS3E -e iso_uri %ROMURI%
+  rpcs3-premium:
+    label: aPS3e Premium
+    command: android-am start -n aenu.aps3e.premium/aenu.aps3e.EmulatorActivity -a aenu.intent.action.APS3E -e iso_uri %ROMURI%
+  armsx2:
+    label: ARMSX2
+    command: android-am start -n com.armsx2/.MainActivity -a android.intent.action.VIEW -d %ROMURI%
+  azahar:
+    label: Azahar
+    command: android-am start -n org.azahar_emu.azahar/org.citra.citra_emu.activities.EmulationActivity -d %ROMURI% --activity-clear-task --activity-clear-top
+  cemu:
+    label: Cemu
+    command: android-am start -n info.cemu.cemu/info.cemu.cemu.emulation.EmulationActivity -d %ROMURI%
+  cemu-alt:
+    label: Cemu (info.cemu.Cemu)
+    command: android-am start -n info.cemu.Cemu/info.cemu.Cemu.emulation.EmulationActivity -d %ROMURI%
+  dolphin:
+    label: Dolphin
+    command: android-am start -n org.dolphinemu.dolphinemu/.ui.main.TvMainActivity --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -e AutoStartFile %ROMURI%
+  drastic:
+    label: DraStic
+    command: android-am start -n com.dsemu.drastic/.DraSticActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%
+  eden-emu:
+    label: Eden
+    command: android-am start -n dev.eden.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity -a android.nfc.action.TECH_DISCOVERED -d %ROMURI%
+  eden-legacy:
+    label: Eden Legacy
+    command: android-am start -n dev.legacy.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity -a android.nfc.action.TECH_DISCOVERED -d %ROMURI%
+  eka2l1:
+    label: EKA2L1
+    command: android-am start -n com.github.eka2l1/.emu.EmulatorActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%
+  flycast:
+    label: Flycast
+    command:
+    - android-am start -n com.flycast.emulator/com.flycast.emulator.MainActivity -a android.intent.action.VIEW -d %ROMDOCUMENT%
+    - android-am start -n com.flycast.emulator/com.reicast.emulator.MainActivity -a android.intent.action.VIEW -d %ROMDOCUMENT%
+  j2me-loader:
+    label: J2ME Loader
+    command: android-am start -n ru.playsoftware.j2meloader/.MainActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%
+  # a fork of J2ME Loader, that starts a game that it has already without asking
+  jl-mod:
+    label: JL-Mod
+    command: android-am start -n ru.woesss.j2meloader/ru.playsoftware.j2meloader.MainActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%
+  joey64:
+    label: Joey64
+    command: android-am start -n com.joeysretro.joey64/.MainActivity -a android.intent.action.VIEW -d %ROMURI%
+  lime3ds:
+    label: Lime3DS
+    command: android-am start -n io.github.lime3ds.android/org.citra.citra_emu.activities.EmulationActivity -d %ROMURI% --activity-clear-task --activity-clear-top
+  mupen64plus:
+    label: M64Plus FZ
+    command: android-am start -n org.mupen64plusae.v3.fzurita/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%
+  mupen64plus-amazon:
+    label: M64Plus FZ Amazon
+    command: android-am start -n org.mupen64plusae.v3.fzurita.amazon/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%
+  mupen64plus-pro:
+    label: M64Plus FZ Pro
+    command: android-am start -n org.mupen64plusae.v3.fzurita.pro/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%
+  melonds:
+    label: melonDS
+    command: android-am start -n me.magnum.melonds/.ui.emulator.EmulatorActivity -a me.magnum.melonds.LAUNCH_ROM -e uri %ROMURI%
+  melondualds:
+    label: melonDualDS
+    command: android-am start -n me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity -a me.magnum.melonds.LAUNCH_ROM -e uri %ROMURI%
+  pcsx2:
+    label: NetherSX2
+    command: android-am start -n xyz.aethersx2.android/.EmulationActivity -a android.intent.action.MAIN --activity-clear-task --activity-clear-top -e bootPath %ROMURI%
+  ppsspp:
+    label: PPSSPP
+    command: android-am start -n org.ppsspp.ppsspp/.PpssppActivity -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d %ROMURI%
+  ppsspp-gold:
+    label: PPSSPP Gold
+    command: android-am start -n org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d %ROMURI%
+  redream:
+    label: Redream
+    command: android-am start -n io.recompiled.redream/.MainActivity -a android.intent.action.VIEW -d %ROMURI%
+  scummvm:
+    label: ScummVM
+    command: android-am start -n org.scummvm.scummvm/.SplashActivity -a android.intent.action.MAIN -d scummvm:%ROMTARGET% --activity-clear-task --activity-clear-top
+  vita3k:
+    label: Vita3K
+    command: android-am start -n org.vita3k.emulator/.Emulator --esa AppStartParameters -r,%TITLEID%
+  vita3k-zx:
+    label: Vita3K ZX
+    command: android-am start -n org.vita3k.emulator.ikhoeyZX/org.vita3k.emulator.Emulator --esa AppStartParameters -r,%TITLEID%
+  winlator:
+    label: Winlator Cmod
+    command: android-am start -n com.winlator.cmod/.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%
+  winlator-ludashi:
+    label: Winlator Ludashi
+    command: android-am start -n com.ludashi.benchmark/com.winlator.cmod.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%
+  winlator-vanilla:
+    label: Winlator Vanilla
+    command: android-am start -n com.winlator.vanilla/com.winlator.cmod.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%
+  winnative:
+    label: WinNative
+    command: android-am start -n com.winnative.cmod/com.winlator.cmod.runtime.display.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%

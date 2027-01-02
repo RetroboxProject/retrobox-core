@@ -18,3 +18,4 @@ ngpc:
       ngp:
         incompatible_extensions:
         - .7z
+  android: [mednafen_ngp_libretro, race_libretro]

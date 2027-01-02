@@ -14,3 +14,4 @@ supervision:
   emulators:
     libretro:
       potator: {}
+  android: [potator_libretro]

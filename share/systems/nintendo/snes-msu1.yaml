@@ -17,3 +17,4 @@ snes-msu1:
       bsnes: {}
       bsnes_hd_beta: {}
       snes9x: {}
+  android: [snes9x_libretro, bsnes_libretro, bsnes_hd_beta_libretro]

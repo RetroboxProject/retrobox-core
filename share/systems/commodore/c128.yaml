@@ -18,3 +18,4 @@ c128:
   emulators:
     libretro:
       vice_x128: {}
+  android: [vice_x128_libretro]

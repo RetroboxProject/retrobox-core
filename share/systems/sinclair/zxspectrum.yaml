@@ -29,3 +29,4 @@ zxspectrum:
         - .trd
         - .dsk
         - .7z
+  android: [fuse_libretro, ep128emu_core_libretro]

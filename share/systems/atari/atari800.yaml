@@ -25,6 +25,7 @@ atari800:
   emulators:
     libretro:
       atari800: {}
+  android: [atari800_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: ATARIOSA.ROM

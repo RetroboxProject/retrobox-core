@@ -16,3 +16,4 @@ gx4000:
   emulators:
     libretro:
       cap32: {}
+  android: [cap32_libretro]

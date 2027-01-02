@@ -16,3 +16,4 @@ gb2players:
   emulators:
     libretro:
       tgbdual: {}
+  android: [tgbdual_libretro, DoubleCherryGB_libretro]

@@ -20,3 +20,4 @@ msxturbor:
       bluemsx:
         incompatible_extensions:
         - .openmsx
+  android: [bluemsx_libretro]

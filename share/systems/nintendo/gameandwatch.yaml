@@ -19,3 +19,4 @@ gameandwatch:
       mame:
         incompatible_extensions:
         - .mgw
+  android: [gw_libretro, mamemess_libretro]

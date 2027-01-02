@@ -21,3 +21,16 @@ gb:
       gb:
         incompatible_extensions:
         - .7z
+  android:
+  - gambatte_libretro
+  - mgba_libretro
+  - mesen-s_libretro
+  - boytacean_libretro
+  - DoubleCherryGB_libretro
+  - gearboy_libretro
+  - irogb_libretro
+  - mesen2_libretro
+  - sameboy_libretro
+  - skyemu_libretro
+  - tgbdual_libretro
+  - vbam_libretro

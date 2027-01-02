@@ -19,3 +19,4 @@ atari2600:
       atari2600:
         incompatible_extensions:
         - .7z
+  android: [stella_libretro, stella2014_libretro, stella2023_libretro, tia_libretro]

@@ -107,3 +107,14 @@ def test_a_system_of_the_frontend_alone(tmp_path: Path) -> None:
     chosen = ("-emulator", "libretro", "-core", "mgba")
     started = _launched(tmp_path, "-system", "mine", "-rom", "/games/a.bin", *chosen)
     assert started[:2] == ["libretro", "mgba"]
+
+
+def test_deleted(tmp_path: Path) -> None:
+    """A file takes a system out of the lists, and another one over it brings it back."""
+    layers = [tmp_path / name for name in ("share", "etc", "home")]
+    for folder, text in zip(layers, ("fullname: Snes", "deleted: true", "deleted: false")):
+        folder.mkdir()
+        (folder / "snes.yaml").write_text(f"snes:\n  {text}\n", encoding="utf-8")
+    assert "snes" in load_systems(layers[:1])
+    assert "snes" not in load_systems(layers[:2])
+    assert "snes" in load_systems(layers)

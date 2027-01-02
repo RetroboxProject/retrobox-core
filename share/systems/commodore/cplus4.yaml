@@ -18,3 +18,4 @@ cplus4:
   emulators:
     libretro:
       vice_xplus4: {}
+  android: [vice_xplus4_libretro]

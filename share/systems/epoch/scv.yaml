@@ -14,6 +14,7 @@ scv:
   emulators:
     libretro:
       emuscv: {}
+  android: [emuscv_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: upd7801g.s01

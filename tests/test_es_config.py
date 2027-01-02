@@ -20,7 +20,7 @@ from retrobox.startup.frontend_conf.system_list_generator import (
     expand_system_path,
     generate_es_systems,
 )
-from retrobox.systems import default_emulator
+from retrobox.systems import default_emulator, on_desktop
 from retrobox.utils.features_yaml import load_feature_yaml
 
 SYSTEM_FILES = sorted((SHARE_DIR / "systems").rglob("*.yaml"))
@@ -101,7 +101,7 @@ def test_es_systems_cfg(es_home: Path, tmp_path: Path) -> None:
     assert root.tag == "systemList"
 
     listed = {system.findtext("name"): system for system in root.iter("system")}
-    assert set(listed) == set(SYSTEMS)
+    assert set(listed) == {name for name, system in SYSTEMS.items() if on_desktop(system)}
     for name, system in listed.items():
         # ES doesn't resolve relative paths: they would follow its working directory
         assert Path(system.findtext("path") or "").is_absolute(), f"{name}: path not absolute"

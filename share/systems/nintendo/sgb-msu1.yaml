@@ -18,3 +18,4 @@ sgb-msu1:
     libretro:
       bsnes: {}
       bsnes_hd_beta: {}
+  android: [bsnes_libretro, bsnes_hd_beta_libretro]

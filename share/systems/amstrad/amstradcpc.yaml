@@ -19,3 +19,4 @@ amstradcpc:
   emulators:
     libretro:
       cap32: {}
+  android: [cap32_libretro, crocods_libretro, ep128emu_core_libretro]

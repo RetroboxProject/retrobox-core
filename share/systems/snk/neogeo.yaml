@@ -18,6 +18,7 @@ neogeo:
       mame2003_plus: {}
     mame:
       mame: {}
+  android: [fbneo_libretro, mamearcade_libretro, fbalpha2012_neogeo_libretro]
   bios:
   - name: Neo Geo BIOS
     # FBNeo and MAME also find it next to the games

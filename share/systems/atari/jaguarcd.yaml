@@ -17,3 +17,4 @@ jaguarcd:
   emulators:
     libretro:
       virtualjaguar: {}
+  android: [virtualjaguar_libretro]

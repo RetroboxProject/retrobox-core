@@ -19,3 +19,5 @@ windows:
       umu:
         options:
           force_no_bezel: true
+  android: [winlator, winlator-ludashi, winlator-vanilla, winnative]
+  android_extension: [.desktop]

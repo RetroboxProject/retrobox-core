@@ -16,6 +16,7 @@ neogeocd:
   emulators:
     libretro:
       neocd: {}
+  android: [neocd_libretro, geolith_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Neo Geo CD BIOS

@@ -20,6 +20,7 @@ pcfx:
   emulators:
     libretro:
       mednafen_pcfx: {}
+  android: [mednafen_pcfx_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: PC-FX BIOS

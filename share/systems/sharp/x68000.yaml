@@ -24,6 +24,7 @@ x68000:
   emulators:
     libretro:
       px68k: {}
+  android: [px68k_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: X68000 IPL ROM

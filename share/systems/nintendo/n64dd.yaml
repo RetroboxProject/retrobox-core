@@ -23,6 +23,14 @@ n64dd:
         - .z64
         - .n64
         - .7z
+  android:
+  - mupen64plus_next_gles3_libretro
+  - parallel_n64_libretro
+  - joey64
+  - mupen64plus
+  - mupen64plus-pro
+  - mupen64plus-amazon
+  - mupen64plus_next_gles2_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: 64DD IPL

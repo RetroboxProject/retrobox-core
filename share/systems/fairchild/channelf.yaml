@@ -15,6 +15,7 @@ channelf:
   emulators:
     libretro:
       freechaf: {}
+  android: [freechaf_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Channel F BIOS

@@ -20,3 +20,4 @@ ps3:
       rpcs3:
         options:
           force_no_bezel: true
+  android: [rpcs3, rpcs3-premium, rpcs3_libretro]

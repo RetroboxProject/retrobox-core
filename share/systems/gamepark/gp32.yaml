@@ -16,6 +16,7 @@ gp32:
       mame: {}
     mame:
       mame: {}
+  android: [mamemess_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: gp32.zip

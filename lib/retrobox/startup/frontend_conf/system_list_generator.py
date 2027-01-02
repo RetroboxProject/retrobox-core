@@ -20,7 +20,7 @@ from retrobox.paths import (
     ROMS,
 )
 from retrobox.startup.frontend_conf.pcgames_paths import PCGAMES_SYSTEMS, pcgames_roms_dir
-from retrobox.systems import default_emulator, load_systems
+from retrobox.systems import default_emulator, load_systems, on_desktop
 
 _logger = logging.getLogger(__name__)
 
@@ -40,7 +40,11 @@ DEFAULT_COMMAND = [
     "-core", "%CORE%",
 ]
 # Keys of a system that are not copied as they are: for Retrobox itself, or written apart.
-RETROBOX_ONLY_KEYS: Final = frozenset({"disc_drive", "bios", "default", "path", "command"})
+RETROBOX_ONLY_KEYS: Final = frozenset({
+    "disc_drive", "bios", "default", "path", "command", "deleted",
+    "android", "android_default", "android_extension",
+})
+
 
 def _append_emulators(parent: ET.Element, system: Mapping[str, Any]) -> None:
     """Append the emulators of a system, with their cores."""
@@ -111,8 +115,8 @@ def system_roms_path(sys_name: str, sys_content: Mapping[str, Any]) -> Path:
 
 
 def append_system(root: ET.Element, name: str, system: Mapping[str, Any], path: str,
-                  command: str = " ".join(DEFAULT_COMMAND)) -> None:
-    """Append the ``<system>`` of a system.
+                  command: str = " ".join(DEFAULT_COMMAND)) -> ET.Element:
+    """Append the ``<system>`` of a system, and return it.
 
     Args:
         root: The ``<systemList>``.
@@ -131,6 +135,7 @@ def append_system(root: ET.Element, name: str, system: Mapping[str, Any], path: 
         elif key not in RETROBOX_ONLY_KEYS:
             text = " ".join(value) if isinstance(value, list) else str(value)
             ET.SubElement(node, key).text = text
+    return node
 
 
 def to_pretty_xml(root: ET.Element) -> str:
@@ -163,7 +168,8 @@ def generate_es_systems(output_path: Path = ES_SYSTEMS_TMP) -> None:
 
     root = ET.Element("systemList")
     for name, system in systems.items():
-        append_system(root, name, system, str(system_roms_path(name, system)))
+        if on_desktop(system):
+            append_system(root, name, system, str(system_roms_path(name, system)))
 
     output_path.write_text(to_pretty_xml(root), encoding="utf-8")
     _logger.log(OK, "Generated %s", output_path.name)

@@ -14,3 +14,4 @@ arduboy:
   emulators:
     libretro:
       arduous: {}
+  android: [arduous_libretro, ardens_libretro]

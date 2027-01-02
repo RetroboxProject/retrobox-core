@@ -25,6 +25,7 @@ atarist:
         - .hd
         - .gemdos
       hatarib: {}
+  android: [hatari_libretro, hatarib_libretro, hatari2014_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   # Hatari only loads tos.img

@@ -21,3 +21,10 @@ nes:
       nestopia: {}
     ares:
       nes: {}
+  android:
+  - fceumm_libretro
+  - mesen_libretro
+  - nestopia_libretro
+  - mesen2_libretro
+  - quicknes_libretro
+  - rustynes_libretro

@@ -15,3 +15,10 @@ multivision:
   emulators:
     libretro:
       gearsystem: {}
+  android:
+  - gearsystem_libretro
+  - blastem_libretro
+  - bluemsx_libretro
+  - genesis_plus_gx_libretro
+  - genesis_plus_gx_wide_libretro
+  - mesen2_libretro

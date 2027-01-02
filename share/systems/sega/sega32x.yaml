@@ -21,3 +21,4 @@ sega32x:
       picodrive: {}
     ares:
       megadrive: {}
+  android: [picodrive_libretro, blastem_libretro]

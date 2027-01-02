@@ -13,6 +13,7 @@ psvita:
   emulators:
     vita3k:
       vita3k: {}
+  android: [vita3k, vita3k-zx]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: psvita/PSP2UPDAT.PUP

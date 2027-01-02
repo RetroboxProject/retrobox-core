@@ -19,6 +19,16 @@ sufami:
   emulators:
     libretro:
       snes9x: {}
+  android:
+  - snes9x_libretro
+  - bsnes-jg_libretro
+  - bsnes2014_accuracy_libretro
+  - bsnes2014_balanced_libretro
+  - bsnes2014_performance_libretro
+  - bsnes_mercury_accuracy_libretro
+  - bsnes_mercury_balanced_libretro
+  - bsnes_mercury_performance_libretro
+  - mednafen_snes_libretro
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: SuFami Turbo BIOS

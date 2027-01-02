@@ -81,6 +81,7 @@ macintosh:
         - .hdi
     mame:
       mame: {}
+  android: [mamemess_libretro, minivmac_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Macintosh II ROM

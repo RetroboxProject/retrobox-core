@@ -15,6 +15,7 @@ pc88:
   emulators:
     libretro:
       quasi88: {}
+  android: [quasi88_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: quasi88/N88.ROM

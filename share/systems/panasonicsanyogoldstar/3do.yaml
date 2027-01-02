@@ -16,6 +16,7 @@
   emulators:
     libretro:
       opera: {}
+  android: [opera_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: 3DO BIOS

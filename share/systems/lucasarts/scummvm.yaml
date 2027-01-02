@@ -15,6 +15,8 @@ scummvm:
       scummvm: {}
     scummvm:
       scummvm: {}
+  android: [scummvm_libretro, scummvm]
+  android_extension: [.scummvm, .svm, .squashfs]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: scummvm/extra/MT32_PCM.ROM

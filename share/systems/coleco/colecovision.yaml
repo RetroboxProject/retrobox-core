@@ -22,6 +22,7 @@ colecovision:
         - .bin
         - .rom
         - .7z
+  android: [bluemsx_libretro, gearcoleco_libretro, jollycv_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: ColecoVision BIOS

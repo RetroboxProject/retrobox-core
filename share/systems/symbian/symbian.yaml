@@ -1,0 +1,12 @@
+symbian:
+  # (only on Android: nothing plays it on the desktop)
+  fullname: Symbian
+  manufacturer: Symbian Ltd.
+  release: 1997
+  hardware: portable
+  extension:
+  - .json
+  platform:
+  - ngage
+  theme: symbian
+  android: [eka2l1]

@@ -18,6 +18,7 @@ vectrex:
       vecx: {}
     mame:
       mame: {}
+  android: [vecx_libretro, mamemess_libretro]
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: vectrex.zip

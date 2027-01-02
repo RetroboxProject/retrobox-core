@@ -22,3 +22,4 @@ pet:
   emulators:
     libretro:
       vice_xpet: {}
+  android: [vice_xpet_libretro]

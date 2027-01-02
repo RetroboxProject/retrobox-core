@@ -118,6 +118,11 @@ snes:
           bezel: none
 ```
 
+`deleted: true` takes the system out of the lists. Without your file, it is again as it came.
+
+`android` is who plays it on Android, the default first (or the one of `android_default`): Retrobox does not use it. There
+your files go in `systems`, in the data folder of RetroStation, and they are the same ones.
+
 `path` puts its games in another folder. It can start with `~`, `{roms}` or `{data}`:
 
 ```yaml

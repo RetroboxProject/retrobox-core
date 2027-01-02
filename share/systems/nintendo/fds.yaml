@@ -21,6 +21,7 @@ fds:
       nes:
         incompatible_extensions:
         - .7z
+  android: [fceumm_libretro, mesen_libretro, nestopia_libretro, mesen2_libretro, rustynes_libretro]
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Famicom Disk System BIOS

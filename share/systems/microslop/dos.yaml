@@ -23,3 +23,4 @@ dos:
         - .zip
     libretro:
       dosbox_pure: {}
+  android: [dosbox_pure_libretro, dosbox_libretro, dosbox_core_libretro, dosbox_svn_libretro]
