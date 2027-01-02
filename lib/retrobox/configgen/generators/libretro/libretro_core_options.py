@@ -3,7 +3,7 @@
 Every feature of a ``libretro_<core>.yaml`` file sets a core option, and the
 choice picked in EmulationStation is written as it is, so the choice values must
 be what the core expects. The option is looked up in this order (the generator of
-es_features.cfg ignores these keys)::
+the catalog ignores these keys)::
 
     core_options:          # the choice sets several options (the value is a free name)
       2x: {melonds_render_mode: opengl, melonds_opengl_resolution: "2"}

@@ -4,7 +4,7 @@ Logging setup shared by every Retrobox Python entry point.
 Lines look like the ones of the bash helpers (tools/lib/log.sh) used by the
 emulator installers:
 
-    [INFO] 2026-10-31_12:00:00 Generated es_systems.cfg
+    [INFO] 2026-10-31_12:00:00 Generated catalog.xml
     [ OK ] 2026-10-31_12:00:01 Default theme installed
     [WARN] 2026-10-31_12:00:01 ...
     [ERR ] 2026-10-31_12:00:02 ...

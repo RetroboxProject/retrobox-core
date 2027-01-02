@@ -131,7 +131,7 @@ def pcgames_roms_dir(system: str) -> Path:
     """
     Directory that holds the launchers of a PC-games store.
 
-    It is both where the sync writes and the `path` es_systems.cfg gives
+    It is both where the sync writes and the `path` the catalog gives
     EmulationStation for that system, so both always agree. With
     SyncMode.NONE nothing is written, but the system still points at
     <roms_dir>/<system>, like any other system.

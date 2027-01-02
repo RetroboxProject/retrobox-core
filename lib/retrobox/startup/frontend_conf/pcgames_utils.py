@@ -336,7 +336,7 @@ def sync_pcgames() -> int:
     Sync every PC-games store whose `[core] <system>_sync` is not `none`.
 
     The launchers go to pcgames_roms_dir(<system>), the same directory
-    es_systems.cfg points EmulationStation at.
+    the catalog points EmulationStation at.
 
     Returns:
         The total number of launcher files generated.

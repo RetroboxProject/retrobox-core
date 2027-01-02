@@ -11,8 +11,8 @@ ROMs), where each system also says who plays it on Android, and then the
 emulators of Android. Systems that only make sense inside Retrobox are left out.
 
 The ``version`` is the time of the last commit that changed it: RetroStation
-uses the newest one that it has. The ``format`` has to change when an older
-RetroStation could not read the file any more: it ignores the ones it does not know.
+uses the newest one that it has. The ``format`` is in ``catalog_generator.py``:
+RetroStation ignores the ones it does not know.
 """
 
 from __future__ import annotations
@@ -29,10 +29,10 @@ sys.path.insert(0, str(REPO_ROOT / "lib"))
 
 # pylint: disable=wrong-import-position  # the ones of this checkout
 from retrobox.emulators import load_emulators
-from retrobox.startup.frontend_conf.system_list_generator import append_system, to_pretty_xml
+from retrobox.startup.frontend_conf.catalog_generator import catalog_text
+from retrobox.startup.frontend_conf.system_list_generator import append_system
 from retrobox.systems import System, load_systems
 
-FORMAT: Final = 1
 SYSTEMS: Final = REPO_ROOT / "share" / "systems"
 EMULATORS: Final = REPO_ROOT / "share" / "emulator_defs"
 # What a console can be, as RetroStation offers it
@@ -41,6 +41,7 @@ TYPES: Final = ("console", "portable", "computer", "arcade")
 SOURCES: Final = (
     "share/systems", "share/emulator_defs", "dev/make_catalog.py",
     "lib/retrobox/definitions.py", "lib/retrobox/systems.py", "lib/retrobox/emulators.py",
+    "lib/retrobox/startup/frontend_conf/catalog_generator.py",
     "lib/retrobox/startup/frontend_conf/system_list_generator.py",
 )
 RETROBOX_ONLY: Final = frozenset({"steam", "lutris", "heroic"})
@@ -95,14 +96,14 @@ def _append_android(root: ET.Element, emulators: dict[str, dict[str, Any]]) -> N
 
 def build(version: str) -> str:
     """The text of the catalog."""
-    root = ET.Element("systemList", format=str(FORMAT), version=version)
+    root = ET.Element("systemList", version=version)
     for name, system in shared_systems().items():
         node = append_system(root, name, system, f"%ROMS%/{name}", COMMAND)
         for key in ("android", "android_extension"):
             if key in system:
                 ET.SubElement(node, key).text = " ".join(system[key])
     _append_android(root, android_emulators())
-    return to_pretty_xml(root) + "\n"
+    return catalog_text(root)
 
 
 def main() -> int:

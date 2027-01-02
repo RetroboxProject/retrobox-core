@@ -387,4 +387,3 @@ _global_config:
     - vrr_runloop_enable
     - video_threaded
     - rumble_gain
-    - power_profile

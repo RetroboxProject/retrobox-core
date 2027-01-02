@@ -1,4 +1,4 @@
-"""Regenerate es_features.cfg from ``emulator_defs``.
+"""The options of the emulators in the catalog, from ``emulator_defs``.
 
 Each file describes one emulator (``<emulator>.yaml``), one of its cores
 (``<emulator>_<core>.yaml``) or the features that every emulator can share
@@ -30,11 +30,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from xml.dom import minidom
 
-from retrobox.configgen.utils.logger import OK
 from retrobox.emulators import load_emulators, on_desktop
-from retrobox.paths import ES_FEATURES_CFG, ES_FEATURES_TMP
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Mapping
@@ -366,7 +363,7 @@ def _warn_dangling_references(root: ET.Element, known_shared: set[str]) -> None:
 
 
 def _build_tree(sources: _Sources) -> ET.Element:
-    """Build the XML tree of es_features.cfg."""
+    """Build the ``<features>``."""
     context = _Context(Vocabulary.from_config(sources.global_config))
     root = ET.Element("features")
 
@@ -383,39 +380,11 @@ def _build_tree(sources: _Sources) -> ET.Element:
     return root
 
 
-def _pretty_xml(root: ET.Element) -> str:
-    """Indent the tree and drop the blank lines minidom adds."""
-    pretty = minidom.parseString(ET.tostring(root, encoding="utf-8")).toprettyxml(
-        indent="  ", encoding="utf-8"
-    )
-    lines = [line for line in pretty.decode("utf-8").splitlines() if line.strip()]
-    return "\n".join(lines) + "\n"
-
-
-def _link_features_file(output_path: Path) -> None:
-    """Make ES_FEATURES_CFG a symlink to ``output_path``.
-
-    Raises:
-        FileNotFoundError: If the folder of ES_FEATURES_CFG does not exist.
-    """
-    try:
-        if ES_FEATURES_CFG.exists() or ES_FEATURES_CFG.is_symlink():
-            ES_FEATURES_CFG.unlink()
-        ES_FEATURES_CFG.symlink_to(output_path)
-        _logger.debug("Linked %s -> %s", ES_FEATURES_CFG, output_path)
-    except FileNotFoundError as err:
-        _logger.error("Can't create symlink in %s: %s", ES_FEATURES_CFG.parent, err)
-        raise
-
-
-def generate_es_features(
-    folders: Iterable[Path] | None = None, output_path: Path = ES_FEATURES_TMP
-) -> None:
-    """Entry point for the es_features.cfg generator.
+def build_features(folders: Iterable[Path] | None = None) -> ET.Element:
+    """The ``<features>`` of the catalog.
 
     Args:
         folders: Where the definitions are (None: ``emulator_defs`` of every layer).
-        output_path: Where to write the generated es_features.cfg.
 
     Raises:
         FileNotFoundError: If there are no definitions.
@@ -423,21 +392,4 @@ def generate_es_features(
     sources = _load_sources(folders)
     if not sources.emulators:
         raise FileNotFoundError("No emulator_defs found in any configuration layer")
-
-    if output_path.exists() or output_path.is_symlink():
-        output_path.unlink()
-
-    if output_path != ES_FEATURES_CFG and (
-        ES_FEATURES_CFG.exists() or ES_FEATURES_CFG.is_symlink()
-    ):
-        ES_FEATURES_CFG.unlink()
-
-    _logger.debug("Generating %s", output_path)
-    final_xml = _pretty_xml(_build_tree(sources))
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(final_xml, encoding="utf-8")
-    _logger.log(OK, "Generated %s", output_path.name)
-
-    if output_path != ES_FEATURES_CFG:
-        _link_features_file(output_path)
+    return _build_tree(sources)

@@ -41,13 +41,10 @@ from pathlib import Path
 from retrobox.paths import (
     BIN_DIR,
     ES_EXECUTABLE,
-    ES_FEATURES_CFG,
-    ES_FEATURES_TMP,
+    ES_CATALOG,
     ES_GAME_INFO,
     ES_INI_CFG,
     ES_INI_TMP,
-    ES_SYSTEMS_CFG,
-    ES_SYSTEMS_TMP,
     ES_WM_CLASS,
     FRONTEND_DIR,
     FRONTEND_SEED_DIR,
@@ -67,14 +64,13 @@ from retrobox.utils.processes import is_emulationstation_running
 from retrobox.cores import migrate_legacy_cores
 from retrobox.doctor import startup_warnings
 from retrobox.launcher.hooks import call_retrohook
+from retrobox.startup.frontend_conf.catalog_generator import generate_catalog
 from retrobox.startup.frontend_conf.audio_settings import ensure_audio_mixer
 from retrobox.startup.frontend_conf.console_mode import apply_console_mode
 from retrobox.startup.frontend_conf.es_ini_generator import (
     ensure_ini_directories,
     generate_emulationstation_ini,
 )
-from retrobox.startup.frontend_conf.features_list_generator import generate_es_features
-from retrobox.startup.frontend_conf.system_list_generator import generate_es_systems
 from retrobox.startup.frontend_conf.pcgames_utils import sync_pcgames
 from retrobox.startup.frontend_conf.roms_dirs import create_roms_dirs
 from retrobox.components.services import start_services, stop_services
@@ -114,7 +110,7 @@ def seed_user_es_dir() -> None:
 def setup_emulationstation_config(console_mode: bool) -> None:
     """
     Ensure the user's EmulationStation configuration directory exists
-    and generate all necessary configuration files (ini, systems, features).
+    and generate all necessary configuration files (ini, catalog).
     """
     if not _USER_ES_DIR.is_dir():
         mkdir_if_not_exists(_USER_ES_DIR)
@@ -124,8 +120,7 @@ def setup_emulationstation_config(console_mode: bool) -> None:
     ensure_ini_directories()
 
     generate_emulationstation_ini()
-    generate_es_systems()
-    generate_es_features()
+    generate_catalog()
     # EmulationStation changes the volume through an ALSA mixer: make it the
     # sound server's one (it must be done before ES starts, it rewrites the file).
     ensure_audio_mixer()
@@ -207,10 +202,7 @@ def teardown() -> None:
     _TEARDOWN_DONE = True
 
     paths_to_clean = [
-        ES_SYSTEMS_CFG,
-        ES_FEATURES_CFG,
-        ES_SYSTEMS_TMP,
-        ES_FEATURES_TMP,
+        ES_CATALOG,
         ES_INI_CFG,
         ES_INI_TMP,
         ES_GAME_INFO,

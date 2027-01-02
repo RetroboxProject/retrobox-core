@@ -130,8 +130,7 @@ __marimo__/
 /frontend/.emulationstation/es_log.*
 /frontend/.emulationstation/es_settings.*
 /frontend/.emulationstation/es_*input*
-/frontend/.emulationstation/es_systems*.*
-/frontend/.emulationstation/es_features*.*
+/frontend/.emulationstation/catalog.xml
 /frontend/.emulationstation/emulationstation.ini
 /frontend/music/
 /frontend/locale/

@@ -18,7 +18,7 @@ from ._components import component_root
 # FRONTEND_SEED_DIR: retrobox-core's own seed of EmulationStation's home
 # (collections...), copied into FRONTEND_HOME; it is not the frontend's.
 # FRONTEND_HOME: EmulationStation's writable home (settings, generated
-# es_systems.cfg, gamelists, collections), seeded from FRONTEND_DIR. It is
+# catalog.xml, gamelists, collections), seeded from FRONTEND_DIR. It is
 # configuration, so it lives under ~/.config/retrobox.
 # THEMES_DIR / MUSIC_DIR: user content, under ~/.local/share/retrobox. The
 # themes of FRONTEND_DIR/themes are found by EmulationStation itself through `system.themes` in
@@ -43,10 +43,8 @@ ES_WM_CLASS: Final = "retrobox-emulationstation"
 ES_SETTINGS_CFG: Final = _USER_ES_DIR / "es_settings.cfg"
 # The options of the games, which the menus write (see utils/game_settings.py)
 GAMES_INI: Final = CONFIG_DIR / "games.ini"
-ES_FEATURES_CFG: Final = _USER_ES_DIR / "es_features.cfg"
-ES_SYSTEMS_CFG: Final = _USER_ES_DIR / "es_systems.cfg"
-ES_FEATURES_TMP: Final = RUNTIME_DIR / "es_features.cfg"
-ES_SYSTEMS_TMP: Final = RUNTIME_DIR / "es_systems.cfg"
+# The systems and the options of their emulators (see frontend_conf/catalog_generator.py)
+ES_CATALOG: Final = _USER_ES_DIR / "catalog.xml"
 ES_INPUT_CFG: Final = _USER_ES_DIR / "es_input.cfg"
 ES_INI_TMP: Final = RUNTIME_DIR / "emulationstation.ini"
 ES_INI_CFG: Final = _USER_ES_DIR / "emulationstation.ini"

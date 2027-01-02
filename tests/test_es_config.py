@@ -1,4 +1,4 @@
-"""The shipped systems and emulator options, and the ES files built from them."""
+"""The shipped systems and emulator options, and the catalog built from them."""
 
 from __future__ import annotations
 
@@ -14,13 +14,11 @@ import yaml
 from conftest import SHARE_DIR
 from retrobox.definitions import read_file
 from retrobox.configgen.generators import get_generator
-from retrobox.paths import DATA_DIR, ES_FEATURES_CFG, ES_SYSTEMS_CFG, RECORDINGS, SCREENSHOTS
+from retrobox.paths import DATA_DIR, RECORDINGS, SCREENSHOTS
 from retrobox.paths import SHARE_DIR as INSTALLED_SHARE_DIR
-from retrobox.startup.frontend_conf.features_list_generator import generate_es_features
-from retrobox.startup.frontend_conf.system_list_generator import (
-    expand_system_path,
-    generate_es_systems,
-)
+from retrobox.startup.frontend_conf.catalog_generator import generate_catalog
+from retrobox.startup.frontend_conf.features_list_generator import build_features
+from retrobox.startup.frontend_conf.system_list_generator import expand_system_path
 from retrobox.systems import default_emulator, on_desktop
 
 SYSTEM_FILES = sorted((SHARE_DIR / "systems").rglob("*.yaml"))
@@ -84,37 +82,30 @@ def test_emulator_files_load(path: Path) -> None:
     assert read_file(path)
 
 
-@pytest.fixture(name="es_home")
-def fixture_es_home() -> Path:
-    """EmulationStation's home in the session sandbox (the generators link into it)."""
-    ES_SYSTEMS_CFG.parent.mkdir(parents=True, exist_ok=True)
-    return ES_SYSTEMS_CFG.parent
-
-
-def test_es_systems_cfg(es_home: Path, tmp_path: Path) -> None:
-    """es_systems.cfg lists every system with emulators, each with a path and a command."""
-    output = tmp_path / "es_systems.cfg"
-    generate_es_systems(output_path=output)
+@pytest.fixture(name="catalog", scope="module")
+def fixture_catalog(tmp_path_factory: pytest.TempPathFactory) -> ET.Element:
+    """The catalog that RetroStation reads."""
+    output = tmp_path_factory.mktemp("catalog") / "catalog.xml"
+    generate_catalog(output)
     root = ET.parse(output).getroot()
-    assert root.tag == "systemList"
+    assert (root.tag, root.get("format")) == ("systemList", "1")
+    return root
 
-    listed = {system.findtext("name"): system for system in root.iter("system")}
+
+def test_catalog_systems(catalog: ET.Element) -> None:
+    """It lists every system with emulators, each with a path and a command."""
+    listed = {system.findtext("name"): system for system in catalog.findall("system")}
     assert set(listed) == {name for name, system in SYSTEMS.items() if on_desktop(system)}
     for name, system in listed.items():
         # ES doesn't resolve relative paths: they would follow its working directory
         assert Path(system.findtext("path") or "").is_absolute(), f"{name}: path not absolute"
         assert "{" not in (system.findtext("path") or ""), f"{name}: unexpanded placeholder"
         assert system.findtext("command"), f"{name}: no command"
-    assert (es_home / "es_systems.cfg").resolve() == output.resolve()
 
 
-def test_es_systems_cfg_keeps_one_default(es_home: Path, tmp_path: Path) -> None:
+def test_catalog_keeps_one_default(catalog: ET.Element) -> None:
     """The default core of a system survives into the XML."""
-    del es_home
-    output = tmp_path / "es_systems.cfg"
-    generate_es_systems(output_path=output)
-    systems = ET.parse(output).getroot().iter("system")
-    snes = next(system for system in systems if system.findtext("name") == "snes")
+    snes = next(system for system in catalog.findall("system") if system.findtext("name") == "snes")
     defaults = [
         (emulator.get("name"), core.text)
         for emulator in snes.iter("emulator")
@@ -124,33 +115,31 @@ def test_es_systems_cfg_keeps_one_default(es_home: Path, tmp_path: Path) -> None
     assert defaults == [default_emulator(SYSTEMS["snes"])]
 
 
-def test_es_features_cfg(
-    es_home: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
-) -> None:
-    """es_features.cfg builds without warnings.
+def test_features(catalog: ET.Element, caplog: pytest.LogCaptureFixture) -> None:
+    """The options of the emulators build without warnings.
 
     The generator itself warns about names outside the menu vocabulary and
     about shared features that are referenced but never defined.
     """
-    output = tmp_path / "es_features.cfg"
     with caplog.at_level(logging.WARNING):
-        generate_es_features(output_path=output)
+        features = build_features()
     warnings = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
     assert warnings == []
-
-    root = ET.parse(output).getroot()
-    assert root.tag == "features"
-    emulators = {element.get("name") for element in root.iter("emulator")}
+    emulators = {element.get("name") for element in features.findall("emulator")}
     assert {"libretro", "dolphin", "pcsx2", "ppsspp", "cemu"} <= emulators
-    assert (es_home / "es_features.cfg").resolve() == output.resolve()
-    assert ES_FEATURES_CFG.is_symlink()
+    assert {element.get("name") for element in catalog.findall("features/emulator")} == emulators
 
 
-def test_es_features_warns_about_undefined_shared_features(
-    es_home: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
+def test_global_features_are_not_repeated(catalog: ET.Element) -> None:
+    """Each option of all the games is once in the menu."""
+    values = [feature.get("value") for feature in catalog.findall("features/globalFeatures/*")]
+    assert [value for value, count in Counter(values).items() if count > 1] == []
+
+
+def test_features_warn_about_undefined_shared_features(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """The warning the previous test relies on is really raised (and captured)."""
-    del es_home
     options = tmp_path / "emulator_defs"
     options.mkdir()
     (options / "_global_config.yaml").write_text(
@@ -161,30 +150,25 @@ def test_es_features_warns_about_undefined_shared_features(
         "fake:\n  sharedFeatures:\n  - no_such_feature\n", encoding="utf-8"
     )
     with caplog.at_level(logging.WARNING):
-        generate_es_features([options], output_path=tmp_path / "es_features.cfg")
+        build_features([options])
     assert any("no_such_feature" in record.getMessage() for record in caplog.records)
 
 
-def test_standalone_emulators_offer_achievements(es_home: Path, tmp_path: Path) -> None:
+def test_standalone_emulators_offer_achievements(catalog: ET.Element) -> None:
     """PCSX2, Dolphin and Flycast carry the cheevos feature (ES hashes their games)."""
-    del es_home
-    output = tmp_path / "es_features.cfg"
-    generate_es_features(output_path=output)
     features = {
         element.get("name"): (element.get("features") or "").split(",")
-        for element in ET.parse(output).getroot().iter("emulator")
+        for element in catalog.findall("features/emulator")
     }
     for emulator in ("pcsx2", "dolphin", "flycast"):
         assert "cheevos" in features[emulator], emulator
 
 
-def test_retrobox_systems_use_the_data_folders(es_home: Path, tmp_path: Path) -> None:
+def test_retrobox_systems_use_the_data_folders(catalog: ET.Element) -> None:
     """Image viewer, recordings, library and apps live in the user's data folders."""
-    del es_home
-    output = tmp_path / "es_systems.cfg"
-    generate_es_systems(output_path=output)
-    systems = ET.parse(output).getroot().iter("system")
-    paths = {system.findtext("name"): system.findtext("path") for system in systems}
+    paths = {
+        system.findtext("name"): system.findtext("path") for system in catalog.findall("system")
+    }
     assert paths["imageviewer"] == str(SCREENSHOTS)
     assert paths["recordings"] == str(RECORDINGS)
     assert paths["library"] == str(DATA_DIR / "library")

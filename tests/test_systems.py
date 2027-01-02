@@ -103,7 +103,7 @@ def test_the_menu_entry_of_an_emulator(tmp_path: Path) -> None:
 
 
 def test_a_system_of_the_frontend_alone(tmp_path: Path) -> None:
-    """One of ``es_systems_*.cfg``, without a YAML: the menu says what runs it."""
+    """One without a YAML: the menu says what runs it."""
     chosen = ("-emulator", "libretro", "-core", "mgba")
     started = _launched(tmp_path, "-system", "mine", "-rom", "/games/a.bin", *chosen)
     assert started[:2] == ["libretro", "mgba"]

@@ -1,13 +1,9 @@
-"""Regenerate es_systems.cfg from the current systems directory tree."""
-import logging
-import os
+"""The systems of the catalog (see ``catalog_generator.py``), from their definitions."""
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Final
 import xml.etree.ElementTree as ET
-from xml.dom import minidom
 
-from retrobox.configgen.utils.logger import OK
 from retrobox.paths import (
     BIN_DIR,
     DATA_DIR,
@@ -15,14 +11,10 @@ from retrobox.paths import (
     RETROBOX_ROOTDIR,
     SCREENSHOTS,
     SHARE_DIR,
-    ES_SYSTEMS_CFG,
-    ES_SYSTEMS_TMP,
     ROMS,
 )
 from retrobox.startup.frontend_conf.pcgames_paths import PCGAMES_SYSTEMS, pcgames_roms_dir
 from retrobox.systems import default_emulator, load_systems, on_desktop
-
-_logger = logging.getLogger(__name__)
 
 # bin/retrobox-launch picks the right interpreter (the install's own venv, if
 # any) and sets up PYTHONPATH, so the command needs no python of its own.
@@ -138,46 +130,18 @@ def append_system(root: ET.Element, name: str, system: Mapping[str, Any], path: 
     return node
 
 
-def to_pretty_xml(root: ET.Element) -> str:
-    """Serialize `root` indented with tabs, without blank lines."""
-    pretty_xml = minidom.parseString(ET.tostring(root, "utf-8")).toprettyxml(indent="\t")
-    lines = [
-        line for line in pretty_xml.splitlines()
-        if line.strip() and not line.lstrip().startswith("<?xml")
-    ]
-    return "\n".join(['<?xml version="1.0" encoding="UTF-8"?>', *lines])
+def build_systems() -> ET.Element:
+    """The ``<systemList>`` of Retrobox.
 
-
-def _unlink_if_present(path: Path) -> None:
-    """Remove a file or symlink (even a dangling one) if it exists."""
-    if path.exists() or path.is_symlink():
-        path.unlink()
-
-
-def generate_es_systems(output_path: Path = ES_SYSTEMS_TMP) -> None:
-    """Rebuild es_systems.cfg from the systems."""
+    Raises:
+        FileNotFoundError: If there are no systems.
+    """
     systems = load_systems()
     if not systems:
         raise FileNotFoundError("No systems found in any configuration layer")
-
-    _logger.debug("Generating %s", output_path)
-
-    _unlink_if_present(output_path)
-    if output_path != ES_SYSTEMS_CFG:
-        _unlink_if_present(ES_SYSTEMS_CFG)
 
     root = ET.Element("systemList")
     for name, system in systems.items():
         if on_desktop(system):
             append_system(root, name, system, str(system_roms_path(name, system)))
-
-    output_path.write_text(to_pretty_xml(root), encoding="utf-8")
-    _logger.log(OK, "Generated %s", output_path.name)
-
-    if output_path != ES_SYSTEMS_CFG:
-        try:
-            ES_SYSTEMS_CFG.symlink_to(output_path)
-            _logger.debug("Linked %s -> %s", ES_SYSTEMS_CFG, output_path)
-        except FileNotFoundError as e:
-            _logger.error("Can't create symlink in %s: %s", ES_SYSTEMS_CFG.parent, e)
-            raise
+    return root

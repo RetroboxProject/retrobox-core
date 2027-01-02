@@ -258,7 +258,7 @@ def get_ignored_systems() -> frozenset[str]:
     """
     Read [core] ignore_systems: a comma-separated list of system names
     (the top-level key of each systems *.yaml, e.g. "gba", "psp")
-    that are skipped when generating es_systems.cfg.
+    that are skipped when generating the catalog.
     """
     raw = _PATHS_CONFIG.get("core", "ignore_systems", fallback="")
     return frozenset(name.strip().lower() for name in raw.split(",") if name.strip())
