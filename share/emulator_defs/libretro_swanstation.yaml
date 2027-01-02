@@ -8,8 +8,6 @@ libretro_swanstation:
             description: Multiplies the native PlayStation resolution. Bigger is sharper and slower.
             core_option: swanstation_GPU_ResolutionScale
             choices:
-              - name: Default
-                value: auto
               - name: 1x (native)
                 value: '1'
               - name: 2x
@@ -39,8 +37,6 @@ libretro_swanstation:
               Controller plugged into port 1. Standard has no analog sticks: the left stick of your pad drives the D-pad, which keeps working too. The DualShock and the analog joystick read both sticks; the DualShock also rumbles. The mouse is a real one, plugged into the computer.
             core_option: false
             choices:
-              - name: Standard (Default)
-                value: auto
               - name: DualShock
                 value: '261'
               - name: Analog Joystick
@@ -58,8 +54,6 @@ libretro_swanstation:
               Controller plugged into port 2. Standard has no analog sticks: the left stick of your pad drives the D-pad, which keeps working too. The DualShock and the analog joystick read both sticks; the DualShock also rumbles. The mouse is a real one, plugged into the computer.
             core_option: false
             choices:
-              - name: Standard (Default)
-                value: auto
               - name: DualShock
                 value: '261'
               - name: Analog Joystick

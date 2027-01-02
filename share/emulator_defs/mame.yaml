@@ -1851,8 +1851,6 @@ mame:
               value: altlayout
               description: Controls for 5/6 button games and other unique controls
               choices:
-                - name: Default Only
-                  value: default
                 - name: SNES Style
                   value: snes
                 - name: Genesis/Megadrive Style
@@ -1901,8 +1899,6 @@ mame:
               value: altlayout
               description: Controls for 5/6 button games and other unique controls
               choices:
-                - name: Default Only
-                  value: default
                 - name: SNES Style
                   value: snes
                 - name: Genesis/Megadrive Style
@@ -2196,8 +2192,6 @@ mame:
           choices:
             - name: Off
               value: None
-            - name: Bilinear
-              value: default
             - name: CRT Geom
               value: "crt-geom"
             - name: CRT Geom Deluxe

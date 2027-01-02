@@ -74,7 +74,7 @@ rpcs3:
               - name: 5120x2880
                 value: 300
           - name: VSYNC
-            value: use_vsync
+            value: rpcs3_vsync
             description: Can fix screen tearing on unorthodox displays (most LCDs don't need this).
             choices:
               - name: Off (Default)
@@ -206,14 +206,6 @@ rpcs3:
           - name: WRITE DEPTH BUFFERS
             value: rpcs3_write_depth_buffers
             description: Writes depth buffer values to VM memory. Some games need this to fix broken graphics.
-            choices:
-              - name: Off (Default)
-                value: false
-              - name: On
-                value: true
-          - name: STRICT RENDERING MODE
-            value: rpcs3_strict
-            description: Straict API specification. Can resolve rare cases of missing graphics and flickering.
             choices:
               - name: Off (Default)
                 value: false

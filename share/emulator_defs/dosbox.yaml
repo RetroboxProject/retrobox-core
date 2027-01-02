@@ -16,8 +16,6 @@ dosbox:
             value: dosbox_cpu_core
             description: CPU Core used in emulation
             choices:
-              - name: AUTO
-                value: auto
               - name: Dynamic
                 value: dynamic
               - name: Normal
@@ -28,8 +26,6 @@ dosbox:
             value: dosbox_cpu_cputype
             description: CPU Type used in emulation
             choices:
-              - name: AUTO
-                value: auto
               - name: 386
                 value: 386
               - name: 386_slow
@@ -44,7 +40,5 @@ dosbox:
             value: dosbox_cpu_cycles
             description: Amount of instructions DOSBox tries to emulate
             choices:
-              - name: AUTO
-                value: auto
               - name: Max
                 value: max

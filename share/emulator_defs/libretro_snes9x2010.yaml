@@ -8,8 +8,6 @@ libretro_snes9x2010:
             description: Device plugged into port 1.
             core_option: false
             choices:
-              - name: Gamepad (Default)
-                value: auto
               - name: Mouse
                 value: '2'
         PORT 2:
@@ -18,8 +16,6 @@ libretro_snes9x2010:
             description: Device plugged into port 2.
             core_option: false
             choices:
-              - name: Gamepad (Default)
-                value: auto
               - name: Mouse
                 value: '2'
               - name: Multitap

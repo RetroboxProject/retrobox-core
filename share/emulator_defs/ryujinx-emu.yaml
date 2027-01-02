@@ -17,18 +17,6 @@ ryujinx-emu:
                 value: OpenGl
               - name: Vulkan
                 value: Vulkan
-          - name: SCALING FILTER
-            value: scaling_filter
-            description: "Smooths out textures on 3D objetcs Auto=Bilinear"
-            choices:
-              - name: Bilinear
-                value: Bilinear
-              - name: "Nearest-Neighbor"
-                value: Nearest
-              - name: AMD's FidelityFX Super Resolution
-                value: Fsr
-              - name: Area
-                value: 3
           - name: RESOLUTION SCALE
             value: ryu_resolution_scale
             description: "Choose resolution scaling Auto=Native"
@@ -57,8 +45,6 @@ ryujinx-emu:
                 value: 0.8
               - name: Custom 0.9x (648p/972p)
                 value: 0.9
-              - name: Custom 1.0x (720p/1080p)
-                value: 1.0
               - name: Custom 1.1x (792p/1188p)
                 value: 1.1
               - name: Custom 1.2x (864p/1296p)
@@ -77,8 +63,6 @@ ryujinx-emu:
                 value: 1.8
               - name: Custom 1.9x (1368p/2052p)
                 value: 1.9
-              - name: Custom 2.0x (1440p/2160p)
-                value: 2.0
               - name: Custom 2.1x (1512p/2268p)
                 value: 2.1
               - name: Custom 2.2x (1584p/2376p)
@@ -97,8 +81,6 @@ ryujinx-emu:
                 value: 2.8
               - name: Custom 2.9x (2088p/3132p)
                 value: 2.9
-              - name: Custom 3.0x (2160p/3240p)
-                value: 3.0
           - name: VSYNC
             value: use_vsync
             description: Fix the heavy screen tearing in games
@@ -143,123 +125,3 @@ ryujinx-emu:
                 value: 0
               - name: On
                 value: 1
-          - name: "INVERSE BUTTON A/X - X/Y"
-            value: ryu_inverse_button
-            description: Inverse Button A/X and X/Y For Xbox
-            choices:
-              - name: Off
-                value: false
-              - name: On
-                value: true
-          - name: RUMBLE
-            value: ryu_enable_rumble
-            description: "Auto Controller Configuration Auto=On "
-            choices:
-              - name: Off
-                value: 0
-              - name: On
-                value: 1
-        PORT 1:
-          - name: CONTROLLER 1 TYPE
-            value: p1_pad
-            description: "Choose Player 1 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 2:
-          - name: CONTROLLER 2 TYPE
-            value: p2_pad
-            description: "Choose Player 2 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 3:
-          - name: CONTROLLER 3 TYPE
-            value: p3_pad
-            description: "Choose Player 3 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 4:
-          - name: CONTROLLER 4 TYPE
-            value: p4_pad
-            description: "Choose Player 4 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 5:
-          - name: CONTROLLER 5 TYPE
-            value: p5_pad
-            description: "Choose Player 5 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 6:
-          - name: CONTROLLER 6 TYPE
-            value: p6_pad
-            description: "Choose Player 6 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 7:
-          - name: CONTROLLER 7 TYPE
-            value: p7_pad
-            description: "Choose Player 7 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight
-        PORT 8:
-          - name: CONTROLLER 8 TYPE
-            value: p8_pad
-            description: "Choose Player 8 Pad Type Auto=Pro Controller"
-            choices:
-              - name: Pro Controller
-                value: ProController
-              - name: Joycon Pair
-                value: JoyconPair
-              - name: Left joycon
-                value: JoyconLeft
-              - name: Right Joycon
-                value: JoyconRight

@@ -7,8 +7,6 @@ libretro_flycast:
             value: reicast_internal_resolution
             description: Rendering resolution. Bigger is sharper and slower.
             choices:
-              - name: Default
-                value: auto
               - name: 1x (640x480)
                 value: 640x480
               - name: 2x (1280x960)

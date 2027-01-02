@@ -20,7 +20,7 @@ melonds:
               - name: OpenGL (Compute shader)
                 value: 2
           - name: VSYNC
-            value: use_vsync
+            value: melonds_vsync
             description: Fix screen tearing. CPU heavy.
             choices:
               - name: Off
@@ -83,18 +83,6 @@ melonds:
                 value: false
               - name: On
                 value: true
-          - name: SCREEN SIZE
-            value: melonds_screensize
-            description: Sets the window size to an integer size.
-            choices:
-              - name: 1x
-                value: 0
-              - name: 2x
-                value: 1
-              - name: 3x
-                value: 2
-              - name: 4x
-                value: 3
           - name: SCREEN LAYOUT
             value: melonds_layout
             description: Adjusts the positions of the screens.
@@ -139,84 +127,6 @@ melonds:
                 value: false
               - name: On
                 value: true
-          - name: "SCREEN GAP (ONLY ON DUAL-SCREEN)"
-            value: melonds_screen_gap
-            description: Enable MelonDS to display over two screens. Some related screen options will be ignored.
-            choices:
-              - name: 0 (Default)
-                value: 0
-              - name: 1
-                value: 1
-              - name: 2
-                value: 2
-              - name: 3
-                value: 3
-              - name: 4
-                value: 4
-              - name: 5
-                value: 5
-              - name: 6
-                value: 6
-              - name: 7
-                value: 7
-              - name: 8
-                value: 8
-              - name: 9
-                value: 9
-              - name: 10
-                value: 10
-              - name: 11
-                value: 11
-              - name: 12
-                value: 12
-              - name: 13
-                value: 13
-              - name: 14
-                value: 14
-              - name: 15
-                value: 15
-              - name: 16
-                value: 16
-              - name: 17
-                value: 17
-              - name: 18
-                value: 18
-              - name: 19
-                value: 19
-              - name: 20
-                value: 20
-              - name: 21
-                value: 21
-              - name: 22
-                value: 22
-              - name: 23
-                value: 23
-              - name: 24
-                value: 24
-              - name: 25
-                value: 25
-              - name: 26
-                value: 26
-              - name: 27
-                value: 27
-              - name: 28
-                value: 28
-              - name: 29
-                value: 29
-              - name: 30
-                value: 30
-              - name: 31
-                value: 31
-              - name: 32
-                value: 32
-              - name: 33
-                value: 33
-              - name: 34
-                value: 34
-              - name: 35
-                value: 35
-              - name: 36
-                value: 36
         EMULATION:
           - name: USE FIRMWARE SETTINGS
             value: melonds_use_fw_settings
@@ -270,8 +180,6 @@ melonds:
                 value: 11
               - name: December
                 value: 12
-              - name: Don't Override
-                value: 1
           - name: BIRTH DAY
             value: melonds_day
             description: The day within the month of your birthday.
@@ -338,8 +246,6 @@ melonds:
                 value: 30
               - name: 31st
                 value: 31
-              - name: Don't Override
-                value: 1
           - name: ENABLE CHEATS
             value: melonds_cheats
             description: ""

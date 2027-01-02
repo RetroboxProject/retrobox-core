@@ -65,10 +65,6 @@ vita3k:
           value: vita3k_fxaa
           description: "Anti-aliasing is a technique for smoothing out jagged edges."
           preset: switchauto
-        - name: SHOW POINTER
-          value: vita3k_show_pointer
-          description: You can hide the pointer on touchscreen devices.
-          preset: switchauto
   android:
     label: Vita3K
     command: android-am start -n org.vita3k.emulator/.Emulator --esa AppStartParameters -r,%TITLEID%

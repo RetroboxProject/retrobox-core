@@ -15,8 +15,6 @@ cemu:
             value: cemu_gfxbackend
             description: Graphics API. The default is Vulkan, or OpenGL when Vulkan is not available on this system.
             choices:
-              - name: Vulkan (Default)
-                value: auto
               - name: Vulkan
                 value: 1
               - name: OpenGL
@@ -159,14 +157,6 @@ cemu:
                 value: 3
               - name: Wii U Classic Controller
                 value: 4
-          - name: ENABLE MOUSE
-            value: cemu_touchpad
-            description: Enable mouse input to simulate touchscreen.
-            choices:
-              - name: Disabled (Default)
-                value: 0
-              - name: Enabled
-                value: 1
           - name: ENABLE GAMEPAD VIEW
             value: cemu_gamepad
             description: Enable gamepad view for games that have interaction across two screens. Use Hotkey+R2 to switch screens.

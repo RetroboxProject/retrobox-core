@@ -138,8 +138,6 @@ libretro:
             description: >-
               Video driver. Default uses the best one for the core (Vulkan, or OpenGL Core / OpenGL for the cores that need it). If the chosen driver is not available, the next one is used (Vulkan, then OpenGL Core, then OpenGL). Shader sets need Vulkan or OpenGL Core.
             choices:
-              - name: Default
-                value: auto
               - name: Vulkan
                 value: vulkan
               - name: OpenGL Core

@@ -8,8 +8,6 @@ libretro_mupen64plus_next:
             description: Internal render size of 4:3 games, whatever the window. Auto takes the largest that fits the screen.
             screen_auto: true
             choices:
-              - name: Auto (Screen) (Default)
-                value: auto
               - name: 320x240 (1x, native)
                 value: 320x240
               - name: 640x480 (2x)
@@ -25,8 +23,6 @@ libretro_mupen64plus_next:
             description: Internal render size when widescreen is on, whatever the window. Auto takes the largest that fits the screen.
             screen_auto: true
             choices:
-              - name: Auto (Screen) (Default)
-                value: auto
               - name: 640x360
                 value: 640x360
               - name: 960x540
@@ -53,8 +49,6 @@ libretro_mupen64plus_next:
             value: mupen64plus-pak1
             description: Accessory plugged into the controller.
             choices:
-              - name: Default
-                value: auto
               - name: None
                 value: none
               - name: Memory Pak
@@ -77,8 +71,6 @@ libretro_mupen64plus_next:
             value: mupen64plus-pak2
             description: Accessory plugged into the controller.
             choices:
-              - name: Default
-                value: auto
               - name: None
                 value: none
               - name: Memory Pak
@@ -101,8 +93,6 @@ libretro_mupen64plus_next:
             value: mupen64plus-pak3
             description: Accessory plugged into the controller.
             choices:
-              - name: Default
-                value: auto
               - name: None
                 value: none
               - name: Memory Pak
@@ -125,8 +115,6 @@ libretro_mupen64plus_next:
             value: mupen64plus-pak4
             description: Accessory plugged into the controller.
             choices:
-              - name: Default
-                value: auto
               - name: None
                 value: none
               - name: Memory Pak

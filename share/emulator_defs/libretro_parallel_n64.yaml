@@ -7,8 +7,6 @@ libretro_parallel_n64:
             value: parallel-n64-upscaling
             description: Renders at a multiple of the N64 resolution. Used by the ParaLLEl-RDP and Angrylion plugins; the core needs a restart.
             choices:
-              - name: Default
-                value: auto
               - name: 1x
                 value: 1x
               - name: 2x

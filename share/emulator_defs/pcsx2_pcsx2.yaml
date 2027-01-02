@@ -13,8 +13,6 @@ pcsx2_pcsx2:
             value: pcsx2_gfxbackend
             description: Graphics API. The default is Vulkan, or OpenGL when Vulkan is not available on this system.
             choices:
-              - name: Vulkan (Default)
-                value: auto
               - name: Vulkan
                 value: 14
               - name: OpenGL
@@ -101,8 +99,6 @@ pcsx2_pcsx2:
             description: The BIOS file the emulator starts the games with.
             order: 102
             choices:
-              - name: EUR 230 (Default)
-                value: auto
               - name: USA 120
                 value: "ps2-0120a-20000902.bin"
               - name: JAP 101

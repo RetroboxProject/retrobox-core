@@ -19,8 +19,6 @@ ppsspp:
             value: gfxbackend
             description: Graphics API. The default is Vulkan, or OpenGL when Vulkan is not available on this system.
             choices:
-              - name: Vulkan (Default)
-                value: auto
               - name: Vulkan
                 value: 3 (VULKAN)
               - name: OpenGL

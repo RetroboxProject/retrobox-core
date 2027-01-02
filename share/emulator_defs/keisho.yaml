@@ -189,8 +189,6 @@ keisho:
             value: keisho_button_layout
             description: Which pad button drives each cabinet button. Per game follows each game (fighting, driving, shooting...); the buttons stay the ones mapped in EmulationStation. The Model 1 and Model 3 games use the default layout.
             choices:
-              - name: Per game (Default)
-                value: auto
               - name: "Arcade panel: modern 8 buttons"
                 value: modern8
               - name: "Arcade panel: 8 buttons alternative"
