@@ -16,14 +16,12 @@ megadrive:
   - megadrive
   theme: megadrive
   group: megadrive
+  default: libretro/genesis_plus_gx
   emulators:
     libretro:
-      cores:
-        blastem: {}
-        genesis_plus_gx:
-          default: true
-        genesis_plus_gx-wide: {}
-        picodrive: {}
+      blastem: {}
+      genesis_plus_gx: {}
+      genesis_plus_gx_wide: {}
+      picodrive: {}
     ares:
-      cores:
-        megadrive: {}
+      megadrive: {}

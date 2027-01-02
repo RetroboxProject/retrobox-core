@@ -10,11 +10,10 @@ mame2003:
   platform:
   - arcade
   theme: mame
+  default: libretro/mame2003_plus
   emulators:
     libretro:
-      cores:
-        mame2000: {}
-        mame2003: {}
-        mame2003_midway: {}
-        mame2003_plus:
-          default: true
+      mame2000: {}
+      mame2003: {}
+      mame2003_midway: {}
+      mame2003_plus: {}

@@ -10,16 +10,14 @@ neogeo:
   - neogeo
   - arcade
   theme: neogeo
+  default: libretro/fbneo
   emulators:
     libretro:
-      cores:
-        fbneo:
-          default: true
-        mame: {}
-        mame078plus: {}
+      fbneo: {}
+      mame: {}
+      mame2003_plus: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   bios:
   - name: Neo Geo BIOS
     # FBNeo and MAME also find it next to the games

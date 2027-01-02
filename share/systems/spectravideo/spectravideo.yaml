@@ -10,8 +10,7 @@ spectravideo:
   platform:
   - spectravideo
   theme: spectravideo
+  default: libretro/bluemsx
   emulators:
     libretro:
-      cores:
-        bluemsx:
-          default: true
+      bluemsx: {}

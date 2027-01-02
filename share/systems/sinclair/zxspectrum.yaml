@@ -16,18 +16,16 @@ zxspectrum:
   platform:
   - zxspectrum
   theme: zxspectrum
+  default: libretro/fuse
   emulators:
     libretro:
-      cores:
-        fuse:
-          default: true
+      fuse: {}
     ares:
-      cores:
-        zxspectrum:
-          incompatible_extensions:
-          - .z80
-          - .rzx
-          - .scl
-          - .trd
-          - .dsk
-          - .7z
+      zxspectrum:
+        incompatible_extensions:
+        - .z80
+        - .rzx
+        - .scl
+        - .trd
+        - .dsk
+        - .7z

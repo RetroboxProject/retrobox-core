@@ -21,12 +21,11 @@ amiga1200:
   - amiga
   theme: amiga1200
   group: amiga
+  default: libretro/puae
   emulators:
     libretro:
-      cores:
-        puae:
-          default: true
-        puae2021: {}
+      puae: {}
+      puae2021: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: amiga/kick39106.A1200

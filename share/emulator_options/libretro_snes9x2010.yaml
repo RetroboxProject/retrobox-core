@@ -1,11 +1,11 @@
 emulator_name: libretro
-core_name: snes9x_next
+core_name: snes9x2010
 groups:
   CONTROLS:
     submenus:
       PORT 1:
         - name: CONTROLLER TYPE
-          value: controller1_snes9x_next
+          value: controller1_snes9x2010
           description: Device plugged into port 1.
           core_option: false
           choices:
@@ -15,7 +15,7 @@ groups:
               value: '2'
       PORT 2:
         - name: CONTROLLER TYPE
-          value: controller2_snes9x_next
+          value: controller2_snes9x2010
           description: Device plugged into port 2.
           core_option: false
           choices:

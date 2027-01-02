@@ -13,12 +13,11 @@ megadrive-msu:
   - megadrive
   theme: megadrive-msu
   group: megadrive
+  default: libretro/genesis_plus_gx
   emulators:
     libretro:
-      cores:
-        genesis_plus_gx:
-          default: true
-        genesis_plus_gx-wide: {}
+      genesis_plus_gx: {}
+      genesis_plus_gx_wide: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Mega-CD BIOS

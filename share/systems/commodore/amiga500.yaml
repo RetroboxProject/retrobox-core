@@ -21,12 +21,11 @@ amiga500:
   - amiga
   theme: amiga500
   group: amiga
+  default: libretro/puae
   emulators:
     libretro:
-      cores:
-        puae:
-          default: true
-        puae2021: {}
+      puae: {}
+      puae2021: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: amiga/kick33180.A500

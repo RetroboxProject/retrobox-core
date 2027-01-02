@@ -13,14 +13,12 @@ mz700:
   platform:
   - mz700
   theme: mz700
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: mz700.zip

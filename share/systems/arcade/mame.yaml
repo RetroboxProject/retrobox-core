@@ -10,11 +10,9 @@ mame:
   platform:
   - arcade
   theme: mame
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}

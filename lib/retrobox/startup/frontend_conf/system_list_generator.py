@@ -6,25 +6,21 @@ from pathlib import Path
 from typing import Any, Final
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
-import yaml
-from yaml.scanner import ScannerError
-from yaml.parser import ParserError
 
 from retrobox.configgen.utils.logger import OK
 from retrobox.paths import (
     BIN_DIR,
     DATA_DIR,
-    IGNORED_SYSTEMS,
     RECORDINGS,
     RETROBOX_ROOTDIR,
     SCREENSHOTS,
     SHARE_DIR,
-    layered_files,
     ES_SYSTEMS_CFG,
     ES_SYSTEMS_TMP,
     ROMS,
 )
 from retrobox.startup.frontend_conf.pcgames_paths import PCGAMES_SYSTEMS, pcgames_roms_dir
+from retrobox.systems import default_emulator, load_systems
 
 _logger = logging.getLogger(__name__)
 
@@ -37,135 +33,27 @@ DEFAULT_COMMAND = [
     "-system", "%SYSTEM%",
     "-rom", "%ROM%",
     "-gameinfoxml", "%GAMEINFOXML%",
-    "-systemname", "%SYSTEMNAME%"
+    "-systemname", "%SYSTEMNAME%",
+    # the menu knows which one is chosen, and which ones take this game (both are empty
+    # for a system without emulators)
+    "-emulator", "%EMULATOR%",
+    "-core", "%CORE%",
 ]
-# Keys of a system's YAML for Retrobox itself, not for EmulationStation.
-RETROBOX_ONLY_KEYS: Final = frozenset({"disc_drive", "bios"})
+# Keys of a system that are not copied as they are: for Retrobox itself, or written apart.
+RETROBOX_ONLY_KEYS: Final = frozenset({"disc_drive", "bios", "default", "path", "command"})
 
-def _build_core_attributes(core_props):
-    """Extract and format a core's attributes (default, incompatible_extensions)."""
-    core_attrs = {}
-    if not isinstance(core_props, dict):
-        return core_attrs
-
-    if core_props.get("default") is True:
-        core_attrs["default"] = "true"
-
-    incompatibles = core_props.get("incompatible_extensions")
-    if incompatibles:
-        if isinstance(incompatibles, list):
-            core_attrs["incompatible_extensions"] = " ".join(incompatibles)
-        else:
-            core_attrs["incompatible_extensions"] = str(incompatibles)
-
-    return core_attrs
-
-def _append_emulator_nodes(parent_elem, emulators_data):
-    """Process and append emulator nodes and their cores, skipping internal options."""
-    if not isinstance(emulators_data, dict):
-        return
-
-    for emu_name, emu_data in emulators_data.items():
-        emulator_elem = ET.SubElement(parent_elem, "emulator", name=emu_name)
-
-        if not isinstance(emu_data, dict):
-            continue
-
-        # Look up the cores section safely
-        cores_data = emu_data.get("cores", {})
-        if not isinstance(cores_data, dict):
-            continue
-
-        for core_name, core_props in cores_data.items():
-            # core_props may contain 'default', 'incompatible_extensions' and 'options'
-            core_attrs = _build_core_attributes(core_props)
-            core_elem = ET.SubElement(emulator_elem, "core", **core_attrs)
-            core_elem.text = core_name
-
-def _system_yaml_files(base_path: Path | None, system: str | None = None) -> list[str]:
-    """The system definitions to use, optionally narrowed by filename.
-
-    Without `base_path`, the layers (shipped resources, /etc/retrobox, the
-    user's config) are merged: a file of a later layer replaces the one of the
-    same relative path, and extra files add systems. System files normally use
-    their system name as their filename; fall back to every file for a custom
-    definition that does not.
-    """
-    if base_path is None:
-        found = layered_files("systems", "*.yaml")
-        if not found:
-            raise FileNotFoundError("No systems found in any configuration layer")
-        files = [str(path) for path in found.values()]
-    else:
-        if not os.path.exists(base_path):
-            raise FileNotFoundError(f"Systems dir not found: {base_path}")
-        if not os.path.isdir(base_path):
-            raise NotADirectoryError(f"Systems dir isn't a directory: {base_path}")
-        files = sorted(str(path) for path in Path(base_path).rglob("*.yaml"))
-    if system is None:
-        return files
-    named = [path for path in files if Path(path).stem == system]
-    return named or files
-
-
-def _load_system(yaml_path: str, log_skipped: bool = True) -> tuple[str, dict] | None:
-    """
-    Read one system definition.
-
-    Args:
-        yaml_path: The system's YAML file.
-        log_skipped: Whether to log a system listed in [core] ignore_systems.
-
-    Returns:
-        (system name, its settings), or None if the file is invalid, empty
-        or the system is listed in [core] ignore_systems.
-    """
-    try:
-        with open(yaml_path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-    except (ScannerError, ParserError) as e:
-        _logger.error("YAML syntax error while reading %s: %s", yaml_path, e)
-        return None
-
-    if not isinstance(data, dict) or not data:
-        return None
-
-    sys_name, sys_content = next(iter(data.items()))
-    if not isinstance(sys_content, dict):
-        return None
-    if sys_name.lower() in IGNORED_SYSTEMS:
-        if log_skipped:
-            _logger.info(
-                "Skipping '%s' (listed in [core] ignore_systems): %s", sys_name, yaml_path
-            )
-        return None
-    return sys_name, sys_content
-
-
-def load_systems(base_path: Path | None = None,
-                 system: str | None = None) -> list[tuple[str, dict]]:
-    """Every selected system definition that is not ignored, in es_systems.cfg order.
-
-    Args:
-        base_path: Directory of the system YAML files; None (default) merges
-            systems/ across the configuration layers.
-        system: Return only this system. Its matching filename is loaded alone
-            when possible, which keeps per-game checks fast.
-
-    Returns:
-        (system name, its settings) of each one. The settings are what the YAML
-        says: no defaults are filled in.
-
-    Raises:
-        FileNotFoundError: If there is no systems.
-        NotADirectoryError: If `base_path` exists but isn't a directory.
-    """
-    loaded = (
-        _load_system(yaml_path, log_skipped=False)
-        for yaml_path in _system_yaml_files(base_path, system)
-    )
-    return [item for item in loaded if item is not None and
-            (system is None or item[0] == system)]
+def _append_emulators(parent: ET.Element, system: Mapping[str, Any]) -> None:
+    """Append the emulators of a system, with their cores."""
+    default = default_emulator(system)
+    for emulator, cores in (system.get("emulators") or {}).items():
+        emulator_node = ET.SubElement(parent, "emulator", name=emulator)
+        for core, settings in cores.items():
+            core_node = ET.SubElement(emulator_node, "core")
+            core_node.text = core
+            if (emulator, core) == default:
+                core_node.set("default", "true")
+            if incompatible := settings.get("incompatible_extensions"):
+                core_node.set("incompatible_extensions", " ".join(incompatible))
 
 
 # The placeholders a system's ``path`` may use. EmulationStation does not
@@ -222,28 +110,30 @@ def system_roms_path(sys_name: str, sys_content: Mapping[str, Any]) -> Path:
     return ROMS / sys_name
 
 
-def _append_system(root: ET.Element, sys_name: str, sys_content: dict) -> None:
-    """Append the <system> node of one system to `root`, filling in defaults."""
-    sys_content["path"] = str(system_roms_path(sys_name, sys_content))
-    sys_content.setdefault("command", " ".join(DEFAULT_COMMAND))
+def append_system(root: ET.Element, name: str, system: Mapping[str, Any], path: str,
+                  command: str = " ".join(DEFAULT_COMMAND)) -> None:
+    """Append the ``<system>`` of a system.
 
-    system_elem = ET.SubElement(root, "system")
-    ET.SubElement(system_elem, "name").text = sys_name
+    Args:
+        root: The ``<systemList>``.
+        name: The system's name.
+        system: Its settings, as ``retrobox.systems`` gives them.
+        path: The folder of its games.
+        command: What starts them, unless the system has its own.
+    """
+    node = ET.SubElement(root, "system")
+    ET.SubElement(node, "name").text = name
+    ET.SubElement(node, "path").text = path
+    ET.SubElement(node, "command").text = system.get("command", command)
+    for key, value in system.items():
+        if key == "emulators":
+            _append_emulators(ET.SubElement(node, key), system)
+        elif key not in RETROBOX_ONLY_KEYS:
+            text = " ".join(value) if isinstance(value, list) else str(value)
+            ET.SubElement(node, key).text = text
 
-    for key, value in sys_content.items():
-        if key == "name" or key in RETROBOX_ONLY_KEYS:
-            continue
 
-        child_elem = ET.SubElement(system_elem, key)
-        if key in ("platform", "extension"):
-            child_elem.text = " ".join(value) if isinstance(value, list) else str(value)
-        elif key == "emulators":
-            _append_emulator_nodes(child_elem, value)
-        else:
-            child_elem.text = str(value) if value is not None else ""
-
-
-def _to_pretty_xml(root: ET.Element) -> str:
+def to_pretty_xml(root: ET.Element) -> str:
     """Serialize `root` indented with tabs, without blank lines."""
     pretty_xml = minidom.parseString(ET.tostring(root, "utf-8")).toprettyxml(indent="\t")
     lines = [
@@ -259,9 +149,11 @@ def _unlink_if_present(path: Path) -> None:
         path.unlink()
 
 
-def generate_es_systems(base_path: Path | None = None, output_path: Path = ES_SYSTEMS_TMP):
-    """Rebuild es_systems.cfg from the (layered) systems YAML tree."""
-    yaml_files = _system_yaml_files(base_path)
+def generate_es_systems(output_path: Path = ES_SYSTEMS_TMP) -> None:
+    """Rebuild es_systems.cfg from the systems."""
+    systems = load_systems()
+    if not systems:
+        raise FileNotFoundError("No systems found in any configuration layer")
 
     _logger.debug("Generating %s", output_path)
 
@@ -270,12 +162,10 @@ def generate_es_systems(base_path: Path | None = None, output_path: Path = ES_SY
         _unlink_if_present(ES_SYSTEMS_CFG)
 
     root = ET.Element("systemList")
-    for yaml_path in yaml_files:
-        system = _load_system(yaml_path)
-        if system is not None:
-            _append_system(root, *system)
+    for name, system in systems.items():
+        append_system(root, name, system, str(system_roms_path(name, system)))
 
-    output_path.write_text(_to_pretty_xml(root), encoding="utf-8")
+    output_path.write_text(to_pretty_xml(root), encoding="utf-8")
     _logger.log(OK, "Generated %s", output_path.name)
 
     if output_path != ES_SYSTEMS_CFG:

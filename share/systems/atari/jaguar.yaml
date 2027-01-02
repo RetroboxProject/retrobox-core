@@ -15,10 +15,9 @@ jaguar:
   - jaguar
   theme: atarijaguar
   group: jaguar
+  default: libretro/virtualjaguar
   emulators:
     libretro:
-      cores:
-        virtualjaguar:
-          incompatible_extensions:
-          - .7z
-          default: true
+      virtualjaguar:
+        incompatible_extensions:
+        - .7z

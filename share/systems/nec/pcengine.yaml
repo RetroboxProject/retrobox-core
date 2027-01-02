@@ -11,18 +11,16 @@ pcengine:
   platform:
   - pcengine
   theme: pcengine
+  default: libretro/mednafen_pce
   emulators:
     libretro:
-      cores:
-        mednafen_pce:
-          default: true
-        mednafen_pce_fast: {}
+      mednafen_pce: {}
+      mednafen_pce_fast: {}
     ares:
-      cores:
-        pcengine:
-          incompatible_extensions:
-          - .bin
-          - .7z
+      pcengine:
+        incompatible_extensions:
+        - .bin
+        - .7z
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: syscard3.pce

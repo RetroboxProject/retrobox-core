@@ -13,13 +13,11 @@ nes:
   - nes
   theme: nes
   group: nes
+  default: ares/nes
   emulators:
     libretro:
-      cores:
-        fceumm: {}
-        mesen: {}
-        nestopia: {}
+      fceumm: {}
+      mesen: {}
+      nestopia: {}
     ares:
-      cores:
-        nes:
-          default: true
+      nes: {}

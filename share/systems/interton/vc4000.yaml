@@ -13,11 +13,9 @@ vc4000:
   platform:
   - vc4000
   theme: vc4000
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}

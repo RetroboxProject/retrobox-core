@@ -10,13 +10,11 @@ ngpc:
   platform:
   - ngpc
   theme: ngpc
+  default: libretro/mednafen_ngp
   emulators:
     libretro:
-      cores:
-        mednafen_ngp:
-          default: true
+      mednafen_ngp: {}
     ares:
-      cores:
-        ngp:
-          incompatible_extensions:
-          - .7z
+      ngp:
+        incompatible_extensions:
+        - .7z

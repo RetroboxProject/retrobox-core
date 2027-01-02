@@ -11,8 +11,7 @@ multivision:
   platform:
   - sg-1000
   theme: multivision
+  default: libretro/gearsystem
   emulators:
     libretro:
-      cores:
-        gearsystem:
-          default: true
+      gearsystem: {}

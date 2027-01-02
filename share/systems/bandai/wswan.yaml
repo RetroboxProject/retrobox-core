@@ -10,13 +10,11 @@ wswan:
   platform:
   - wonderswan
   theme: wonderswan
+  default: libretro/mednafen_wswan
   emulators:
     libretro:
-      cores:
-        mednafen_wswan:
-          default: true
+      mednafen_wswan: {}
     ares:
-      cores:
-        wonderswan:
-          incompatible_extensions:
-          - .7z
+      wonderswan:
+        incompatible_extensions:
+        - .7z

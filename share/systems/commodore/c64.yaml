@@ -20,10 +20,9 @@ c64:
   - c64
   theme: c64
   group: c64
+  default: libretro/vice_x64
   emulators:
     libretro:
-      cores:
-        vice_x64:
-          default: true
-        vice_x64sc: {}
-        vice_xscpu64: {}
+      vice_x64: {}
+      vice_x64sc: {}
+      vice_xscpu64: {}

@@ -13,11 +13,9 @@ systemsp:
   - systemsp
   - arcade
   theme: systemsp
+  default: libretro/flycast
   emulators:
     flycast:
-      cores:
-        flycast: {}
+      flycast: {}
     libretro:
-      cores:
-        flycast:
-          default: true
+      flycast: {}

@@ -10,11 +10,9 @@ sv8000:
   platform:
   - sv8000
   theme: sv8000
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}

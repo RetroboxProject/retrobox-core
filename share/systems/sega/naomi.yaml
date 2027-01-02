@@ -13,14 +13,12 @@ naomi:
   - naomi
   - arcade
   theme: naomi
+  default: libretro/flycast
   emulators:
     flycast:
-      cores:
-        flycast: {}
+      flycast: {}
     libretro:
-      cores:
-        flycast:
-          default: true
+      flycast: {}
   bios:
   - name: NAOMI BIOS
     # Flycast also finds it next to the games

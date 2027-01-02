@@ -8,10 +8,9 @@ ps4:
   platform:
   - ps4
   theme: ps4
+  default: shadps4/shadps4
   emulators:
     shadps4:
-      cores:
-        shadps4:
-          default: true
-          options:
-            force_no_bezel: true
+      shadps4:
+        options:
+          force_no_bezel: true

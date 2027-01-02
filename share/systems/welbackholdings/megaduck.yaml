@@ -10,12 +10,10 @@ megaduck:
   platform:
   - megaduck
   theme: megaduck
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
-        sameduck: {}
+      mame: {}
+      sameduck: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}

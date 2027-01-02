@@ -16,11 +16,10 @@ pcfx:
   platform:
   - pcfx
   theme: pcfx
+  default: libretro/mednafen_pcfx
   emulators:
     libretro:
-      cores:
-        pcfx:
-          default: true
+      mednafen_pcfx: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: PC-FX BIOS

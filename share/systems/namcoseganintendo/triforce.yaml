@@ -16,8 +16,7 @@ triforce:
   - triforce
   - arcade
   theme: triforce
+  default: dolphin/dolphin
   emulators:
     dolphin:
-      cores:
-        dolphin:
-          default: true
+      dolphin: {}

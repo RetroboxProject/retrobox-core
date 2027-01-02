@@ -16,26 +16,24 @@ saturn:
   platform:
   - saturn
   theme: saturn
+  default: libretro/mednafen_saturn
   emulators:
     libretro:
-      cores:
-        mednafen_saturn:
-          default: true
-          incompatible_extensions:
-          - .zip
-        kronos: {}
-        yabasanshiro:
-          incompatible_extensions:
-          - .m3u
+      mednafen_saturn:
+        incompatible_extensions:
+        - .zip
+      kronos: {}
+      yabasanshiro:
+        incompatible_extensions:
+        - .m3u
     ares:
-      cores:
-        saturn:
-          incompatible_extensions:
-          - .ccd
-          - .m3u
-          - .iso
-          - .zip
-          - .mds
+      saturn:
+        incompatible_extensions:
+        - .ccd
+        - .m3u
+        - .iso
+        - .zip
+        - .mds
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Saturn BIOS

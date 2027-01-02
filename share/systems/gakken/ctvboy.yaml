@@ -10,11 +10,9 @@ ctvboy:
   platform:
   - ctvboy
   theme: ctvboy
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}

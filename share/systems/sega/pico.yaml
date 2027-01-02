@@ -12,10 +12,9 @@ pico:
   - pico
   theme: pico
   group: megadrive
+  default: libretro/genesis_plus_gx
   emulators:
     libretro:
-      cores:
-        genesis_plus_gx:
-          default: true
-        genesis_plus_gx-wide: {}
-        picodrive: {}
+      genesis_plus_gx: {}
+      genesis_plus_gx_wide: {}
+      picodrive: {}

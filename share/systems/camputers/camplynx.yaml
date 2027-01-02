@@ -12,14 +12,12 @@ camplynx:
   platform:
   - camplynx
   theme: camplynx
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: lynx48k.zip

@@ -10,14 +10,12 @@ gp32:
   platform:
   - gp32
   theme: gp32
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: gp32.zip

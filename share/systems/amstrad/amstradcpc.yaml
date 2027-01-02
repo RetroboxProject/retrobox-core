@@ -15,8 +15,7 @@ amstradcpc:
   platform:
   - amstradcpc
   theme: amstradcpc
+  default: libretro/cap32
   emulators:
     libretro:
-      cores:
-        cap32:
-          default: true
+      cap32: {}

@@ -10,14 +10,12 @@ oricatmos:
   platform:
   - oricatmos
   theme: oric
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: Oric/basic11.rom

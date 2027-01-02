@@ -13,18 +13,16 @@ megacd:
   platform:
   - megacd
   theme: megacd
+  default: libretro/genesis_plus_gx
   emulators:
     libretro:
-      cores:
-        genesis_plus_gx:
-          default: true
-        picodrive: {}
+      genesis_plus_gx: {}
+      picodrive: {}
     ares:
-      cores:
-        megadrive:
-          incompatible_extensions:
-          - .iso
-          - .m3u
+      megadrive:
+        incompatible_extensions:
+        - .iso
+        - .m3u
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Mega-CD BIOS

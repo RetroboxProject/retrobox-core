@@ -20,23 +20,23 @@ core_features:
     - pce_fast
     - mednafen_pce
     - mednafen_pce_fast
-    - pcfx
+    - mednafen_pcfx
     - mednafen_saturn
     - mednafen_supergrafx
     - mednafen_vb
     - mednafen_wswan
     - bsnes
-    - bsnes_hd
+    - bsnes_hd_beta
     - cap32
     - desmume
     - fbneo
     - fceumm
     - fmsx
     - genesis_plus_gx
-    - genesis_plus_gx-wide
+    - genesis_plus_gx_wide
     - handy
     - mame
-    - mame078plus
+    - mame2003_plus
     - mesen
     - mesen-s
     - nestopia
@@ -47,14 +47,14 @@ core_features:
     - same_cdi
     - sameduck
     - snes9x
-    - snes9x_next
+    - snes9x2010
     - stella
     - tgbdual
     - theodore
   cheevos:
     # Sega
     - genesis_plus_gx
-    - genesis_plus_gx-wide
+    - genesis_plus_gx_wide
     - picodrive
     - gearsystem
     - smsplus
@@ -70,7 +70,7 @@ core_features:
     - parallel_n64
     - gambatte
     - mgba
-    - vba-m
+    - vbam
     - desmume
     - melonds
     - pokemini
@@ -85,7 +85,7 @@ core_features:
     - mednafen_pce_fast
     - pce_fast
     - mednafen_supergrafx
-    - pcfx
+    - mednafen_pcfx
     - mednafen_ngp
     - neocd
     - mednafen_wswan

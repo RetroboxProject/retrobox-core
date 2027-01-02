@@ -14,8 +14,7 @@ thomson:
   platform:
   - thomson
   theme: thomson
+  default: libretro/theodore
   emulators:
     libretro:
-      cores:
-        theodore:
-          default: true
+      theodore: {}

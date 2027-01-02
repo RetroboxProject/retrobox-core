@@ -14,8 +14,7 @@ c128:
   platform:
   - c64
   theme: c128
+  default: libretro/vice_x128
   emulators:
     libretro:
-      cores:
-        vice_x128:
-          default: true
+      vice_x128: {}

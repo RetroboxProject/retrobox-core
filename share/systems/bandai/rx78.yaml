@@ -10,14 +10,12 @@ rx78:
   platform:
   - rx78
   theme: rx78
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: rx78.zip

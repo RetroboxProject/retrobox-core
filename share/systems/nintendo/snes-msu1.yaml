@@ -11,10 +11,9 @@ snes-msu1:
   - snes-msu1
   theme: snes-msu1
   group: snes
+  default: libretro/snes9x
   emulators:
     libretro:
-      cores:
-        bsnes: {}
-        bsnes_hd: {}
-        snes9x:
-          default: true
+      bsnes: {}
+      bsnes_hd_beta: {}
+      snes9x: {}

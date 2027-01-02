@@ -9,14 +9,11 @@ model2:
   - model2
   - arcade
   theme: model2
+  default: keisho/keisho
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
     keisho:
-      cores:
-        keisho:
-          default: true
+      keisho: {}

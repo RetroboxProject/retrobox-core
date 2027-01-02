@@ -22,8 +22,7 @@ c20:
   platform:
   - c20
   theme: c20
+  default: libretro/vice_xvic
   emulators:
     libretro:
-      cores:
-        vice_xvic:
-          default: true
+      vice_xvic: {}

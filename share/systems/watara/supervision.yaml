@@ -10,8 +10,7 @@ supervision:
   platform:
   - supervision
   theme: supervision
+  default: libretro/potator
   emulators:
     libretro:
-      cores:
-        potator:
-          default: true
+      potator: {}

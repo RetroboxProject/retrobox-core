@@ -11,16 +11,14 @@ nds:
   platform:
   - nds
   theme: nds
+  default: libretro/melonds
   emulators:
     libretro:
-      cores:
-        desmume: {}
-        melonds:
-          default: true
-        melondsds: {}
+      desmume: {}
+      melonds: {}
+      melondsds: {}
     melonds:
-      cores:
-        melonds: {}
+      melonds: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   # melonDS has free replacements for the DS ones; the real dumps are more

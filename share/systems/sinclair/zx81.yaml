@@ -11,8 +11,7 @@ zx81:
   platform:
   - zx81
   theme: zx81
+  default: libretro/81
   emulators:
     libretro:
-      cores:
-        '81':
-          default: true
+      '81': {}

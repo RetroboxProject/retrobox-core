@@ -12,11 +12,10 @@ neogeocd:
   platform:
   - neogeocd
   theme: neogeocd
+  default: libretro/neocd
   emulators:
     libretro:
-      cores:
-        neocd:
-          default: true
+      neocd: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Neo Geo CD BIOS

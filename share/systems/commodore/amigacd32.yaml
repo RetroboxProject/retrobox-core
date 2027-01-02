@@ -13,12 +13,11 @@ amigacd32:
   platform:
   - amigacd32
   theme: amigacd32
+  default: libretro/puae
   emulators:
     libretro:
-      cores:
-        puae:
-          default: true
-        puae2021: {}
+      puae: {}
+      puae2021: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: amiga/kick40060.CD32

@@ -37,11 +37,9 @@ bbcmicro:
   platform:
   - bbcmicro
   theme: bbcmicro
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}

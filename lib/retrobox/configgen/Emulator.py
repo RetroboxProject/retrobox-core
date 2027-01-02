@@ -10,14 +10,14 @@ from collections.abc import Mapping
 from dataclasses import InitVar, dataclass, field
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
-import yaml
 
-from retrobox.paths import CONFIG_LAYERS, layered_file, _SHADERS_DIR, configure_emulator
+from retrobox.paths import _SHADERS_DIR, configure_emulator
+from retrobox.systems import core_settings, default_emulator, default_options, load_system
 from retrobox.utils.es_settings import load_es_settings
 from retrobox.utils.game_settings import load_game_settings
 
 from .config import Config, SystemConfig
-from .exceptions import MissingEmulator, RetroboxException
+from .exceptions import MissingEmulator
 from .utils import shadersets
 
 if TYPE_CHECKING:
@@ -27,144 +27,46 @@ if TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 
-# adapted from https://gist.github.com/angstwad/bf22d1822c38a92ec0a9
-def _dict_merge(destination: dict[str, Any], source: Mapping[str, Any]) -> None:
-    """Recursive dict merge. Inspired by :meth:``dict.update()``, instead of
-    updating only top-level keys, dict_merge recurses down into dicts nested
-    to an arbitrary depth, updating keys. The ``merge_dct`` is merged into
-    ``dct``.
-    :param destination: dict onto which the merge is executed
-    :param source: dict merged into destination
-    :return: None
-    """
-    for key, value in source.items():
-        if key in destination and isinstance(destination[key], dict) and isinstance(value, Mapping):
-            _dict_merge(destination[key], value)
-        else:
-            destination[key] = value
-
-
-def _load_system_config(system_name: str, rom: Path) -> dict[str, Any]:
-    data: dict[str, Any] = {
-        'emulator': None,
-        'core': None,
-    }
-
+def _choose(args: Namespace, rom: Path, system: Mapping[str, Any],
+            settings: Mapping[str, str]) -> tuple[str, str]:
+    """The emulator and the core of a game: the ones of the command line (what the menu
+    chose), else the ones of its options, else the ones of its system."""
     if rom.suffix == ".menu":
-        rom_name = rom.stem
+        emulator, _, core = rom.stem.partition("_")
+        return emulator, core
+    emulator, core = default_emulator(system)
+    chosen = args.emulator or settings.get("emulator") or emulator
+    if chosen != emulator:
+        emulator = chosen
+        core = next(iter((system.get("emulators") or {}).get(emulator) or {}), "")
+    return emulator, args.core or settings.get("core") or core
 
-        if "_" in rom.stem:
-            data['emulator'], data['core'] = rom_name.split("_", 1)
-        else:
-            data['emulator'] = rom_name
-            data['core'] = ""
-        return data
 
-    # 1. Load the global options from defaults.yml, if there is one
-    defaults_path = layered_file("systems/defaults.yml")
-    if defaults_path is not None:
-        try:
-            with open(defaults_path, 'r', encoding='utf-8') as f:
-                defaults_content = yaml.safe_load(f)
-                if isinstance(defaults_content, dict) and 'default' in defaults_content:
-                    default_block = defaults_content['default']
-                    # Take the global emulator and core, if set
-                    if 'emulator' in default_block:
-                        data['emulator'] = default_block['emulator']
-                    if 'core' in default_block:
-                        data['core'] = default_block['core']
-                    # Flatten the global 'options' block, if present
-                    if 'options' in default_block and isinstance(default_block['options'], dict):
-                        _dict_merge(data, default_block['options'])
-        except Exception as e:
-            _logger.error("Error reading defaults.yml: %s", e)
-            raise RetroboxException("Error reading default configs file") from e
+def _system_config(args: Namespace, rom: Path) -> dict[str, Any]:
+    """The options of a game: the default ones, the ones its system has for the core that
+    runs it, and the ones of the menu (for all the games, a system, a folder and a game)."""
+    # sanitize rule by EmulationStation
+    # see FileData::getConfigurationName() on batocera-emulationstation
+    gsname = rom.name.replace('=', '').replace('#', '')
+    _logger.info('game settings name: %s', gsname)
 
-    # 2. Find the system's own YAML file
-    # (the file of the highest-priority layer: user > /etc > shipped)
-    sys_yaml_path = None
-    for layer in reversed(CONFIG_LAYERS):
-        found = next((layer / "systems").glob(f"**/{system_name}.yaml"), None)
-        if found is not None:
-            sys_yaml_path = found
-            break
+    sections = load_game_settings()
+    settings: dict[str, str] = {}
+    for section in ('global', args.system, f'{args.system}/{rom.parent}',
+                    f'{args.system}/{gsname}'):
+        settings.update(sections.get(section, {}))
 
-    if not sys_yaml_path or not sys_yaml_path.exists():
-        _logger.error("YAML not found for system %s", system_name)
-        raise RetroboxException(f"YAML not found for {system_name}")
+    system = load_system(args.system)
+    emulator, core = _choose(args, rom, system, settings)
+    config: dict[str, Any] = {}
+    if rom.suffix != ".menu":
+        config.update(default_options())
+        # whether the platform has an optical drive (the overlay's disc tray)
+        if 'disc_drive' in system:
+            config['disc_drive'] = system['disc_drive']
+        config.update(core_settings(system, emulator, core).get('options', {}))
+    return {**config, **settings, 'emulator': emulator, 'core': core}
 
-    try:
-        with open(sys_yaml_path, 'r', encoding='utf-8') as f:
-            yaml_content = yaml.safe_load(f)            
-    except Exception as e:
-        _logger.error("Error reading system YAML %s: %s", system_name, e)
-        raise RetroboxException(f"Error reading YAML for {system_name}") from e
-
-    file_stem = Path(sys_yaml_path).stem
-    if not yaml_content \
-    or next(iter(yaml_content)) != file_stem \
-    or next(iter(yaml_content)) != system_name \
-    or file_stem != system_name:
-        raise RetroboxException(
-            f"YML for '{system_name}'|'{file_stem}' not well formed. Check first key")
-    
-    if not isinstance(yaml_content, dict) or system_name not in yaml_content:
-        return data
-
-    # whether the platform has an optical drive (the overlay's disc tray);
-    # a core's options may say otherwise
-    if yaml_content[system_name].get('disc_drive') is not None:
-        data['disc_drive'] = bool(yaml_content[system_name]['disc_drive'])
-
-    emulators_data = yaml_content[system_name] \
-        .get('emulators', {})
-
-    # 3. Find the default emulator and core (marked with default: true)
-    selected_emulator = None
-    selected_core = None
-    core_options = {}
-
-    for emu_name, emu_content in emulators_data.items():
-        if not isinstance(emu_content, dict):
-            continue
-
-        cores_data = emu_content.get('cores', {})
-        if not isinstance(cores_data, dict):
-            continue
-
-        for core_name, core_props in cores_data.items():
-            if isinstance(core_props, dict) and core_props.get('default') is True:
-                selected_emulator = emu_name
-                selected_core = core_name
-                if 'options' in core_props and isinstance(core_props['options'], dict):
-                    core_options = core_props['options']
-                break
-        if selected_emulator:
-            break
-
-    # If no core is marked as the default, take the first one
-    if not selected_emulator and emulators_data:
-        for emu_name, emu_content in emulators_data.items():
-            if isinstance(emu_content, dict):
-                cores_data = emu_content.get('cores', {})
-                if cores_data:
-                    selected_emulator = emu_name
-                    selected_core = list(cores_data.keys())[0]
-                    first_props = cores_data[selected_core]
-                    if isinstance(first_props, dict) and 'options' in first_props:
-                        core_options = first_props['options']
-                    break
-
-    if selected_emulator:
-        data['emulator'] = selected_emulator
-    if selected_core:
-        data['core'] = selected_core
-
-    # 4. Flatten the core's own options so they override defaults.yml
-    if core_options:
-        _dict_merge(data, core_options)
-
-    return data
 
 def generate_bash_wrapper(
     emu_name: str,
@@ -238,51 +140,15 @@ class Emulator:
         self.name = args.system
         self.game_info_xml = args.gameinfoxml
 
-        # read the configuration from the system name
-        system_data = _load_system_config(args.system, rom)
+        system_data = _system_config(args, rom)
 
-        # sanitize rule by EmulationStation
-        # see FileData::getConfigurationName() on batocera-emulationstation
-        gsname = rom.name.replace('=', '').replace('#', '')
-        _logger.info('game settings name: %s', gsname)
-
-        settings = load_game_settings()
-        global_settings = settings.get('global', {})
-        system_settings = settings.get(args.system, {})
-        game_settings = settings.get(f'{args.system}/{gsname}', {})
-
-        system_data.update(global_settings)
-        system_data.update(system_settings)
-        system_data.update(settings.get(f'{args.system}/{rom.parent}', {}))
-        system_data.update(game_settings)
-
-        if not system_data['emulator']:
-            if not configure_emulator(rom):
-                _logger.error('no emulator defined. exiting.')
-                raise MissingEmulator
+        if not system_data['emulator'] and not configure_emulator(rom):
+            _logger.error('no emulator defined. exiting.')
+            raise MissingEmulator
 
         # "system.language", as a few emulators have an option named "language"
         if language := load_es_settings().get('Language'):
             system_data['system.language'] = language
-
-        system_data['emulator-forced'] = (
-            'emulator' in global_settings
-            or 'emulator' in system_settings
-            or 'emulator' in game_settings
-            or args.emulator is not None
-        )
-        system_data['core-forced'] = (
-            'core' in global_settings
-            or 'core' in system_settings
-            or 'core' in game_settings
-            or args.core is not None
-        )
-
-        if args.emulator is not None:
-            system_data['emulator'] = args.emulator
-
-        if args.core is not None:
-            system_data['core'] = args.core
 
         if 'use_wheels' not in system_data and args.wheel:
             system_data['use_wheels'] = True

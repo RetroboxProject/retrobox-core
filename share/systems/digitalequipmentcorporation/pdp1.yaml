@@ -12,11 +12,9 @@ pdp1:
   platform:
   - pdp1
   theme: pdp1
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}

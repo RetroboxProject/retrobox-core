@@ -9,8 +9,7 @@ cassettevision:
   platform:
   - cassettevision
   theme: cassettevision
+  default: libretro/pd777
   emulators:
     libretro:
-      cores:
-        pd777:
-          default: true
+      pd777: {}

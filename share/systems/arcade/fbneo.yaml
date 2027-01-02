@@ -9,8 +9,7 @@ fbneo:
   platform:
   - arcade
   theme: fbneo
+  default: libretro/fbneo
   emulators:
     libretro:
-      cores:
-        fbneo:
-          default: true
+      fbneo: {}

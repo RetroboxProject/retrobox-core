@@ -10,8 +10,7 @@ virtualboy:
   platform:
   - virtualboy
   theme: virtualboy
+  default: libretro/mednafen_vb
   emulators:
     libretro:
-      cores:
-        mednafen_vb:
-          default: true
+      mednafen_vb: {}

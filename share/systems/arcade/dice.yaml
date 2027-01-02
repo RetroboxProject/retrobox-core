@@ -10,8 +10,7 @@ dice:
   - dice
   - arcade
   theme: dice
+  default: libretro/dice
   emulators:
     libretro:
-      cores:
-        dice:
-          default: true
+      dice: {}

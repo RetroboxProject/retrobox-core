@@ -15,13 +15,12 @@ msx2+:
   platform:
   - msx2+
   theme: msx2+
+  default: libretro/bluemsx
   emulators:
     libretro:
-      cores:
-        bluemsx:
-          default: true
-          incompatible_extensions:
-          - .openmsx
-        fmsx:
-          incompatible_extensions:
-          - .openmsx
+      bluemsx:
+        incompatible_extensions:
+        - .openmsx
+      fmsx:
+        incompatible_extensions:
+        - .openmsx

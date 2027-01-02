@@ -14,10 +14,9 @@ ps3:
   platform:
   - ps3
   theme: ps3
+  default: rpcs3/rpcs3
   emulators:
     rpcs3:
-      cores:
-        rpcs3:
-          default: true
-          options:
-            force_no_bezel: true
+      rpcs3:
+        options:
+          force_no_bezel: true

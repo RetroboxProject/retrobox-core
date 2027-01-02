@@ -11,10 +11,9 @@ windows_installers:
   platform:
   - windows
   theme: windows_installers
+  default: umu/umu
   emulators:
     umu:
-      cores:
-        umu:
-          default: true
-          options:
-            force_no_bezel: true
+      umu:
+        options:
+          force_no_bezel: true

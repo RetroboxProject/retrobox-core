@@ -15,11 +15,9 @@ sega32x:
   - sega32x
   theme: sega32x
   group: megadrive
+  default: libretro/picodrive
   emulators:
     libretro:
-      cores:
-        picodrive:
-          default: true
+      picodrive: {}
     ares:
-      cores:
-        megadrive: {}
+      megadrive: {}

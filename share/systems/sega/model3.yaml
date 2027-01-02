@@ -9,17 +9,13 @@ model3:
   - model3
   - arcade
   theme: model3
+  default: supermodel/supermodel
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
     supermodel:
-      cores:
-        supermodel:
-          default: true
+      supermodel: {}
     keisho:
-      cores:
-        keisho: {}
+      keisho: {}

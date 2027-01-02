@@ -26,11 +26,10 @@ pc98:
   platform:
   - pc98
   theme: pc98
+  default: libretro/np2kai
   emulators:
     libretro:
-      cores:
-        np2kai:
-          default: true
+      np2kai: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: np2kai/BIOS.ROM

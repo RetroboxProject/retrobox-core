@@ -17,17 +17,14 @@ dreamcast:
   platform:
   - dreamcast
   theme: dreamcast
+  default: libretro/flycast
   emulators:
     flycast:
-      cores:
-        flycast: {}
+      flycast: {}
     libretro:
-      cores:
-        flycast:
-          default: true
+      flycast: {}
     redream:
-      cores:
-        redream: {}
+      redream: {}
   # md5 of the known good dump: batocera-systems (batocera.linux)
   bios:
   # Flycast and Redream boot without it (a replacement BIOS of their own),

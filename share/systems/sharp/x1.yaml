@@ -19,11 +19,10 @@ x1:
   platform:
   - x1
   theme: x1
+  default: libretro/x1
   emulators:
     libretro:
-      cores:
-        x1:
-          default: true
+      x1: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: xmil/IPLROM.X1

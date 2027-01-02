@@ -12,12 +12,11 @@ sgb:
   - sgb
   theme: sgb
   group: snes
+  default: libretro/mesen-s
   emulators:
     libretro:
-      cores:
-        mesen-s:
-          default: true
-        mgba: {}
+      mesen-s: {}
+      mgba: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Super Game Boy BIOS

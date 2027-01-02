@@ -12,14 +12,12 @@ vectrex:
   platform:
   - vectrex
   theme: vectrex
+  default: libretro/vecx
   emulators:
     libretro:
-      cores:
-        vecx:
-          default: true
+      vecx: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: vectrex.zip

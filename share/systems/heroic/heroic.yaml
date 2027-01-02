@@ -9,10 +9,9 @@ heroic:
   platform:
   - windows
   theme: heroic
+  default: heroic/heroic
   emulators:
     heroic:
-      cores:
-        heroic:
-          default: true
-          options:
-            force_no_bezel: true
+      heroic:
+        options:
+          force_no_bezel: true

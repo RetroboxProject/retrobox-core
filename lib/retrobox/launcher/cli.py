@@ -73,7 +73,8 @@ def build_argument_parser(
     )
 
     for name, description in _STRING_ARGUMENTS:
-        parser.add_argument(name, help=description, type=str, required=False)
+        # (the menu leaves empty what it has nothing for)
+        parser.add_argument(name, help=description, type=str, nargs="?")
 
     parser.add_argument(
         "-gameinfoxml",

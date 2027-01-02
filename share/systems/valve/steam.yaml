@@ -9,8 +9,7 @@ steam:
   platform:
   - windows
   theme: steam
+  default: steam/steam
   emulators:
     steam:
-      cores:
-        steam:
-          default: true
+      steam: {}

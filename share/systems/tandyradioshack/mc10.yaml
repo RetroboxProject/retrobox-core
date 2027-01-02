@@ -13,14 +13,12 @@ mc10:
   platform:
   - mc10
   theme: mc10
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: mc10.zip

@@ -11,8 +11,7 @@ atari7800:
   platform:
   - atari7800
   theme: atari7800
+  default: libretro/prosystem
   emulators:
     libretro:
-      cores:
-        prosystem:
-          default: true
+      prosystem: {}

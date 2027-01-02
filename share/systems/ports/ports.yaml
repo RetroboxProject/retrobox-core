@@ -10,8 +10,7 @@ ports:
   - pc
   theme: ports
   group: ports
+  default: sh/sh
   emulators:
     sh:
-      cores:
-        sh:
-          default: true
+      sh: {}

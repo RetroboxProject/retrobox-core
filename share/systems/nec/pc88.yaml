@@ -11,11 +11,10 @@ pc88:
   platform:
   - pc88
   theme: pc88
+  default: libretro/quasi88
   emulators:
     libretro:
-      cores:
-        quasi88:
-          default: true
+      quasi88: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: quasi88/N88.ROM

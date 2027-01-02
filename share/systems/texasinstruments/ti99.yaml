@@ -11,14 +11,12 @@ ti99:
   platform:
   - ti99
   theme: ti99
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: ti99_4a.zip

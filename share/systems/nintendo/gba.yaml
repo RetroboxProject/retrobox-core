@@ -10,17 +10,15 @@ gba:
   platform:
   - gba
   theme: gba
+  default: libretro/mgba
   emulators:
     libretro:
-      cores:
-        mgba:
-          default: true
-        vba-m: {}
+      mgba: {}
+      vbam: {}
     ares:
-      cores:
-        gba:
-          incompatible_extensions:
-          - .7z
+      gba:
+        incompatible_extensions:
+        - .7z
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: gba_bios.bin

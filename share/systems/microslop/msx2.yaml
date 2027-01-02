@@ -16,26 +16,24 @@ msx2:
   platform:
   - msx2
   theme: msx2
+  default: libretro/bluemsx
   emulators:
     libretro:
-      cores:
-        bluemsx:
-          default: true
-          incompatible_extensions:
-          - .openmsx
-        fmsx:
-          incompatible_extensions:
-          - .openmsx
+      bluemsx:
+        incompatible_extensions:
+        - .openmsx
+      fmsx:
+        incompatible_extensions:
+        - .openmsx
     ares:
-      cores:
-        msx:
-          incompatible_extensions:
-          - .dsk
-          - .mx2
-          - .7z
-          - .m3u
-          - .ogv
-          - .openmsx
+      msx:
+        incompatible_extensions:
+        - .dsk
+        - .mx2
+        - .7z
+        - .m3u
+        - .ogv
+        - .openmsx
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: MSX2.ROM

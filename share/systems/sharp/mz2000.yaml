@@ -15,14 +15,12 @@ mz2000:
   platform:
   - mz2000
   theme: mz2000
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
     mame:
-      cores:
-        mame: {}
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: mz2000.zip

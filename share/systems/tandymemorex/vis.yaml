@@ -14,11 +14,10 @@ vis:
   platform:
   - vis
   theme: vis
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          default: true
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: vis.zip

@@ -12,17 +12,14 @@ n64:
   platform:
   - n64
   theme: n64
+  default: ares/n64
   emulators:
     libretro:
-      cores:
-        mupen64plus_next: {}
-        parallel_n64: {}
+      mupen64plus_next: {}
+      parallel_n64: {}
     ares:
-      cores:
-        n64:
-          default: true
+      n64: {}
     mupen64plus:
-      cores:
-        gliden64: {}
-        glide64mk2: {}
-        rice: {}
+      gliden64: {}
+      glide64mk2: {}
+      rice: {}

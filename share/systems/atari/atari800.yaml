@@ -21,11 +21,10 @@ atari800:
   - atari800
   theme: atari800
   group: atari8bit
+  default: libretro/atari800
   emulators:
     libretro:
-      cores:
-        atari800:
-          default: true
+      atari800: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: ATARIOSA.ROM

@@ -15,11 +15,10 @@ sufami:
   - sufami
   theme: sufami
   group: snes
+  default: libretro/snes9x
   emulators:
     libretro:
-      cores:
-        snes9x:
-          default: true
+      snes9x: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: SuFami Turbo BIOS

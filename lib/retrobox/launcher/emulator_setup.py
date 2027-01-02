@@ -49,21 +49,14 @@ class Installable(NamedTuple):
     keep: tuple[str, ...] = _KEEP_DEFAULT
 
 
-_RETROARCH = Installable("retroarch", "RetroArch", "libretro.libretroPaths", "RETROARCH")
-_DOLPHIN = Installable("dolphin-emu", "Dolphin", "dolphin.dolphin_paths", "DOLPHIN")
-_EDEN = Installable("eden", "Eden", "eden.edenPaths", "EDEN")
-_RYUJINX = Installable("ryujinx", "Ryujinx", "ryujinx.ryujinxPaths", "RYUJINX")
-
 # emulator name (as in the systems' yaml) -> installer
 _INSTALLABLE: Final[dict[str, Installable]] = {
-    "libretro": _RETROARCH,
+    "libretro": Installable("retroarch", "RetroArch", "libretro.libretroPaths", "RETROARCH"),
     "ares": Installable("ares", "ares", "ares.ares_paths", "ARES"),
     "cemu": Installable("cemu", "Cemu", "cemu.cemuPaths", "CEMU"),
-    "dolphin": _DOLPHIN,
-    "dolphin-emu": _DOLPHIN,
+    "dolphin": Installable("dolphin-emu", "Dolphin", "dolphin.dolphin_paths", "DOLPHIN"),
     "dosbox": Installable("dosbox", "DOSBox", "dosbox.dosbox_paths", "DOSBOX"),
-    "eden": _EDEN,
-    "eden-emu": _EDEN,
+    "eden-emu": Installable("eden", "Eden", "eden.edenPaths", "EDEN"),
     "flycast": Installable("flycast", "Flycast", "flycast.flycastPaths", "FLYCAST"),
     "mupen64plus": Installable(
         "mupen64plus", "Mupen64Plus", "mupen64plus.mupen64plus_paths", "MUPEN64PLUS"
@@ -74,8 +67,7 @@ _INSTALLABLE: Final[dict[str, Installable]] = {
         "redream", "Redream", "redream.redream_paths", "REDREAM", keep=("redream.cfg",)
     ),
     "rpcs3": Installable("rpcs3", "RPCS3", "rpcs3.rpcs3Paths", "RPCS3"),
-    "ryujinx": _RYUJINX,
-    "ryujinx-emu": _RYUJINX,
+    "ryujinx-emu": Installable("ryujinx", "Ryujinx", "ryujinx.ryujinxPaths", "RYUJINX"),
     "scummvm": Installable("scummvm", "ScummVM", "scummvm.scummvm_paths", "SCUMMVM"),
     "keisho": Installable("keisho", "Keisho", "keisho.keisho_paths", "KEISHO"),
     # EmulationStation's Kodi app (Kodi.kodi) asks for it: the Flatpak

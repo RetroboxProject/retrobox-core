@@ -12,11 +12,10 @@
   platform:
   - 3do
   theme: 3do
+  default: libretro/opera
   emulators:
     libretro:
-      cores:
-        opera:
-          default: true
+      opera: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: 3DO BIOS

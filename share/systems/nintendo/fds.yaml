@@ -11,18 +11,16 @@ fds:
   - fds
   theme: fds
   group: nes
+  default: libretro/fceumm
   emulators:
     libretro:
-      cores:
-        fceumm:
-          default: true
-        mesen: {}
-        nestopia: {}
+      fceumm: {}
+      mesen: {}
+      nestopia: {}
     ares:
-      cores:
-        nes:
-          incompatible_extensions:
-          - .7z
+      nes:
+        incompatible_extensions:
+        - .7z
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Famicom Disk System BIOS

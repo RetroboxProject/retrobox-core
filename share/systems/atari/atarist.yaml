@@ -17,15 +17,14 @@ atarist:
   platform:
   - atarist
   theme: atarist
+  default: libretro/hatari
   emulators:
     libretro:
-      cores:
-        hatari:
-          default: true
-          incompatible_extensions:
-          - .hd
-          - .gemdos
-        hatarib: {}
+      hatari:
+        incompatible_extensions:
+        - .hd
+        - .gemdos
+      hatarib: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   # Hatari only loads tos.img

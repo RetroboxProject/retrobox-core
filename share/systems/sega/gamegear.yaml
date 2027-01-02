@@ -11,17 +11,15 @@ gamegear:
   platform:
   - gamegear
   theme: gamegear
+  default: libretro/genesis_plus_gx
   emulators:
     libretro:
-      cores:
-        gearsystem: {}
-        genesis_plus_gx:
-          default: true
-        picodrive: {}
-        smsplus: {}
+      gearsystem: {}
+      genesis_plus_gx: {}
+      picodrive: {}
+      smsplus: {}
     ares:
-      cores:
-        mastersystem:
-          incompatible_extensions:
-          - .bin
-          - .7z
+      mastersystem:
+        incompatible_extensions:
+        - .bin
+        - .7z

@@ -10,11 +10,10 @@ odyssey2:
   platform:
   - odyssey2
   theme: odyssey2
+  default: libretro/o2em
   emulators:
     libretro:
-      cores:
-        o2em:
-          default: true
+      o2em: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Odyssey² BIOS

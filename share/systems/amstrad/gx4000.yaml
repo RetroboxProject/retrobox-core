@@ -12,8 +12,7 @@ gx4000:
   platform:
   - gx4000
   theme: gx4000
+  default: libretro/cap32
   emulators:
     libretro:
-      cores:
-        cap32:
-          default: true
+      cap32: {}

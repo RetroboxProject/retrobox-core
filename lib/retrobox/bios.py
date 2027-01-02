@@ -60,7 +60,8 @@ from typing import Any, Final
 
 from retrobox import batocera_bios
 from retrobox.configgen.exceptions import RetroboxException
-from retrobox.paths import BIOS, CACHE, CONFIG_LAYERS, ROMS
+from retrobox.paths import BIOS, CACHE, ROMS
+from retrobox.systems import default_emulator, load_system, load_systems
 from retrobox.utils.game_settings import GameSettings, load_game_settings
 
 _logger = logging.getLogger(__name__)
@@ -259,36 +260,17 @@ def requirements_of(system: str, content: Mapping[str, Any]) -> list[Requirement
     return requirements
 
 
-def default_emulator(content: Mapping[str, Any]) -> tuple[str, str]:
-    """The emulator and core a system runs with, unless the user picks another."""
-    first: tuple[str, str] | None = None
-    for emulator, data in (content.get("emulators") or {}).items():
-        cores = (data.get("cores") if isinstance(data, dict) else None) or {}
-        for core, settings in cores.items():
-            first = first or (emulator, core)
-            if isinstance(settings, dict) and settings.get("default") is True:
-                return emulator, core
-        first = first or (emulator, "")
-    return first or ("", "")
-
-
 def load_requirements(
-    systems: Iterable[tuple[str, Mapping[str, Any]]] | None = None,
+    systems: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, list[Requirement]]:
     """The requirements of every system that declares some.
 
     Args:
-        systems: (name, settings) of the systems; None: every system of the
-            configuration layers. A system whose block is malformed is logged
-            and left out.
+        systems: The systems, by name; None: all of them. A system whose block is
+            malformed is logged and left out.
     """
-    if systems is None:
-        # pylint: disable-next=import-outside-toplevel  # yaml, only when needed
-        from retrobox.startup.frontend_conf.system_list_generator import load_systems
-
-        systems = load_systems()
     requirements = {}
-    for name, content in systems:
+    for name, content in (load_systems() if systems is None else systems).items():
         try:
             found = requirements_of(name, content)
         except BiosError as error:
@@ -388,25 +370,6 @@ def check(requirements: Iterable[Requirement], folder: Path = BIOS) -> list[Resu
 ## Before a game starts --------------------------------------------------------
 
 
-def _system_content(system: str) -> Mapping[str, Any] | None:
-    """The settings of one system, from its YAML of the highest layer."""
-    # pylint: disable-next=import-outside-toplevel  # yaml, only when needed
-    import yaml
-
-    for layer in reversed(CONFIG_LAYERS):
-        found = next((layer / "systems").glob(f"**/{system}.yaml"), None)
-        if found is None:
-            continue
-        try:
-            data = yaml.safe_load(found.read_text(encoding="utf-8"))
-        except (OSError, yaml.YAMLError) as error:
-            _logger.error("Could not read %s: %s", found, error)
-            return None
-        content = data.get(system) if isinstance(data, dict) else None
-        return content if isinstance(content, dict) else None
-    return None
-
-
 def describe(requirement: Requirement, folder: Path = BIOS) -> str:
     """What to put where to meet a requirement, for a message."""
     files = requirement.files
@@ -438,9 +401,7 @@ def require(system: str, emulator: str, core: str = "") -> None:
         RetroboxException: When a BIOS it can't run without is missing (its
             message, which EmulationStation shows, says what to put where).
     """
-    content = _system_content(system)
-    if content is None:
-        return
+    content = load_system(system)
     try:
         requirements = [r for r in requirements_of(system, content)
                         if r.required_by(emulator, core)]
@@ -501,7 +462,7 @@ def _es_line(result: Result, folder: Path) -> str:
     return f"{status} {md5} {what}"
 
 
-def es_report(systems: Iterable[tuple[str, Mapping[str, Any]]], settings: GameSettings,
+def es_report(systems: Mapping[str, Mapping[str, Any]], settings: GameSettings,
               folder: Path = BIOS) -> list[str]:
     """EmulationStation's missing BIOS list, in batocera-systems' format.
 
@@ -512,9 +473,8 @@ def es_report(systems: Iterable[tuple[str, Mapping[str, Any]]], settings: GameSe
     nothing to report are left out.
     """
     lines = []
-    contents = dict(systems)
-    for system, requirements in sorted(load_requirements(contents.items()).items()):
-        emulator, core = chosen_emulator(system, contents[system], settings)
+    for system, requirements in sorted(load_requirements(systems).items()):
+        emulator, core = chosen_emulator(system, systems[system], settings)
         reported = [r for r in requirements if r.optional or r.required_by(emulator, core)]
         problems = [r for r in check(reported, folder) if r.state is not State.FOUND]
         if problems:
@@ -528,8 +488,6 @@ def main(argv: list[str] | None = None) -> int:
     # pylint: disable=import-outside-toplevel  # only for the command line
     import argparse
 
-    from retrobox.startup.frontend_conf.system_list_generator import load_systems
-
     parser = argparse.ArgumentParser(
         prog="retrobox-bios",
         description="List the BIOS files the systems' emulators miss, the way "
@@ -537,7 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--filter", metavar="SYSTEM", help="only this system")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="retrobox-bios: %(message)s")
-    systems = load_systems(system=args.filter)
+    systems = {args.filter: load_system(args.filter)} if args.filter else load_systems()
     for line in es_report(systems, load_game_settings()):
         print(line)
     return 0

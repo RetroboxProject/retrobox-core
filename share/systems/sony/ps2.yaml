@@ -21,22 +21,20 @@ ps2:
   platform:
   - ps2
   theme: ps2
+  default: pcsx2/pcsx2
   emulators:
     libretro:
-      cores:
-        pcsx2: {}
-        play:
-          incompatible_extensions:
-          - .m3u
-          - .ps2x
+      pcsx2: {}
+      play:
+        incompatible_extensions:
+        - .m3u
+        - .ps2x
     pcsx2:
-      cores:
-        pcsx2:
-          default: true
-          incompatible_extensions:
-          - .m3u
-          options:
-            hud_support: true
+      pcsx2:
+        incompatible_extensions:
+        - .m3u
+        options:
+          hud_support: true
   # md5 of the known good dumps: libretro's System.dat
   bios:
   - name: PlayStation 2 BIOS

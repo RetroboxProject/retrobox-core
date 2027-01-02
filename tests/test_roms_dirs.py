@@ -7,17 +7,18 @@ from pathlib import Path
 import pytest
 
 from retrobox.startup.frontend_conf import roms_dirs, system_list_generator
+from retrobox.systems import load_systems
 
 _SYSTEMS = {
     "snes.yaml": """
 snes:
   fullname: Super Nintendo
   extension: [.sfc, .SMC, .zip, .sfc]
+  default: libretro/snes9x
   emulators:
     libretro:
-      cores:
-        snes9x: {default: true}
-        bsnes: {}
+      snes9x: {}
+      bsnes: {}
 """,
     "moved.yaml": """
 moved:
@@ -26,8 +27,7 @@ moved:
   extension: [.bin]
   emulators:
     libretro:
-      cores:
-        core: {default: true}
+      core: {}
 """,
     "group.yaml": """
 group:
@@ -52,7 +52,7 @@ def fixture_systems(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_creates_folders_with_info(systems: Path, tmp_path: Path) -> None:
     """Systems with emulators and no path of their own get a folder and an _info.txt."""
-    assert roms_dirs.create_roms_dirs(systems) == 1
+    assert roms_dirs.create_roms_dirs([systems]) == 1
     roms = tmp_path / "roms"
     assert sorted(path.name for path in roms.iterdir()) == ["snes"]
     info = (roms / "snes" / roms_dirs.INFO_FILE).read_text(encoding="utf-8")
@@ -68,7 +68,7 @@ def test_existing_info_is_kept(systems: Path, tmp_path: Path) -> None:
     folder = tmp_path / "roms" / "snes"
     folder.mkdir()
     (folder / roms_dirs.INFO_FILE).write_text("mine", encoding="utf-8")
-    assert roms_dirs.create_roms_dirs(systems) == 0
+    assert roms_dirs.create_roms_dirs([systems]) == 0
     assert (folder / roms_dirs.INFO_FILE).read_text(encoding="utf-8") == "mine"
 
 
@@ -76,7 +76,7 @@ def test_deleted_info_comes_back(systems: Path, tmp_path: Path) -> None:
     """Deleting the _info.txt of an existing folder gets it written again."""
     folder = tmp_path / "roms" / "snes"
     folder.mkdir()
-    assert roms_dirs.create_roms_dirs(systems) == 0
+    assert roms_dirs.create_roms_dirs([systems]) == 0
     assert (folder / roms_dirs.INFO_FILE).is_file()
 
 
@@ -87,7 +87,7 @@ def test_missing_roms_folder_creates_nothing(
     unplugged = tmp_path / "unplugged" / "roms"
     monkeypatch.setattr(roms_dirs, "ROMS", unplugged)
     monkeypatch.setattr(system_list_generator, "ROMS", unplugged)
-    assert roms_dirs.create_roms_dirs(systems) == 0
+    assert roms_dirs.create_roms_dirs([systems]) == 0
     assert not unplugged.exists()
 
 
@@ -98,13 +98,13 @@ def test_setting_turns_it_off(
     monkeypatch.setattr(
         roms_dirs, "get_ini_value", lambda section, key, default="": "false"
     )
-    assert roms_dirs.create_roms_dirs(systems) == 0
+    assert roms_dirs.create_roms_dirs([systems]) == 0
     assert not any((tmp_path / "roms").iterdir())
 
 
 def test_info_for_every_shipped_system() -> None:
     """The text can be written for every shipped system (no crash on odd YAML)."""
-    for name, content in system_list_generator.load_systems():
+    for name, content in load_systems().items():
         text = roms_dirs.info_text(name, content)
         assert text.endswith("\n")
         assert all(len(line) <= 79 for line in text.splitlines()), name

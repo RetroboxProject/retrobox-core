@@ -14,12 +14,11 @@ satellaview:
   - satellaview
   theme: satellaview
   group: snes
+  default: libretro/snes9x
   emulators:
     libretro:
-      cores:
-        mesen-s: {}
-        snes9x:
-          default: true
+      mesen-s: {}
+      snes9x: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Satellaview BIOS

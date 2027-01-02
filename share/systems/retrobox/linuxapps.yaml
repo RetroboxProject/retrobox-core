@@ -10,13 +10,12 @@ linuxapps:
   platform:
   - linuxapps
   theme: linuxapps
+  default: linuxapp/linuxapp
   emulators:
     linuxapp:
-      cores:
-        linuxapp:
-          default: true
-          options:
-            # a plain app: no in-game menu or pad hotkeys unless turned on
-            # (IN-GAME MENU (OVERLAY), per system or per app, in EmulationStation)
-            overlay: false
-            hud_support: false
+      linuxapp:
+        options:
+          # a plain app: no in-game menu or pad hotkeys unless turned on
+          # (IN-GAME MENU (OVERLAY), per system or per app, in EmulationStation)
+          overlay: false
+          hud_support: false

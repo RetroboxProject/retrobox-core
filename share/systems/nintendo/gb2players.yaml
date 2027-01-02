@@ -12,8 +12,7 @@ gb2players:
   platform:
   - gb
   theme: gb2players
+  default: libretro/tgbdual
   emulators:
     libretro:
-      cores:
-        tgbdual:
-          default: true
+      tgbdual: {}

@@ -10,8 +10,7 @@ arduboy:
   platform:
   - arduboy
   theme: arduboy
+  default: libretro/arduous
   emulators:
     libretro:
-      cores:
-        arduous:
-          default: true
+      arduous: {}

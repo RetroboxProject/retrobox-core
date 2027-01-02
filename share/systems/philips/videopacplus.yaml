@@ -10,11 +10,10 @@ videopacplus:
   platform:
   - videopac
   theme: videopacplus
+  default: libretro/o2em
   emulators:
     libretro:
-      cores:
-        o2em:
-          default: true
+      o2em: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Videopac+ BIOS

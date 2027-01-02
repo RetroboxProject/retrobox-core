@@ -12,11 +12,10 @@ intellivision:
   platform:
   - intellivision
   theme: intellivision
+  default: libretro/freeintv
   emulators:
     libretro:
-      cores:
-        freeintv:
-          default: true
+      freeintv: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Executive ROM

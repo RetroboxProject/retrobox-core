@@ -99,11 +99,24 @@ its own defaults for them in `/etc/retrobox/retrostation.cfg` and `/etc/retrobox
 ## Changing systems and options
 
 What Retrobox knows is in files of `/opt/retrobox/share`. Do not change them there: a file with the same name
-in `~/.config/retrobox` (or `/etc/retrobox`) replaces it, and one with a new name adds to them.
+in `~/.config/retrobox` (or `/etc/retrobox`) replaces it, and one with a new name adds to them. The ones of the
+systems are not replaced, but joined: yours only needs what changes.
 
 **A system** is `systems/<maker>/<system>.yaml`: its name, the extensions of its games, its emulators and its
 BIOS files. The name of the file has to be the one of the system. Copy
-[one that exists](../share/systems/nintendo/snes.yaml) to begin with.
+[one that exists](../share/systems/nintendo/snes.yaml) to make a new one. To change one, write only the keys
+that are different, and `null` to take one out:
+
+```yaml
+snes:
+  default: libretro/snes9x    # emulator/core
+  emulators:
+    ares: null                # do not offer it
+    libretro:
+      bsnes:
+        options:              # for the games that this core runs
+          bezel: none
+```
 
 `path` puts its games in another folder. It can start with `~`, `{roms}` or `{data}`:
 

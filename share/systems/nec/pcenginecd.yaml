@@ -15,20 +15,18 @@ pcenginecd:
   platform:
   - pcenginecd
   theme: pce-cd
+  default: libretro/mednafen_pce
   emulators:
     libretro:
-      cores:
-        mednafen_pce:
-          default: true
-        mednafen_pce_fast: {}
+      mednafen_pce: {}
+      mednafen_pce_fast: {}
     ares:
-      cores:
-        pcengine:
-          incompatible_extensions:
-          - .pce
-          - .ccd
-          - .iso
-          - .img
+      pcengine:
+        incompatible_extensions:
+        - .pce
+        - .ccd
+        - .iso
+        - .img
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   # the CD games run on it

@@ -10,11 +10,10 @@ scv:
   platform:
   - scv
   theme: scv
+  default: libretro/emuscv
   emulators:
     libretro:
-      cores:
-        emuscv:
-          default: true
+      emuscv: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: upd7801g.s01

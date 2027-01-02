@@ -19,25 +19,23 @@ psx:
   platform:
   - psx
   theme: psx
+  default: libretro/pcsx_rearmed
   emulators:
     libretro:
-      cores:
-        mednafen_psx: {}
-        pcsx_rearmed:
-          default: true
-        swanstation: {}
+      mednafen_psx: {}
+      pcsx_rearmed: {}
+      swanstation: {}
     ares:
-      cores:
-        psx:
-          incompatible_extensions:
-          - .img
-          - .mdf
-          - .pbp
-          - .toc
-          - .cbn
-          - .m3u
-          - .ccd
-          - .iso
+      psx:
+        incompatible_extensions:
+        - .img
+        - .mdf
+        - .pbp
+        - .toc
+        - .cbn
+        - .m3u
+        - .ccd
+        - .iso
   # md5 of the known good dumps: libretro's System.dat and batocera-systems
   bios:
   - name: PlayStation BIOS

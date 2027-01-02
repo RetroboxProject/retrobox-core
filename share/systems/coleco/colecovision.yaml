@@ -12,18 +12,16 @@ colecovision:
   platform:
   - colecovision
   theme: colecovision
+  default: libretro/bluemsx
   emulators:
     libretro:
-      cores:
-        bluemsx:
-          default: true
+      bluemsx: {}
     ares:
-      cores:
-        colecovision:
-          incompatible_extensions:
-          - .bin
-          - .rom
-          - .7z
+      colecovision:
+        incompatible_extensions:
+        - .bin
+        - .rom
+        - .7z
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: ColecoVision BIOS

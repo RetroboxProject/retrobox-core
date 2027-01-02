@@ -18,8 +18,7 @@
   platform:
   - 3ds
   theme: 3ds
+  default: azahar/azahar
   emulators:
     azahar:
-      cores:
-        azahar:
-          default: true
+      azahar: {}

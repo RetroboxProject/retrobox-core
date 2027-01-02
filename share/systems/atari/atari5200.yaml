@@ -19,24 +19,22 @@ atari5200:
   platform:
   - atari5200
   theme: atari5200
+  default: libretro/a5200
   emulators:
     libretro:
-      cores:
-        a5200:
-          default: true
-        atari800: {}
+      a5200: {}
+      atari800: {}
     ares:
-      cores:
-        atari5200:
-          incompatible_extensions:
-          - .rom
-          - .xfd
-          - .atr
-          - .atx
-          - .cdm
-          - .cas
-          - .xex
-          - .7z
+      atari5200:
+        incompatible_extensions:
+        - .rom
+        - .xfd
+        - .atr
+        - .atx
+        - .cdm
+        - .cas
+        - .xex
+        - .7z
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: 5200.rom

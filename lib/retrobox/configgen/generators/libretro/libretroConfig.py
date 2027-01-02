@@ -349,7 +349,7 @@ def _apply_simple_core_inputs(
     if core in CORE_TO_P2_DEVICE:
         config["input_libretro_device_p2"] = CORE_TO_P2_DEVICE[core]
 
-    if core in ("snes9x", "snes9x_next"):
+    if core in ("snes9x", "snes9x2010"):
         config["input_libretro_device_p1"] = _chosen(system.config, f"controller1_{core}", "1")
         config["input_libretro_device_p2"] = _chosen(
             system.config, f"controller2_{core}", "257" if len(controllers) > 2 else "1"

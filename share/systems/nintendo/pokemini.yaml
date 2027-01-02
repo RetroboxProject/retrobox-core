@@ -10,8 +10,7 @@ pokemini:
   platform:
   - pokemini
   theme: pokemini
+  default: libretro/pokemini
   emulators:
     libretro:
-      cores:
-        pokemini:
-          default: true
+      pokemini: {}

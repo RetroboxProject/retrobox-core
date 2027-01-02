@@ -11,11 +11,10 @@ channelf:
   platform:
   - channelf
   theme: channelf
+  default: libretro/freechaf
   emulators:
     libretro:
-      cores:
-        freechaf:
-          default: true
+      freechaf: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Channel F BIOS

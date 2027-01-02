@@ -33,20 +33,18 @@ fmtowns:
   platform:
   - fmtowns
   theme: fmtowns
+  default: libretro/mame
   emulators:
     libretro:
-      cores:
-        mame:
-          incompatible_extensions:
-          - .xdf
-          - .m3u
-          default: true
+      mame:
+        incompatible_extensions:
+        - .xdf
+        - .m3u
     mame:
-      cores:
-        mame:
-          incompatible_extensions:
-          - .xdf
-          - .m3u
+      mame:
+        incompatible_extensions:
+        - .xdf
+        - .m3u
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: fmtowns/FMT_DIC.ROM

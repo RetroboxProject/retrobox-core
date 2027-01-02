@@ -22,14 +22,15 @@ from __future__ import annotations
 import logging
 import os
 import textwrap
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any, Final
 
 from retrobox.configgen.utils.disc_folder import FOLDER_DISCS
 from retrobox.paths import ROMS, get_ini_value
 from retrobox.startup.frontend_conf.pcgames_paths import PCGAMES_SYSTEMS
-from retrobox.startup.frontend_conf.system_list_generator import load_systems, system_roms_path
+from retrobox.startup.frontend_conf.system_list_generator import system_roms_path
+from retrobox.systems import default_emulator, load_systems
 
 _logger = logging.getLogger(__name__)
 
@@ -76,25 +77,21 @@ def _wrapped(text: str, indent: str = "") -> list[str]:
     ) or [indent]
 
 
-def _emulator_lines(emulators: Any, extensions: list[str]) -> list[str]:
+def _emulator_lines(system: Mapping[str, Any], extensions: list[str]) -> list[str]:
     """The list of emulators and cores, then the extensions that some cores do not take."""
-    if not isinstance(emulators, Mapping):
-        return []
+    default = default_emulator(system)
     lines: list[str] = []
     refused: list[tuple[str, list[str]]] = []
-    for emulator, data in emulators.items():
-        cores = data.get("cores") if isinstance(data, Mapping) else None
-        names: list[str] = []
-        for core, properties in (cores if isinstance(cores, Mapping) else {}).items():
-            properties = properties if isinstance(properties, Mapping) else {}
-            names.append(f"{core} *" if properties.get("default") is True else str(core))
+    for emulator, cores in (system.get("emulators") or {}).items():
+        names = [f"{core} *" if (emulator, core) == default else core for core in cores]
+        lines += _wrapped(f"- {emulator}: {', '.join(names)}" if names else f"- {emulator}")
+        for core, settings in cores.items():
             unsupported = [
-                ext for ext in _extensions(properties.get("incompatible_extensions"))
+                ext for ext in _extensions(settings.get("incompatible_extensions"))
                 if ext in extensions
             ]
             if unsupported:
                 refused.append((f"{emulator}/{core}", unsupported))
-        lines += _wrapped(f"- {emulator}: {', '.join(names)}" if names else f"- {emulator}")
     if refused:
         lines += ["", "These cores do not accept some of the extensions above:"]
         for core, unsupported in refused:
@@ -136,7 +133,7 @@ def info_text(name: str, content: Mapping[str, Any]) -> str:
         "",
         _RULE,
         "Emulators and cores (* = default):",
-        *(_emulator_lines(content.get("emulators"), extensions) or ["- none"]),
+        *(_emulator_lines(content, extensions) or ["- none"]),
         "",
         _RULE,
         "Notes:",
@@ -192,7 +189,7 @@ def _wants_folder(name: str, content: Mapping[str, Any]) -> bool:
     )
 
 
-def create_roms_dirs(base_path: Path | None = None) -> int:
+def create_roms_dirs(folders: Iterable[Path] | None = None) -> int:
     """Create the missing ROM folders, each with an ``_info.txt`` if it has none.
 
     Nothing is created if the ROMs folder itself is missing: it may be a drive
@@ -201,8 +198,7 @@ def create_roms_dirs(base_path: Path | None = None) -> int:
     the others go on, so that Retrobox always starts.
 
     Args:
-        base_path: Directory of the system YAML files; None (default) merges
-            systems/ across the configuration layers.
+        folders: Where the systems are (None: ``systems`` of every layer).
 
     Returns:
         How many folders were created.
@@ -213,14 +209,9 @@ def create_roms_dirs(base_path: Path | None = None) -> int:
     if not ROMS.is_dir():
         _logger.warning("ROMs folder %s does not exist: no system folders created", ROMS)
         return 0
-    try:
-        systems = load_systems(base_path)
-    except (FileNotFoundError, NotADirectoryError) as err:
-        _logger.warning("No ROM folders created: %s", err)
-        return 0
 
     created = failed = 0
-    for name, content in systems:
+    for name, content in load_systems(folders).items():
         if not _wants_folder(name, content):
             continue
         folder = system_roms_path(name, content)

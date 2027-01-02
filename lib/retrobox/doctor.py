@@ -463,9 +463,9 @@ def check_bios() -> Iterator[Check]:
         # pylint: disable-next=import-outside-toplevel  # needs PyYAML
         from retrobox import bios
         # pylint: disable-next=import-outside-toplevel
-        from retrobox.startup.frontend_conf.system_list_generator import load_systems
+        from retrobox.systems import load_systems
 
-        systems = [(name, content) for name, content in load_systems() if _has_roms(name)]
+        systems = {name: system for name, system in load_systems().items() if _has_roms(name)}
     except (ImportError, OSError) as error:
         yield Check(section, "Systems", Status.INFO, f"not checked ({error})")
         return
@@ -475,7 +475,7 @@ def check_bios() -> Iterator[Check]:
     if not requirements:
         yield Check(section, "Systems", Status.OK, "no system with ROMs needs a BIOS")
         return
-    for name, content in sorted(systems):
+    for name, content in sorted(systems.items()):
         if name not in requirements:
             continue
         emulator, core = bios.chosen_emulator(name, content, settings)

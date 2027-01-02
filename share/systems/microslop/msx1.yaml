@@ -16,25 +16,23 @@ msx1:
   platform:
   - msx
   theme: msx1
+  default: libretro/bluemsx
   emulators:
     libretro:
-      cores:
-        bluemsx:
-          default: true
-          incompatible_extensions:
-          - .ogv
-          - .openmsx
-        fmsx:
-          incompatible_extensions:
-          - .ogv
-          - .openmsx
+      bluemsx:
+        incompatible_extensions:
+        - .ogv
+        - .openmsx
+      fmsx:
+        incompatible_extensions:
+        - .ogv
+        - .openmsx
     ares:
-      cores:
-        msx:
-          incompatible_extensions:
-          - .dsk
-          - .mx1
-          - .7z
-          - .m3u
-          - .ogv
-          - .openmsx
+      msx:
+        incompatible_extensions:
+        - .dsk
+        - .mx1
+        - .7z
+        - .m3u
+        - .ogv
+        - .openmsx

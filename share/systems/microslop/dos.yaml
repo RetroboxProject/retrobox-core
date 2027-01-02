@@ -15,13 +15,11 @@ dos:
   platform:
   - pc
   theme: dos
+  default: libretro/dosbox_pure
   emulators:
     dosbox:
-      cores:
-        dosbox:
-          incompatible_extensions:
-          - .zip
+      dosbox:
+        incompatible_extensions:
+        - .zip
     libretro:
-      cores:
-        dosbox_pure:
-          default: true
+      dosbox_pure: {}

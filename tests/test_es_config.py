@@ -20,6 +20,7 @@ from retrobox.startup.frontend_conf.system_list_generator import (
     expand_system_path,
     generate_es_systems,
 )
+from retrobox.systems import default_emulator
 from retrobox.utils.features_yaml import load_feature_yaml
 
 SYSTEM_FILES = sorted((SHARE_DIR / "systems").rglob("*.yaml"))
@@ -34,16 +35,6 @@ def _load(path: Path) -> tuple[str, dict[str, Any]]:
 
 
 SYSTEMS = dict(_load(path) for path in SYSTEM_FILES)
-
-
-def _defaults(content: dict[str, Any]) -> list[tuple[str, str]]:
-    """(emulator, core) pairs marked ``default: true`` in a system."""
-    return [
-        (emulator, core)
-        for emulator, emulator_data in (content.get("emulators") or {}).items()
-        for core, core_data in ((emulator_data or {}).get("cores") or {}).items()
-        if (core_data or {}).get("default")
-    ]
 
 
 @pytest.mark.parametrize("path", SYSTEM_FILES, ids=lambda path: path.stem)
@@ -68,15 +59,14 @@ def test_every_system_has_extensions() -> None:
     assert missing == []
 
 
-def test_one_default_emulator_per_system() -> None:
-    """Exactly one emulator and core is the default of each system."""
-    several = {name: _defaults(c) for name, c in SYSTEMS.items() if len(_defaults(c)) > 1}
-    assert several == {}
-    without = sorted(
+def test_every_system_has_a_default_emulator() -> None:
+    """The default of a system with emulators is one of its cores."""
+    wrong = [
         name for name, content in SYSTEMS.items()
-        if content.get("emulators") and not _defaults(content)
-    )
-    assert without == [], f"no default emulator: {without}"
+        if content.get("emulators")
+        and "/".join(default_emulator(content)) != content.get("default")
+    ]
+    assert wrong == []
 
 
 @pytest.mark.parametrize(
@@ -133,7 +123,7 @@ def test_es_systems_cfg_keeps_one_default(es_home: Path, tmp_path: Path) -> None
         for core in emulator.iter("core")
         if core.get("default") == "true"
     ]
-    assert defaults == _defaults(SYSTEMS["snes"])
+    assert defaults == [default_emulator(SYSTEMS["snes"])]
 
 
 def test_es_features_cfg(

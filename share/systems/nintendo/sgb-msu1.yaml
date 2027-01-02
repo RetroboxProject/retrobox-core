@@ -13,9 +13,8 @@ sgb-msu1:
   - sgb-msu1
   theme: sgb-msu1
   group: snes
+  default: libretro/bsnes
   emulators:
     libretro:
-      cores:
-        bsnes:
-          default: true
-        bsnes_hd: {}
+      bsnes: {}
+      bsnes_hd_beta: {}

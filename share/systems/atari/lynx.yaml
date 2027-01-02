@@ -13,13 +13,12 @@ lynx:
   platform:
   - atarilynx
   theme: atarilynx
+  default: libretro/mednafen_lynx
   emulators:
     libretro:
-      cores:
-        handy: {}
-        holani: {}
-        mednafen_lynx:
-          default: true
+      handy: {}
+      holani: {}
+      mednafen_lynx: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Lynx boot ROM

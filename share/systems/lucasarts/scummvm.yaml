@@ -9,14 +9,12 @@ scummvm:
   platform:
   - scummvm
   theme: scummvm
+  default: scummvm/scummvm
   emulators:
     libretro:
-      cores:
-        scummvm: {}
+      scummvm: {}
     scummvm:
-      cores:
-        scummvm:
-          default: true
+      scummvm: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: scummvm/extra/MT32_PCM.ROM

@@ -13,8 +13,7 @@ jaguarcd:
   - jaguar
   theme: atarijaguarcd
   group: jaguar
+  default: libretro/virtualjaguar
   emulators:
     libretro:
-      cores:
-        virtualjaguar:
-          default: true
+      virtualjaguar: {}

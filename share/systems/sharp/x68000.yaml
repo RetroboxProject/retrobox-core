@@ -20,11 +20,10 @@ x68000:
   platform:
   - x68000
   theme: x68000
+  default: libretro/px68k
   emulators:
     libretro:
-      cores:
-        px68k:
-          default: true
+      px68k: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: X68000 IPL ROM

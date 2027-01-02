@@ -13,14 +13,12 @@ atomiswave:
   - atomiswave
   - arcade
   theme: atomiswave
+  default: libretro/flycast
   emulators:
     flycast:
-      cores:
-        flycast: {}
+      flycast: {}
     libretro:
-      cores:
-        flycast:
-          default: true
+      flycast: {}
   bios:
   - name: Atomiswave BIOS
     # Flycast also finds it next to the games

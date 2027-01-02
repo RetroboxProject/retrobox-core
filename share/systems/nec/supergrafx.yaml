@@ -14,20 +14,18 @@ supergrafx:
   platform:
   - supergrafx
   theme: supergrafx
+  default: libretro/mednafen_supergrafx
   emulators:
     libretro:
-      cores:
-        mednafen_supergrafx:
-          default: true
+      mednafen_supergrafx: {}
     ares:
-      cores:
-        pcengine:
-          incompatible_extensions:
-          - .pce
-          - .cue
-          - .ccd
-          - .chd
-          - .7z
+      pcengine:
+        incompatible_extensions:
+        - .pce
+        - .cue
+        - .ccd
+        - .chd
+        - .7z
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: syscard3.pce

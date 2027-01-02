@@ -10,16 +10,14 @@ gb:
   platform:
   - gb
   theme: gb
+  default: libretro/gambatte
   emulators:
     libretro:
-      cores:
-        gambatte:
-          default: true
-        mesen-s: {}
-        mgba: {}
-        vba-m: {}
+      gambatte: {}
+      mesen-s: {}
+      mgba: {}
+      vbam: {}
     ares:
-      cores:
-        gb:
-          incompatible_extensions:
-          - .7z
+      gb:
+        incompatible_extensions:
+        - .7z

@@ -18,8 +18,7 @@ pet:
   platform:
   - pet
   theme: pet
+  default: libretro/vice_xpet
   emulators:
     libretro:
-      cores:
-        vice_xpet:
-          default: true
+      vice_xpet: {}

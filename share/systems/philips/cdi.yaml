@@ -16,20 +16,18 @@ cdi:
   platform:
   - cdi
   theme: cdi
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        same_cdi:
-          incompatible_extensions:
-          - .cue
-          - .toc
-          - .nrg
-          - .gdi
-          - .cdr
+      same_cdi:
+        incompatible_extensions:
+        - .cue
+        - .toc
+        - .nrg
+        - .gdi
+        - .cdr
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}
   bios:
   # MAME also finds its sets in bios/mame and roms/mame: not required here
   - file: cdimono1.zip

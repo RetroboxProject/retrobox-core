@@ -10,11 +10,9 @@ pv1000:
   platform:
   - pv1000
   theme: pv1000
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}

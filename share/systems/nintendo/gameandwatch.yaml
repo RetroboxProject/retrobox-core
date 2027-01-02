@@ -10,14 +10,12 @@ gameandwatch:
   platform:
   - gameandwatch
   theme: gameandwatch
+  default: libretro/gw
   emulators:
     libretro:
-      cores:
-        gw:
-          default: true
-        mame: {}
+      gw: {}
+      mame: {}
     mame:
-      cores:
-        mame:
-          incompatible_extensions:
-          - .mgw
+      mame:
+        incompatible_extensions:
+        - .mgw

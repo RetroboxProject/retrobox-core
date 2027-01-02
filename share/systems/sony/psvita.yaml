@@ -9,11 +9,10 @@ psvita:
   platform:
   - psvita
   theme: psvita
+  default: vita3k/vita3k
   emulators:
     vita3k:
-      cores:
-        vita3k:
-          default: true
+      vita3k: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - file: psvita/PSP2UPDAT.PUP

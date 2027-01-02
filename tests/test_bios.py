@@ -12,7 +12,7 @@ import pytest
 
 from conftest import run_python, run_retrobox_module
 from retrobox import batocera_bios, bios
-from retrobox.startup.frontend_conf.system_list_generator import load_systems
+from retrobox.systems import load_systems
 
 
 def _md5(data: bytes) -> str:
@@ -22,17 +22,16 @@ def _md5(data: bytes) -> str:
 def _emulator_refs(content: Mapping[str, Any]) -> list[str]:
     """Every ``emulator`` and ``emulator/core`` a system's settings offer."""
     refs = []
-    for emulator, data in (content.get("emulators") or {}).items():
+    for emulator, cores in (content.get("emulators") or {}).items():
         refs.append(emulator)
-        cores = data.get("cores") if isinstance(data, dict) else None
-        refs.extend(f"{emulator}/{core}" for core in (cores or {}))
+        refs.extend(f"{emulator}/{core}" for core in cores)
     return refs
 
 
 def test_shipped_declarations_are_valid() -> None:
     """Every bios block parses, and its required_for names emulators the system offers."""
     declared = 0
-    for name, content in load_systems():
+    for name, content in load_systems().items():
         requirements = bios.parse(name, content)  # raises on a malformed block
         declared += bool(requirements)
         refs = set(_emulator_refs(content))
@@ -41,20 +40,6 @@ def test_shipped_declarations_are_valid() -> None:
             assert not unknown, f"{name}: {requirement.name} is required for {unknown}"
             assert not (requirement.optional and requirement.required_for), requirement
     assert declared >= 5
-
-
-def test_filtered_system_load_avoids_unrelated_yaml(tmp_path: Path,
-                                                    caplog: pytest.LogCaptureFixture) -> None:
-    """A per-game BIOS query normally parses one YAML, with a fallback for custom names."""
-    (tmp_path / "wanted.yaml").write_text("wanted:\n  name: Wanted\n", encoding="utf-8")
-    (tmp_path / "broken.yaml").write_text("broken: [\n", encoding="utf-8")
-    assert load_systems(tmp_path, system="wanted") == [("wanted", {"name": "Wanted"})]
-    assert "YAML syntax error" not in caplog.text
-
-    custom = tmp_path / "custom"
-    custom.mkdir()
-    (custom / "unusual-name.yaml").write_text("custom:\n  name: Custom\n", encoding="utf-8")
-    assert load_systems(custom, system="custom") == [("custom", {"name": "Custom"})]
 
 
 @pytest.mark.parametrize("block, message", [
@@ -76,10 +61,10 @@ def test_malformed_blocks_are_refused(block: object, message: str) -> None:
 
 def test_a_malformed_system_is_left_out(caplog: pytest.LogCaptureFixture) -> None:
     """load_requirements skips (and logs) a broken block instead of failing."""
-    loaded = bios.load_requirements([
-        ("good", {"bios": [{"file": "a.bin"}]}),
-        ("bad", {"bios": [{"file": "/a.bin"}]}),
-    ])
+    loaded = bios.load_requirements({
+        "good": {"bios": [{"file": "a.bin"}]},
+        "bad": {"bios": [{"file": "/a.bin"}]},
+    })
     assert list(loaded) == ["good"]
     assert "Ignoring the BIOS of bad" in caplog.text
 
@@ -96,15 +81,6 @@ def test_required_by() -> None:
     assert not some.required_by("libretro", "pcsx_rearmed")
     optional = bios.parse("demo", {"bios": [{"file": "c.bin", "optional": True}]})[0]
     assert not optional.required_by("libretro", "any")
-
-
-def test_default_emulator() -> None:
-    """The core marked default wins; else the first one."""
-    content = {"emulators": {"ares": {"cores": {"psx": {}}},
-                             "libretro": {"cores": {"a": {}, "b": {"default": True}}}}}
-    assert bios.default_emulator(content) == ("libretro", "b")
-    assert bios.default_emulator({"emulators": {"ares": {"cores": {"psx": {}}}}}) == ("ares", "psx")
-    assert bios.default_emulator({}) == ("", "")
 
 
 def test_check_states(tmp_path: Path) -> None:

@@ -14,10 +14,9 @@ msxturbor:
   platform:
   - msxturbor
   theme: msxturbor
+  default: libretro/bluemsx
   emulators:
     libretro:
-      cores:
-        bluemsx:
-          default: true
-          incompatible_extensions:
-          - .openmsx
+      bluemsx:
+        incompatible_extensions:
+        - .openmsx

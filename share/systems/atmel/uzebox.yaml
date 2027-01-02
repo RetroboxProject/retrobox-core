@@ -10,15 +10,13 @@ uzebox:
   platform:
   - uzebox
   theme: uzebox
+  default: libretro/uzem
   emulators:
     libretro:
-      cores:
-        mame: {}
-        uzem:
-          default: true
-          incompatible_extensions:
-          - .bin
-          - .zip
+      mame: {}
+      uzem:
+        incompatible_extensions:
+        - .bin
+        - .zip
     mame:
-      cores:
-        mame: {}
+      mame: {}

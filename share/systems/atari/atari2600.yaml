@@ -11,13 +11,11 @@ atari2600:
   platform:
   - atari2600
   theme: atari2600
+  default: libretro/stella
   emulators:
     libretro:
-      cores:
-        stella:
-          default: true
+      stella: {}
     ares:
-      cores:
-        atari2600:
-          incompatible_extensions:
-          - .7z
+      atari2600:
+        incompatible_extensions:
+        - .7z

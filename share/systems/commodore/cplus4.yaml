@@ -14,8 +14,7 @@ cplus4:
   - cplus4
   theme: cplus4
   group: c64
+  default: libretro/vice_xplus4
   emulators:
     libretro:
-      cores:
-        vice_xplus4:
-          default: true
+      vice_xplus4: {}

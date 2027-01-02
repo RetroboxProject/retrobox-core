@@ -41,48 +41,46 @@ macintosh:
   platform:
   - macintosh
   theme: macintosh
+  default: mame/mame
   emulators:
     libretro:
-      cores:
-        mame: {}
-        minivmac:
-          incompatible_extensions:
-          - .7z
-          - .mfi
-          - .dfi
-          - .hfe
-          - .mfm
-          - .td0
-          - .imd
-          - .d77
-          - .d88
-          - .1dd
-          - .cqm
-          - .cqi
-          - .dsk
-          - .ima
-          - .img
-          - .ufi
-          - .ipf
-          - .dc42
-          - .woz
-          - .2mg
-          - '.360'
-          - .chd
-          - .cue
-          - .toc
-          - .nrg
-          - .gdi
-          - .iso
-          - .cdr
-          - .hd
-          - .hdv
-          - .2mg
-          - .hdi
+      mame: {}
+      minivmac:
+        incompatible_extensions:
+        - .7z
+        - .mfi
+        - .dfi
+        - .hfe
+        - .mfm
+        - .td0
+        - .imd
+        - .d77
+        - .d88
+        - .1dd
+        - .cqm
+        - .cqi
+        - .dsk
+        - .ima
+        - .img
+        - .ufi
+        - .ipf
+        - .dc42
+        - .woz
+        - .2mg
+        - '.360'
+        - .chd
+        - .cue
+        - .toc
+        - .nrg
+        - .gdi
+        - .iso
+        - .cdr
+        - .hd
+        - .hdv
+        - .2mg
+        - .hdi
     mame:
-      cores:
-        mame:
-          default: true
+      mame: {}
   # md5 of the known good dumps: batocera-systems (batocera.linux)
   bios:
   - name: Macintosh II ROM

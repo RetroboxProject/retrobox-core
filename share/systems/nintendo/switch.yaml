@@ -17,16 +17,14 @@ switch:
   platform:
   - switch
   theme: switch
+  default: eden-emu/eden-emu
   emulators:
     eden-emu:
-      cores:
-        eden-emu:
-          default: true
-          options:
-            force_no_bezel: true
+      eden-emu:
+        options:
+          force_no_bezel: true
 
     ryujinx-emu:
-      cores:
-        ryujinx-emu:
-          options:
-            force_no_bezel: true
+      ryujinx-emu:
+        options:
+          force_no_bezel: true

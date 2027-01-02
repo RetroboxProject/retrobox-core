@@ -11,15 +11,13 @@ sg1000:
   platform:
   - sg-1000
   theme: sg-1000
+  default: libretro/genesis_plus_gx
   emulators:
     libretro:
-      cores:
-        gearsystem: {}
-        genesis_plus_gx:
-          default: true
+      gearsystem: {}
+      genesis_plus_gx: {}
     ares:
-      cores:
-        sg1000:
-          incompatible_extensions:
-          - .bin
-          - .7z
+      sg1000:
+        incompatible_extensions:
+        - .bin
+        - .7z
