@@ -1,0 +1,3698 @@
+<?xml version='1.0' encoding='utf-8'?>
+<systemList version="1798902185" format="1">
+	<system>
+		<name>3do</name>
+		<path>%ROMS%/3do</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>3DO Interactive Multiplayer</fullname>
+		<manufacturer>Panasonic - Sanyo - Goldstar</manufacturer>
+		<release>1993</release>
+		<hardware>console</hardware>
+		<extension>.iso .chd .cue</extension>
+		<platform>3do</platform>
+		<theme>3do</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">opera</core>
+			</emulator>
+		</emulators>
+		<android>opera_libretro</android>
+	</system>
+	<system>
+		<name>3ds</name>
+		<path>%ROMS%/3ds</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>3DS</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2011</release>
+		<hardware>portable</hardware>
+		<extension>.3ds .cci .cxi .cia .axf .elf .app .squashfs .zcci .zcia .zcxi</extension>
+		<platform>3ds</platform>
+		<theme>3ds</theme>
+		<emulators>
+			<emulator name="azahar">
+				<core default="true">azahar</core>
+			</emulator>
+		</emulators>
+		<android>azahar lime3ds azahar_libretro citra_libretro citra2018_libretro</android>
+	</system>
+	<system>
+		<name>adam</name>
+		<path>%ROMS%/adam</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>ADAM</fullname>
+		<manufacturer>Coleco</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.wav .ddp .mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .rom .col .bin .zip .7z</extension>
+		<platform>adam</platform>
+		<theme>adam</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro gearcoleco_libretro</android>
+	</system>
+	<system>
+		<name>advision</name>
+		<path>%ROMS%/advision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Adventure Vision</fullname>
+		<manufacturer>Entex</manufacturer>
+		<release>1982</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>advision</platform>
+		<theme>advision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>amiga1200</name>
+		<path>%ROMS%/amiga1200</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Amiga AGA</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1992</release>
+		<hardware>computer</hardware>
+		<extension>.adf .uae .ipf .dms .dmz .adz .lha .hdf .exe .m3u .zip .raw .scp</extension>
+		<platform>amiga</platform>
+		<theme>amiga1200</theme>
+		<group>amiga</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">puae</core>
+				<core>puae2021</core>
+			</emulator>
+		</emulators>
+		<android>puae_libretro puae2021_libretro amiberry_libretro</android>
+	</system>
+	<system>
+		<name>amiga500</name>
+		<path>%ROMS%/amiga500</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Amiga OCS/ECS</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1987</release>
+		<hardware>computer</hardware>
+		<extension>.adf .uae .ipf .dms .dmz .adz .lha .hdf .exe .m3u .zip .raw .scp</extension>
+		<platform>amiga</platform>
+		<theme>amiga500</theme>
+		<group>amiga</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">puae</core>
+				<core>puae2021</core>
+			</emulator>
+		</emulators>
+		<android>puae_libretro puae2021_libretro amiberry_libretro</android>
+	</system>
+	<system>
+		<name>amigacd32</name>
+		<path>%ROMS%/amigacd32</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Amiga CD32</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.bin .cue .iso .chd</extension>
+		<platform>amigacd32</platform>
+		<theme>amigacd32</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">puae</core>
+				<core>puae2021</core>
+			</emulator>
+		</emulators>
+		<android>puae_libretro puae2021_libretro amiberry_libretro</android>
+	</system>
+	<system>
+		<name>amigacdtv</name>
+		<path>%ROMS%/amigacdtv</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Amiga CDTV</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1991</release>
+		<hardware>console</hardware>
+		<extension>.bin .cue .iso .chd .m3u</extension>
+		<platform>amigacdtv</platform>
+		<theme>amigacdtv</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">puae</core>
+				<core>puae2021</core>
+			</emulator>
+		</emulators>
+		<android>puae_libretro puae2021_libretro amiberry_libretro</android>
+	</system>
+	<system>
+		<name>amstradcpc</name>
+		<path>%ROMS%/amstradcpc</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Amstrad CPC</fullname>
+		<manufacturer>Amstrad</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.dsk .sna .tap .cdt .voc .m3u .zip .7z</extension>
+		<platform>amstradcpc</platform>
+		<theme>amstradcpc</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">cap32</core>
+			</emulator>
+		</emulators>
+		<android>cap32_libretro crocods_libretro ep128emu_core_libretro</android>
+	</system>
+	<system>
+		<name>apfm1000</name>
+		<path>%ROMS%/apfm1000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>M-1000</fullname>
+		<manufacturer>APF Electronics</manufacturer>
+		<release>1978</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>apfm1000</platform>
+		<theme>apfm1000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>apple2</name>
+		<path>%ROMS%/apple2</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Apple II</fullname>
+		<manufacturer>Apple</manufacturer>
+		<release>1977</release>
+		<hardware>computer</hardware>
+		<extension>.nib .do .po .dsk .mfi .dfi .rti .edd .woz .wav .zip .7z .chd .hdv .2mg</extension>
+		<platform>apple2</platform>
+		<theme>apple2</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro applewin_libretro</android>
+	</system>
+	<system>
+		<name>apple2gs</name>
+		<path>%ROMS%/apple2gs</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Apple IIGS</fullname>
+		<manufacturer>Apple</manufacturer>
+		<release>1986</release>
+		<hardware>computer</hardware>
+		<extension>.2mg .do .nib .po .dsk .mfi .dfi .rti .edd .woz .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqui .ima .img .ufi .360 .ipf .dc42 .zip .7z</extension>
+		<platform>apple2gs</platform>
+		<theme>apple2gs</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>arcadia</name>
+		<path>%ROMS%/arcadia</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Arcadia 2001</fullname>
+		<manufacturer>Emerson</manufacturer>
+		<release>1982</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>arcadia</platform>
+		<theme>arcadia</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro amiarcadia_libretro</android>
+	</system>
+	<system>
+		<name>archimedes</name>
+		<path>%ROMS%/archimedes</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Archimedes</fullname>
+		<manufacturer>Acorn Computers</manufacturer>
+		<release>1987</release>
+		<hardware>computer</hardware>
+		<extension>.mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .ima .img .ufi .360 .ipf .adf .apd .jfd .ads .adm .adl .ssd .bbc .dsd .st .msa .chd .zip .7z</extension>
+		<platform>archimedes</platform>
+		<theme>archimedes</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>arduboy</name>
+		<path>%ROMS%/arduboy</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Arduboy</fullname>
+		<manufacturer>Kevin Bates</manufacturer>
+		<release>2015</release>
+		<hardware>portable</hardware>
+		<extension>.hex .zip .7z</extension>
+		<platform>arduboy</platform>
+		<theme>arduboy</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">arduous</core>
+			</emulator>
+		</emulators>
+		<android>arduous_libretro ardens_libretro</android>
+	</system>
+	<system>
+		<name>astrocade</name>
+		<path>%ROMS%/astrocade</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Astrocade</fullname>
+		<manufacturer>Bally</manufacturer>
+		<release>1978</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>astrocade</platform>
+		<theme>astrocade</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>atari2600</name>
+		<path>%ROMS%/atari2600</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari 2600</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1977</release>
+		<hardware>console</hardware>
+		<extension>.a26 .bin .zip .7z</extension>
+		<platform>atari2600</platform>
+		<theme>atari2600</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">stella</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">atari2600</core>
+			</emulator>
+		</emulators>
+		<android>stella_libretro stella2014_libretro stella2023_libretro tia_libretro</android>
+	</system>
+	<system>
+		<name>atari5200</name>
+		<path>%ROMS%/atari5200</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari 5200</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1982</release>
+		<hardware>console</hardware>
+		<extension>.rom .xfd .atr .atx .cdm .cas .car .bin .a52 .xex .zip .7z</extension>
+		<platform>atari5200</platform>
+		<theme>atari5200</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">a5200</core>
+				<core>atari800</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".rom .xfd .atr .atx .cdm .cas .xex .7z">atari5200</core>
+			</emulator>
+		</emulators>
+		<android>a5200_libretro atari800_libretro</android>
+	</system>
+	<system>
+		<name>atari7800</name>
+		<path>%ROMS%/atari7800</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari 7800</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1986</release>
+		<hardware>console</hardware>
+		<extension>.a78 .bin .zip .7z</extension>
+		<platform>atari7800</platform>
+		<theme>atari7800</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">prosystem</core>
+			</emulator>
+		</emulators>
+		<android>prosystem_libretro</android>
+	</system>
+	<system>
+		<name>atari800</name>
+		<path>%ROMS%/atari800</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari 800</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1979</release>
+		<hardware>computer</hardware>
+		<extension>.rom .xfd .atr .atx .cdm .cas .car .bin .a52 .xex .zip .7z .m3u</extension>
+		<platform>atari800</platform>
+		<theme>atari800</theme>
+		<group>atari8bit</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">atari800</core>
+			</emulator>
+		</emulators>
+		<android>atari800_libretro</android>
+	</system>
+	<system>
+		<name>atarist</name>
+		<path>%ROMS%/atarist</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari ST</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1985</release>
+		<hardware>computer</hardware>
+		<extension>.st .msa .stx .dim .ipf .m3u .zip .7z .hd .gemdos</extension>
+		<platform>atarist</platform>
+		<theme>atarist</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".hd .gemdos">hatari</core>
+				<core>hatarib</core>
+			</emulator>
+		</emulators>
+		<android>hatari_libretro hatarib_libretro hatari2014_libretro</android>
+	</system>
+	<system>
+		<name>atom</name>
+		<path>%ROMS%/atom</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atom</fullname>
+		<manufacturer>Acorn Computers</manufacturer>
+		<release>1979</release>
+		<hardware>computer</hardware>
+		<extension>.wav .tap .csw .uef .mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .40t .atm .bin .rom .zip .7z</extension>
+		<platform>atom</platform>
+		<theme>atom</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>atomiswave</name>
+		<path>%ROMS%/atomiswave</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atomiswave</fullname>
+		<manufacturer>Sammy</manufacturer>
+		<release>2003</release>
+		<hardware>arcade</hardware>
+		<extension>.lst .bin .dat .zip .7z</extension>
+		<platform>atomiswave arcade</platform>
+		<theme>atomiswave</theme>
+		<emulators>
+			<emulator name="flycast">
+				<core>flycast</core>
+			</emulator>
+			<emulator name="libretro">
+				<core default="true">flycast</core>
+			</emulator>
+		</emulators>
+		<android>flycast_libretro flycast parallel_dc_libretro</android>
+	</system>
+	<system>
+		<name>bbcmicro</name>
+		<path>%ROMS%/bbcmicro</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>BBC Micro</fullname>
+		<manufacturer>Acorn Computers</manufacturer>
+		<release>1981</release>
+		<hardware>computer</hardware>
+		<extension>.mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .ima .img .ufi .360 .ipf .ssd .bbc .dsd .adf .ads .adm .adl .fsd .wav .tap .bin .zip .7z</extension>
+		<platform>bbcmicro</platform>
+		<theme>bbcmicro</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>beena</name>
+		<path>%ROMS%/beena</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Advanced Pico Beena</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>2005</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>beena</platform>
+		<theme>beena</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>c128</name>
+		<path>%ROMS%/c128</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Commodore 128</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1985</release>
+		<hardware>computer</hardware>
+		<extension>.d64 .d81 .prg .lnx .m3u .zip .7z</extension>
+		<platform>c64</platform>
+		<theme>c128</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">vice_x128</core>
+			</emulator>
+		</emulators>
+		<android>vice_x128_libretro</android>
+	</system>
+	<system>
+		<name>c20</name>
+		<path>%ROMS%/c20</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Commodore VIC-20</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1980</release>
+		<hardware>computer</hardware>
+		<extension>.20 .40 .60 .rom .a0 .b0 .crt .d64 .d81 .prg .tap .t64 .m3u .zip .7z</extension>
+		<platform>c20</platform>
+		<theme>c20</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">vice_xvic</core>
+			</emulator>
+		</emulators>
+		<android>vice_xvic_libretro</android>
+	</system>
+	<system>
+		<name>c64</name>
+		<path>%ROMS%/c64</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Commodore 64</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.d64 .d71 .d81 .crt .prg .tap .t64 .m3u .zip .7z .nib .g64</extension>
+		<platform>c64</platform>
+		<theme>c64</theme>
+		<group>c64</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">vice_x64</core>
+				<core>vice_x64sc</core>
+				<core>vice_xscpu64</core>
+			</emulator>
+		</emulators>
+		<android>vice_x64_libretro vice_x64sc_libretro vice_xscpu64_libretro</android>
+	</system>
+	<system>
+		<name>camplynx</name>
+		<path>%ROMS%/camplynx</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Camputers Lynx</fullname>
+		<manufacturer>Camputers</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.wav .tap .ldf .zip .7z</extension>
+		<platform>camplynx</platform>
+		<theme>camplynx</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>cassettevision</name>
+		<path>%ROMS%/cassettevision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Cassette Vision</fullname>
+		<manufacturer>Epoch</manufacturer>
+		<release>1981</release>
+		<hardware>console</hardware>
+		<extension>.zip .bin777</extension>
+		<platform>cassettevision</platform>
+		<theme>cassettevision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">pd777</core>
+			</emulator>
+		</emulators>
+		<android>pd777_libretro</android>
+	</system>
+	<system>
+		<name>cdi</name>
+		<path>%ROMS%/cdi</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>CD-i</fullname>
+		<manufacturer>Philips</manufacturer>
+		<release>1990</release>
+		<hardware>console</hardware>
+		<extension>.chd .cue .toc .nrg .gdi .iso .cdr</extension>
+		<platform>cdi</platform>
+		<theme>cdi</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core incompatible_extensions=".cue .toc .nrg .gdi .cdr">same_cdi</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>same_cdi_libretro mamemess_libretro</android>
+	</system>
+	<system>
+		<name>cgenie</name>
+		<path>%ROMS%/cgenie</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Colour Genie</fullname>
+		<manufacturer>EACA</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.cas .wav .zip .7z</extension>
+		<platform>cgenie</platform>
+		<theme>cgenie</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>channelf</name>
+		<path>%ROMS%/channelf</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Channel-F</fullname>
+		<manufacturer>Fairchild</manufacturer>
+		<release>1976</release>
+		<hardware>console</hardware>
+		<extension>.zip .rom .bin .chf</extension>
+		<platform>channelf</platform>
+		<theme>channelf</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">freechaf</core>
+			</emulator>
+		</emulators>
+		<android>freechaf_libretro</android>
+	</system>
+	<system>
+		<name>coco</name>
+		<path>%ROMS%/coco</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Color Computer</fullname>
+		<manufacturer>Tandy Radio Shack</manufacturer>
+		<release>1980</release>
+		<hardware>computer</hardware>
+		<extension>.wav .cas .dsk .ccc .rom .zip .7z</extension>
+		<platform>coco</platform>
+		<theme>coco</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>colecovision</name>
+		<path>%ROMS%/colecovision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>ColecoVision</fullname>
+		<manufacturer>Coleco</manufacturer>
+		<release>1982</release>
+		<hardware>console</hardware>
+		<extension>.bin .col .rom .zip .7z</extension>
+		<platform>colecovision</platform>
+		<theme>colecovision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">bluemsx</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".bin .rom .7z">colecovision</core>
+			</emulator>
+		</emulators>
+		<android>bluemsx_libretro gearcoleco_libretro jollycv_libretro</android>
+	</system>
+	<system>
+		<name>cplus4</name>
+		<path>%ROMS%/cplus4</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Commodore Plus4</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.d64 .prg .tap .m3u .zip .7z</extension>
+		<platform>cplus4</platform>
+		<theme>cplus4</theme>
+		<group>c64</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">vice_xplus4</core>
+			</emulator>
+		</emulators>
+		<android>vice_xplus4_libretro</android>
+	</system>
+	<system>
+		<name>crvision</name>
+		<path>%ROMS%/crvision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>CreatiVision</fullname>
+		<manufacturer>VTech</manufacturer>
+		<release>1982</release>
+		<hardware>console</hardware>
+		<extension>.bin .rom .zip .7z</extension>
+		<platform>crvision</platform>
+		<theme>creativision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro jollycv_libretro</android>
+	</system>
+	<system>
+		<name>ctvboy</name>
+		<path>%ROMS%/ctvboy</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Compact Vision TV Boy</fullname>
+		<manufacturer>Gakken</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>ctvboy</platform>
+		<theme>ctvboy</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>dice</name>
+		<path>%ROMS%/dice</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>DICE</fullname>
+		<manufacturer>Arcade</manufacturer>
+		<release>1972</release>
+		<hardware>arcade</hardware>
+		<extension>.zip .dmy</extension>
+		<platform>dice arcade</platform>
+		<theme>dice</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">dice</core>
+			</emulator>
+		</emulators>
+		<android>dice_libretro</android>
+	</system>
+	<system>
+		<name>dos</name>
+		<path>%ROMS%/dos</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Dos (x86)</fullname>
+		<manufacturer>Microslop</manufacturer>
+		<release>1981</release>
+		<hardware>computer</hardware>
+		<extension>.pc .dos .zip .squashfs .dosz .m3u .iso .cue</extension>
+		<platform>pc</platform>
+		<theme>dos</theme>
+		<emulators>
+			<emulator name="dosbox">
+				<core incompatible_extensions=".zip">dosbox</core>
+			</emulator>
+			<emulator name="libretro">
+				<core default="true">dosbox_pure</core>
+			</emulator>
+		</emulators>
+		<android>dosbox_pure_libretro dosbox_libretro dosbox_core_libretro dosbox_svn_libretro</android>
+	</system>
+	<system>
+		<name>dragon64</name>
+		<path>%ROMS%/dragon64</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Dragon 64</fullname>
+		<manufacturer>Dragon Data</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.wav .cas .dsk .dmk .ccc .rom .bin .zip .7z</extension>
+		<platform>dragon64</platform>
+		<theme>dragon64</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>dreamcast</name>
+		<path>%ROMS%/dreamcast</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Dreamcast</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1998</release>
+		<hardware>console</hardware>
+		<extension>.cdi .cue .gdi .chd .m3u .dcx</extension>
+		<platform>dreamcast</platform>
+		<theme>dreamcast</theme>
+		<emulators>
+			<emulator name="flycast">
+				<core>flycast</core>
+			</emulator>
+			<emulator name="libretro">
+				<core default="true">flycast</core>
+			</emulator>
+			<emulator name="redream">
+				<core>redream</core>
+			</emulator>
+		</emulators>
+		<android>flycast flycast_libretro redream parallel_dc_libretro</android>
+	</system>
+	<system>
+		<name>electron</name>
+		<path>%ROMS%/electron</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Electron</fullname>
+		<manufacturer>Acorn Computers</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.wav .csw .uef .mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .ssd .bbc .img .dsd .adf .ads .adm .adl .rom .bin .zip .7z</extension>
+		<platform>electron</platform>
+		<theme>electron</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>enterprise</name>
+		<path>%ROMS%/enterprise</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Enterprise</fullname>
+		<manufacturer>Enterprise Computers</manufacturer>
+		<release>1985</release>
+		<hardware>computer</hardware>
+		<extension>.bas .com .zip .img .dsk .tap .dtf .trn .128 .cas .cdt .tzx</extension>
+		<platform>enterprise</platform>
+		<theme>enterprise</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro ep128emu_core_libretro</android>
+	</system>
+	<system>
+		<name>fbneo</name>
+		<path>%ROMS%/fbneo</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Final Burn Neo</fullname>
+		<manufacturer>Arcade</manufacturer>
+		<release>2019</release>
+		<hardware>arcade</hardware>
+		<extension>.zip .7z</extension>
+		<platform>arcade</platform>
+		<theme>fbneo</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">fbneo</core>
+			</emulator>
+		</emulators>
+		<android>fbneo_libretro fbalpha2012_libretro</android>
+	</system>
+	<system>
+		<name>fds</name>
+		<path>%ROMS%/fds</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Family Computer Disk System</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1986</release>
+		<hardware>console</hardware>
+		<extension>.fds .zip .7z</extension>
+		<platform>fds</platform>
+		<theme>fds</theme>
+		<group>nes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">fceumm</core>
+				<core>mesen</core>
+				<core>nestopia</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">nes</core>
+			</emulator>
+		</emulators>
+		<android>fceumm_libretro mesen_libretro nestopia_libretro mesen2_libretro rustynes_libretro</android>
+	</system>
+	<system>
+		<name>fm7</name>
+		<path>%ROMS%/fm7</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>FM-7</fullname>
+		<manufacturer>Fujitsu</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.wav .t77 .mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .zip .7z</extension>
+		<platform>fm7</platform>
+		<theme>fm7</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>fmtowns</name>
+		<path>%ROMS%/fmtowns</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>FM-TOWNS</fullname>
+		<manufacturer>Fujitsu</manufacturer>
+		<release>1987</release>
+		<hardware>computer</hardware>
+		<extension>.bin .m3u .cue .d88 .d77 .xdf .iso .chd .toc .nrg .gdi .cdr .mfi .dfi .hfe .mfm .td0 .imd .1dd .cqm .cqi .dsk .zip .7z</extension>
+		<platform>fmtowns</platform>
+		<theme>fmtowns</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".xdf .m3u">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core incompatible_extensions=".xdf .m3u">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro geartowns_libretro</android>
+	</system>
+	<system>
+		<name>gamate</name>
+		<path>%ROMS%/gamate</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Gamate</fullname>
+		<manufacturer>Bitcorp</manufacturer>
+		<release>1990</release>
+		<hardware>portable</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>gamate</platform>
+		<theme>gamate</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>gameandwatch</name>
+		<path>%ROMS%/gameandwatch</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game and Watch</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1980</release>
+		<hardware>portable</hardware>
+		<extension>.mgw .zip .7z</extension>
+		<platform>gameandwatch</platform>
+		<theme>gameandwatch</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">gw</core>
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core incompatible_extensions=".mgw">mame</core>
+			</emulator>
+		</emulators>
+		<android>gw_libretro mamemess_libretro</android>
+	</system>
+	<system>
+		<name>gamecom</name>
+		<path>%ROMS%/gamecom</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game.com</fullname>
+		<manufacturer>Tiger Electronics</manufacturer>
+		<release>1997</release>
+		<hardware>portable</hardware>
+		<extension>.bin .tgc .zip .7z</extension>
+		<platform>gamecom</platform>
+		<theme>gamecom</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>gamecube</name>
+		<path>%ROMS%/gamecube</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>GameCube</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2001</release>
+		<hardware>console</hardware>
+		<extension>.gcm .iso .gcz .ciso .wbfs .rvz .elf .dol .m3u .json .gcx</extension>
+		<platform>gc</platform>
+		<theme>gc</theme>
+		<emulators>
+			<emulator name="dolphin">
+				<core default="true">dolphin</core>
+			</emulator>
+			<emulator name="libretro">
+				<core>dolphin</core>
+			</emulator>
+		</emulators>
+		<android>dolphin dolphin_libretro</android>
+		<android_extension>.gcm .iso .gcz .ciso .wbfs .rvz .elf .dol .m3u .json</android_extension>
+	</system>
+	<system>
+		<name>gamegear</name>
+		<path>%ROMS%/gamegear</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Gear</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1990</release>
+		<hardware>portable</hardware>
+		<extension>.bin .gg .zip .7z</extension>
+		<platform>gamegear</platform>
+		<theme>gamegear</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>gearsystem</core>
+				<core default="true">genesis_plus_gx</core>
+				<core>picodrive</core>
+				<core>smsplus</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".bin .7z">mastersystem</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro gearsystem_libretro picodrive_libretro blastem_libretro genesis_plus_gx_wide_libretro mesen2_libretro smsplus_libretro</android>
+	</system>
+	<system>
+		<name>gamepock</name>
+		<path>%ROMS%/gamepock</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Pocket Computer</fullname>
+		<manufacturer>Epoch</manufacturer>
+		<release>1984</release>
+		<hardware>portable</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>gamepock</platform>
+		<theme>gamepock</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>gb</name>
+		<path>%ROMS%/gb</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Boy</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1989</release>
+		<hardware>portable</hardware>
+		<extension>.gb .zip .7z</extension>
+		<platform>gb</platform>
+		<theme>gb</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">gambatte</core>
+				<core>mesen-s</core>
+				<core>mgba</core>
+				<core>vbam</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">gb</core>
+			</emulator>
+		</emulators>
+		<android>gambatte_libretro mgba_libretro mesen-s_libretro boytacean_libretro DoubleCherryGB_libretro gearboy_libretro irogb_libretro mesen2_libretro sameboy_libretro skyemu_libretro tgbdual_libretro vbam_libretro</android>
+	</system>
+	<system>
+		<name>gb2players</name>
+		<path>%ROMS%/gb2players</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Boy (2 players)</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1989</release>
+		<hardware>portable</hardware>
+		<extension>.gb .gb2 .gbc2 .zip .7z</extension>
+		<platform>gb</platform>
+		<theme>gb2players</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">tgbdual</core>
+			</emulator>
+		</emulators>
+		<android>tgbdual_libretro DoubleCherryGB_libretro</android>
+	</system>
+	<system>
+		<name>gba</name>
+		<path>%ROMS%/gba</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Boy Advance</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2001</release>
+		<hardware>portable</hardware>
+		<extension>.gba .zip .7z</extension>
+		<platform>gba</platform>
+		<theme>gba</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mgba</core>
+				<core>vbam</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">gba</core>
+			</emulator>
+		</emulators>
+		<android>mgba_libretro vbam_libretro boytacean_libretro gpsp_libretro mednafen_gba_libretro mesen2_libretro skyemu_libretro vba_next_libretro</android>
+	</system>
+	<system>
+		<name>gbc</name>
+		<path>%ROMS%/gbc</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Boy Color</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1998</release>
+		<hardware>portable</hardware>
+		<extension>.gbc .zip .7z</extension>
+		<platform>gbc</platform>
+		<theme>gbc</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">gambatte</core>
+				<core>mesen-s</core>
+				<core>mgba</core>
+				<core>vbam</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">gb</core>
+			</emulator>
+		</emulators>
+		<android>gambatte_libretro mgba_libretro mesen-s_libretro boytacean_libretro DoubleCherryGB_libretro gearboy_libretro irogb_libretro mesen2_libretro sameboy_libretro tgbdual_libretro vbam_libretro</android>
+	</system>
+	<system>
+		<name>gbc2players</name>
+		<path>%ROMS%/gbc2players</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Boy Color (2 players)</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1998</release>
+		<hardware>portable</hardware>
+		<extension>.gbc .gb2 .gbc2 .zip .7z</extension>
+		<platform>gbc</platform>
+		<theme>gbc2players</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">tgbdual</core>
+			</emulator>
+		</emulators>
+		<android>tgbdual_libretro DoubleCherryGB_libretro</android>
+	</system>
+	<system>
+		<name>gmaster</name>
+		<path>%ROMS%/gmaster</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Game Master</fullname>
+		<manufacturer>Hartung</manufacturer>
+		<release>1990</release>
+		<hardware>portable</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>gmaster</platform>
+		<theme>gmaster</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>gp32</name>
+		<path>%ROMS%/gp32</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>GP32</fullname>
+		<manufacturer>GamePark</manufacturer>
+		<release>2001</release>
+		<hardware>portable</hardware>
+		<extension>.smc .zip .7z</extension>
+		<platform>gp32</platform>
+		<theme>gp32</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>gx4000</name>
+		<path>%ROMS%/gx4000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>GX4000</fullname>
+		<manufacturer>Amstrad</manufacturer>
+		<release>1991</release>
+		<hardware>console</hardware>
+		<extension>.dsk .m3u .cpr .zip .7z</extension>
+		<platform>gx4000</platform>
+		<theme>gx4000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">cap32</core>
+			</emulator>
+		</emulators>
+		<android>cap32_libretro</android>
+	</system>
+	<system>
+		<name>intellivision</name>
+		<path>%ROMS%/intellivision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mattel Intellivision</fullname>
+		<manufacturer>Mattel</manufacturer>
+		<release>1979</release>
+		<hardware>console</hardware>
+		<extension>.int .bin .rom .zip .7z</extension>
+		<platform>intellivision</platform>
+		<theme>intellivision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">freeintv</core>
+			</emulator>
+		</emulators>
+		<android>freeintv_libretro</android>
+	</system>
+	<system>
+		<name>j2me</name>
+		<path>%ROMS%/j2me</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>J2ME</fullname>
+		<manufacturer>Sun Microsystems</manufacturer>
+		<release>1998</release>
+		<hardware>portable</hardware>
+		<extension>.jar .kjx</extension>
+		<platform>j2me</platform>
+		<theme>j2me</theme>
+		<android>j2me-loader jl-mod squirreljme_libretro</android>
+	</system>
+	<system>
+		<name>jaguar</name>
+		<path>%ROMS%/jaguar</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Jaguar</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1993</release>
+		<hardware>console</hardware>
+		<extension>.j64 .jag .cof .abs .rom .zip .7z</extension>
+		<platform>jaguar</platform>
+		<theme>atarijaguar</theme>
+		<group>jaguar</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".7z">virtualjaguar</core>
+			</emulator>
+		</emulators>
+		<android>virtualjaguar_libretro</android>
+	</system>
+	<system>
+		<name>jaguarcd</name>
+		<path>%ROMS%/jaguarcd</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Jaguar CD</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1995</release>
+		<hardware>console</hardware>
+		<extension>.cue .cdi .bigpimg</extension>
+		<platform>jaguar</platform>
+		<theme>atarijaguarcd</theme>
+		<group>jaguar</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">virtualjaguar</core>
+			</emulator>
+		</emulators>
+		<android>virtualjaguar_libretro</android>
+	</system>
+	<system>
+		<name>laser310</name>
+		<path>%ROMS%/laser310</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Laser 310</fullname>
+		<manufacturer>VTech</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.vz .wav .cas .zip .7z</extension>
+		<platform>laser310</platform>
+		<theme>laser310</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>loopy</name>
+		<path>%ROMS%/loopy</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Casio Loopy</fullname>
+		<manufacturer>Casio</manufacturer>
+		<release>1995</release>
+		<hardware>console</hardware>
+		<extension>.bin .ic1 .zip .7z</extension>
+		<platform>loopy</platform>
+		<theme>loopy</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>lynx</name>
+		<path>%ROMS%/lynx</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari Lynx</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1989</release>
+		<hardware>portable</hardware>
+		<extension>.bll .lnx .lyx .o .zip .7z</extension>
+		<platform>atarilynx</platform>
+		<theme>atarilynx</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>handy</core>
+				<core>holani</core>
+				<core default="true">mednafen_lynx</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_lynx_libretro handy_libretro holani_libretro gearlynx_libretro</android>
+	</system>
+	<system>
+		<name>macintosh</name>
+		<path>%ROMS%/macintosh</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Macintosh</fullname>
+		<manufacturer>Apple</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.dsk .zip .7z .mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .ima .img .ufi .ipf .dc42 .woz .2mg .360 .chd .cue .toc .nrg .gdi .iso .cdr .hd .hdv .2mg .hdi</extension>
+		<platform>macintosh</platform>
+		<theme>macintosh</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+				<core incompatible_extensions=".7z .mfi .dfi .hfe .mfm .td0 .imd .d77 .d88 .1dd .cqm .cqi .dsk .ima .img .ufi .ipf .dc42 .woz .2mg .360 .chd .cue .toc .nrg .gdi .iso .cdr .hd .hdv .2mg .hdi">minivmac</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro minivmac_libretro</android>
+	</system>
+	<system>
+		<name>mame</name>
+		<path>%ROMS%/mame</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mame</fullname>
+		<group>mame</group>
+		<manufacturer>Arcade</manufacturer>
+		<release>1997</release>
+		<hardware>arcade</hardware>
+		<extension>.zip .7z</extension>
+		<platform>arcade</platform>
+		<theme>mame</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamearcade_libretro hbmame_libretro mame_libretro mame2015_libretro mame2016_libretro</android>
+	</system>
+	<system>
+		<name>mame2003</name>
+		<path>%ROMS%/mame2003</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mame 0.78</fullname>
+		<group>mame</group>
+		<manufacturer>Arcade</manufacturer>
+		<release>2003</release>
+		<hardware>arcade</hardware>
+		<extension>.zip .7z</extension>
+		<platform>arcade</platform>
+		<theme>mame</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame2000</core>
+				<core>mame2003</core>
+				<core>mame2003_midway</core>
+				<core default="true">mame2003_plus</core>
+			</emulator>
+		</emulators>
+		<android>mame2003_plus_libretro mame2000_libretro mame2003_libretro mame2003_midway_libretro</android>
+	</system>
+	<system>
+		<name>mame2010</name>
+		<path>%ROMS%/mame2010</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mame 0.139</fullname>
+		<group>mame</group>
+		<manufacturer>Arcade</manufacturer>
+		<release>2010</release>
+		<hardware>arcade</hardware>
+		<extension>.zip .7z</extension>
+		<platform>arcade</platform>
+		<theme>mame</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame2010</core>
+			</emulator>
+		</emulators>
+		<android>mame2010_libretro</android>
+	</system>
+	<system>
+		<name>mastersystem</name>
+		<path>%ROMS%/mastersystem</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Master System</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1985</release>
+		<hardware>console</hardware>
+		<extension>.bin .sms .zip .7z</extension>
+		<platform>mastersystem</platform>
+		<theme>mastersystem</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>gearsystem</core>
+				<core default="true">genesis_plus_gx</core>
+				<core>picodrive</core>
+				<core>smsplus</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".bin .7z">mastersystem</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro gearsystem_libretro picodrive_libretro blastem_libretro genesis_plus_gx_wide_libretro mesen2_libretro smsplus_libretro</android>
+	</system>
+	<system>
+		<name>mc10</name>
+		<path>%ROMS%/mc10</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>MC-10</fullname>
+		<manufacturer>Tandy Radio Shack</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.wav .cas .rom .bin .zip .7z</extension>
+		<platform>mc10</platform>
+		<theme>mc10</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>megacd</name>
+		<path>%ROMS%/megacd</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mega CD</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1991</release>
+		<hardware>console</hardware>
+		<extension>.cue .iso .chd .m3u</extension>
+		<platform>megacd</platform>
+		<theme>megacd</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">genesis_plus_gx</core>
+				<core>picodrive</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".iso .m3u">megadrive</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro picodrive_libretro blastem_libretro clownmdemu_libretro genesis_plus_gx_wide_libretro</android>
+	</system>
+	<system>
+		<name>megadrive</name>
+		<path>%ROMS%/megadrive</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mega Drive</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1988</release>
+		<hardware>console</hardware>
+		<extension>.bin .gen .md .sg .smd .zip .7z</extension>
+		<platform>genesis megadrive</platform>
+		<theme>megadrive</theme>
+		<group>megadrive</group>
+		<emulators>
+			<emulator name="libretro">
+				<core>blastem</core>
+				<core default="true">genesis_plus_gx</core>
+				<core>genesis_plus_gx_wide</core>
+				<core>picodrive</core>
+			</emulator>
+			<emulator name="ares">
+				<core>megadrive</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro picodrive_libretro blastem_libretro clownmdemu_libretro genesis_plus_gx_wide_libretro</android>
+	</system>
+	<system>
+		<name>megadrive-msu</name>
+		<path>%ROMS%/megadrive-msu</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>MSU-MD</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>2020</release>
+		<hardware>console</hardware>
+		<extension>.md .zip .7z .squashfs</extension>
+		<platform>genesis megadrive</platform>
+		<theme>megadrive-msu</theme>
+		<group>megadrive</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">genesis_plus_gx</core>
+				<core>genesis_plus_gx_wide</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro genesis_plus_gx_wide_libretro</android>
+	</system>
+	<system>
+		<name>megaduck</name>
+		<path>%ROMS%/megaduck</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Mega Duck / Cougar Boy</fullname>
+		<manufacturer>Welback Holdings</manufacturer>
+		<release>1993</release>
+		<hardware>portable</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>megaduck</platform>
+		<theme>megaduck</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+				<core>sameduck</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>sameduck_libretro mamemess_libretro</android>
+	</system>
+	<system>
+		<name>model1</name>
+		<path>%ROMS%/model1</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Model 1</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1992</release>
+		<hardware>arcade</hardware>
+		<extension>.zip .7z</extension>
+		<platform>model1 arcade</platform>
+		<theme>model1</theme>
+		<emulators>
+			<emulator name="keisho">
+				<core default="true">keisho</core>
+			</emulator>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamearcade_libretro</android>
+	</system>
+	<system>
+		<name>model2</name>
+		<path>%ROMS%/model2</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Model 2</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1993</release>
+		<hardware>arcade</hardware>
+		<extension>.zip</extension>
+		<platform>model2 arcade</platform>
+		<theme>model2</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+			<emulator name="keisho">
+				<core default="true">keisho</core>
+			</emulator>
+		</emulators>
+		<android>mamearcade_libretro</android>
+	</system>
+	<system>
+		<name>model3</name>
+		<path>%ROMS%/model3</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Model 3</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1996</release>
+		<hardware>arcade</hardware>
+		<extension>.zip</extension>
+		<platform>model3 arcade</platform>
+		<theme>model3</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+			<emulator name="supermodel">
+				<core default="true">supermodel</core>
+			</emulator>
+			<emulator name="keisho">
+				<core>keisho</core>
+			</emulator>
+		</emulators>
+		<android>supermodel_libretro mamearcade_libretro</android>
+	</system>
+	<system>
+		<name>msx1</name>
+		<path>%ROMS%/msx1</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>MSX1</fullname>
+		<manufacturer>Microslop</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.dsk .mx1 .rom .zip .7z .cas .m3u .ogv .openmsx</extension>
+		<platform>msx</platform>
+		<theme>msx1</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".ogv .openmsx">bluemsx</core>
+				<core incompatible_extensions=".ogv .openmsx">fmsx</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".dsk .mx1 .7z .m3u .ogv .openmsx">msx</core>
+			</emulator>
+		</emulators>
+		<android>bluemsx_libretro fmsx_libretro</android>
+	</system>
+	<system>
+		<name>msx2</name>
+		<path>%ROMS%/msx2</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>MSX2</fullname>
+		<manufacturer>Microslop</manufacturer>
+		<release>1985</release>
+		<hardware>computer</hardware>
+		<extension>.dsk .mx2 .rom .zip .7z .cas .m3u .ogv .openmsx</extension>
+		<platform>msx2</platform>
+		<theme>msx2</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".openmsx">bluemsx</core>
+				<core incompatible_extensions=".openmsx">fmsx</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".dsk .mx2 .7z .m3u .ogv .openmsx">msx</core>
+			</emulator>
+		</emulators>
+		<android>bluemsx_libretro fmsx_libretro</android>
+	</system>
+	<system>
+		<name>msx2+</name>
+		<path>%ROMS%/msx2+</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>MSX2+</fullname>
+		<manufacturer>Microslop</manufacturer>
+		<release>1988</release>
+		<hardware>computer</hardware>
+		<extension>.dsk .mx2 .rom .zip .7z .cas .m3u .openmsx</extension>
+		<platform>msx2+</platform>
+		<theme>msx2+</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".openmsx">bluemsx</core>
+				<core incompatible_extensions=".openmsx">fmsx</core>
+			</emulator>
+		</emulators>
+		<android>bluemsx_libretro fmsx_libretro</android>
+	</system>
+	<system>
+		<name>msxturbor</name>
+		<path>%ROMS%/msxturbor</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>MSX Turbo-R</fullname>
+		<manufacturer>Microslop</manufacturer>
+		<release>1990</release>
+		<hardware>computer</hardware>
+		<extension>.dsk .mx2 .rom .zip .7z .openmsx .m3u</extension>
+		<platform>msxturbor</platform>
+		<theme>msxturbor</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".openmsx">bluemsx</core>
+			</emulator>
+		</emulators>
+		<android>bluemsx_libretro</android>
+	</system>
+	<system>
+		<name>multivision</name>
+		<path>%ROMS%/multivision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Othello Multivision</fullname>
+		<manufacturer>Tsukuda Original</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.bin .sg .zip .7z</extension>
+		<platform>sg-1000</platform>
+		<theme>multivision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">gearsystem</core>
+			</emulator>
+		</emulators>
+		<android>gearsystem_libretro blastem_libretro bluemsx_libretro genesis_plus_gx_libretro genesis_plus_gx_wide_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>mz2000</name>
+		<path>%ROMS%/mz2000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp MZ-2000</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.mzf .mzt .m12 .wav .d88 .dsk .zip .7z</extension>
+		<platform>mz2000</platform>
+		<theme>mz2000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>mz2500</name>
+		<path>%ROMS%/mz2500</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp MZ-2500</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1985</release>
+		<hardware>computer</hardware>
+		<extension>.d88 .dsk .mfi .dfi .hfe .mfm .td0 .imd .d77 .1dd .cqm .cqi .zip .7z</extension>
+		<platform>mz2500</platform>
+		<theme>mz2500</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>mz700</name>
+		<path>%ROMS%/mz700</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp MZ-700</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.mzf .mzt .m12 .wav .zip .7z</extension>
+		<platform>mz700</platform>
+		<theme>mz700</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>mz800</name>
+		<path>%ROMS%/mz800</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp MZ-800</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.mzf .mzt .m12 .wav .zip .7z</extension>
+		<platform>mz800</platform>
+		<theme>mz800</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>mz80k</name>
+		<path>%ROMS%/mz80k</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp MZ-80K</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1978</release>
+		<hardware>computer</hardware>
+		<extension>.mzf .mzt .m12 .wav .zip .7z</extension>
+		<platform>mz80k</platform>
+		<theme>mz80k</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>n64</name>
+		<path>%ROMS%/n64</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Nintendo 64</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1996</release>
+		<hardware>console</hardware>
+		<extension>.z64 .n64 .v64 .zip .7z</extension>
+		<platform>n64</platform>
+		<theme>n64</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mupen64plus_next</core>
+				<core>parallel_n64</core>
+			</emulator>
+			<emulator name="ares">
+				<core default="true">n64</core>
+			</emulator>
+			<emulator name="mupen64plus">
+				<core>gliden64</core>
+				<core>glide64mk2</core>
+				<core>rice</core>
+			</emulator>
+		</emulators>
+		<android>joey64 mupen64plus mupen64plus-pro mupen64plus-amazon mupen64plus_next_gles3_libretro parallel_n64_libretro mupen64plus_next_gles2_libretro</android>
+	</system>
+	<system>
+		<name>n64dd</name>
+		<path>%ROMS%/n64dd</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Nintendo 64 Disk Drive</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1999</release>
+		<hardware>console</hardware>
+		<extension>.z64 .n64 .ndd .zip .7z</extension>
+		<platform>n64dd</platform>
+		<theme>n64dd</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mupen64plus_next</core>
+				<core>parallel_n64</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".z64 .n64 .7z">n64</core>
+			</emulator>
+		</emulators>
+		<android>mupen64plus_next_gles3_libretro parallel_n64_libretro joey64 mupen64plus mupen64plus-pro mupen64plus-amazon mupen64plus_next_gles2_libretro</android>
+	</system>
+	<system>
+		<name>naomi</name>
+		<path>%ROMS%/naomi</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Naomi</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1998</release>
+		<hardware>arcade</hardware>
+		<extension>.lst .bin .dat .zip .7z</extension>
+		<platform>naomi arcade</platform>
+		<theme>naomi</theme>
+		<emulators>
+			<emulator name="flycast">
+				<core>flycast</core>
+			</emulator>
+			<emulator name="libretro">
+				<core default="true">flycast</core>
+			</emulator>
+		</emulators>
+		<android>flycast_libretro flycast parallel_dc_libretro</android>
+	</system>
+	<system>
+		<name>nds</name>
+		<path>%ROMS%/nds</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Nintendo DS</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2004</release>
+		<hardware>portable</hardware>
+		<extension>.nds .bin .zip .7z</extension>
+		<platform>nds</platform>
+		<theme>nds</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>desmume</core>
+				<core default="true">melonds</core>
+				<core>melondsds</core>
+			</emulator>
+			<emulator name="melonds">
+				<core>melonds</core>
+			</emulator>
+		</emulators>
+		<android>melonds melondualds melonds_libretro desmume_libretro drastic desmume2015_libretro melondsds_libretro noods_libretro skyemu_libretro</android>
+	</system>
+	<system>
+		<name>neogeo</name>
+		<path>%ROMS%/neogeo</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Neo-Geo</fullname>
+		<manufacturer>SNK</manufacturer>
+		<release>1990</release>
+		<hardware>console</hardware>
+		<extension>.7z .zip</extension>
+		<platform>neogeo arcade</platform>
+		<theme>neogeo</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">fbneo</core>
+				<core>mame</core>
+				<core>mame2003_plus</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>fbneo_libretro mamearcade_libretro fbalpha2012_neogeo_libretro</android>
+	</system>
+	<system>
+		<name>neogeocd</name>
+		<path>%ROMS%/neogeocd</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Neo-Geo CD</fullname>
+		<manufacturer>SNK</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.cue .iso .chd</extension>
+		<platform>neogeocd</platform>
+		<theme>neogeocd</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">neocd</core>
+			</emulator>
+		</emulators>
+		<android>neocd_libretro geolith_libretro</android>
+	</system>
+	<system>
+		<name>nes</name>
+		<path>%ROMS%/nes</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Nintendo Entertainment System</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.nes .unif .unf .zip .7z</extension>
+		<platform>nes</platform>
+		<theme>nes</theme>
+		<group>nes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core>fceumm</core>
+				<core>mesen</core>
+				<core>nestopia</core>
+			</emulator>
+			<emulator name="ares">
+				<core default="true">nes</core>
+			</emulator>
+		</emulators>
+		<android>fceumm_libretro mesen_libretro nestopia_libretro mesen2_libretro quicknes_libretro rustynes_libretro</android>
+	</system>
+	<system>
+		<name>ngage</name>
+		<path>%ROMS%/ngage</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>N-Gage</fullname>
+		<manufacturer>Nokia</manufacturer>
+		<release>2003</release>
+		<hardware>portable</hardware>
+		<extension>.json</extension>
+		<platform>ngage</platform>
+		<theme>ngage</theme>
+		<android>eka2l1</android>
+	</system>
+	<system>
+		<name>ngp</name>
+		<path>%ROMS%/ngp</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Neo-Geo Pocket</fullname>
+		<manufacturer>SNK</manufacturer>
+		<release>1998</release>
+		<hardware>portable</hardware>
+		<extension>.ngp .zip .7z</extension>
+		<platform>ngp</platform>
+		<theme>ngp</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_ngp</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">ngp</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_ngp_libretro race_libretro</android>
+	</system>
+	<system>
+		<name>ngpc</name>
+		<path>%ROMS%/ngpc</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Neo-Geo Pocket Color</fullname>
+		<manufacturer>SNK</manufacturer>
+		<release>1999</release>
+		<hardware>portable</hardware>
+		<extension>.ngc .zip .7z</extension>
+		<platform>ngpc</platform>
+		<theme>ngpc</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_ngp</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">ngp</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_ngp_libretro race_libretro</android>
+	</system>
+	<system>
+		<name>odyssey2</name>
+		<path>%ROMS%/odyssey2</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Odyssey2</fullname>
+		<manufacturer>Magnavox - Philips</manufacturer>
+		<release>1978</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>odyssey2</platform>
+		<theme>odyssey2</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">o2em</core>
+			</emulator>
+		</emulators>
+		<android>o2em_libretro</android>
+	</system>
+	<system>
+		<name>oricatmos</name>
+		<path>%ROMS%/oricatmos</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Oric Atmos</fullname>
+		<manufacturer>Tangerine Computer Systems</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.tap .dsk .zip</extension>
+		<platform>oricatmos</platform>
+		<theme>oric</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>pc60</name>
+		<path>%ROMS%/pc60</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC-6000</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1981</release>
+		<hardware>computer</hardware>
+		<extension>.bin .cas .p6 .d77 .d88 .dsk .1dd .mfi .dfi .mfm .td0 .imd .cqm .cqi .xdf .hdm .2hd .fdi .zip .7z</extension>
+		<platform>pc60</platform>
+		<theme>pc60</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>pc80</name>
+		<path>%ROMS%/pc80</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC-8001</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1979</release>
+		<hardware>computer</hardware>
+		<extension>.d77 .d88 .1dd .dsk .n80 .bin .zip .7z</extension>
+		<platform>pc80</platform>
+		<theme>pc80</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>pc88</name>
+		<path>%ROMS%/pc88</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC-8800</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1981</release>
+		<hardware>computer</hardware>
+		<extension>.cmt .d88 .u88 .m3u</extension>
+		<platform>pc88</platform>
+		<theme>pc88</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">quasi88</core>
+			</emulator>
+		</emulators>
+		<android>quasi88_libretro</android>
+	</system>
+	<system>
+		<name>pc98</name>
+		<path>%ROMS%/pc98</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC-9800</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.d98 .zip .98d .fdi .fdd .2hd .tfd .d88 .88d .hdm .xdf .dup .cmd .hdi .thd .nhd .hdd .hdn .m3u</extension>
+		<platform>pc98</platform>
+		<theme>pc98</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">np2kai</core>
+			</emulator>
+		</emulators>
+		<android>np2kai_libretro nekop2_libretro</android>
+	</system>
+	<system>
+		<name>pcengine</name>
+		<path>%ROMS%/pcengine</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC Engine</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1987</release>
+		<hardware>console</hardware>
+		<extension>.pce .bin .zip .7z</extension>
+		<platform>pcengine</platform>
+		<theme>pcengine</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_pce</core>
+				<core>mednafen_pce_fast</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".bin .7z">pcengine</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_pce_libretro mednafen_pce_fast_libretro geargrafx_libretro mednafen_supergrafx_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>pcenginecd</name>
+		<path>%ROMS%/pcenginecd</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC Engine CD</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1988</release>
+		<hardware>console</hardware>
+		<extension>.pce .cue .ccd .iso .img .chd</extension>
+		<platform>pcenginecd</platform>
+		<theme>pce-cd</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_pce</core>
+				<core>mednafen_pce_fast</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".pce .ccd .iso .img">pcengine</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_pce_libretro mednafen_pce_fast_libretro geargrafx_libretro mednafen_supergrafx_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>pcfx</name>
+		<path>%ROMS%/pcfx</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PC-FX</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.cue .ccd .toc .chd .zip .7z .m3u</extension>
+		<platform>pcfx</platform>
+		<theme>pcfx</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_pcfx</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_pcfx_libretro</android>
+	</system>
+	<system>
+		<name>pcw</name>
+		<path>%ROMS%/pcw</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Amstrad PCW</fullname>
+		<manufacturer>Amstrad</manufacturer>
+		<release>1985</release>
+		<hardware>computer</hardware>
+		<extension>.mfi .dfi .mfm .td0 .imd .86f .d77 .d88 .1dd .cqm .cqi .dsk .zip .7z</extension>
+		<platform>pcw</platform>
+		<theme>pcw</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>pdp1</name>
+		<path>%ROMS%/pdp1</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PDP-1</fullname>
+		<manufacturer>Digital Equipment Corporation</manufacturer>
+		<release>1961</release>
+		<hardware>computer</hardware>
+		<extension>.zip .7z .tap .rim .drm</extension>
+		<platform>pdp1</platform>
+		<theme>pdp1</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>pet</name>
+		<path>%ROMS%/pet</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Commodore PET</fullname>
+		<manufacturer>Commodore</manufacturer>
+		<release>1977</release>
+		<hardware>computer</hardware>
+		<extension>.a0 .b0 .crt .d64 .d81 .prg .tap .t64 .m3u .zip .7z</extension>
+		<platform>pet</platform>
+		<theme>pet</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">vice_xpet</core>
+			</emulator>
+		</emulators>
+		<android>vice_xpet_libretro</android>
+	</system>
+	<system>
+		<name>pico</name>
+		<path>%ROMS%/pico</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sega Pico</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1993</release>
+		<hardware>console</hardware>
+		<extension>.bin .md .zip .7z</extension>
+		<platform>pico</platform>
+		<theme>pico</theme>
+		<group>megadrive</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">genesis_plus_gx</core>
+				<core>genesis_plus_gx_wide</core>
+				<core>picodrive</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro picodrive_libretro blastem_libretro genesis_plus_gx_wide_libretro</android>
+	</system>
+	<system>
+		<name>pokemini</name>
+		<path>%ROMS%/pokemini</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Pokemon Mini</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2001</release>
+		<hardware>portable</hardware>
+		<extension>.min .zip .7z</extension>
+		<platform>pokemini</platform>
+		<theme>pokemini</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">pokemini</core>
+			</emulator>
+		</emulators>
+		<android>pokemini_libretro</android>
+	</system>
+	<system>
+		<name>ports</name>
+		<path>%ROMS%/ports</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Ports</fullname>
+		<manufacturer>Ports</manufacturer>
+		<release>None</release>
+		<hardware>port</hardware>
+		<extension>.sh .squashfs</extension>
+		<platform>pc</platform>
+		<theme>ports</theme>
+		<group>ports</group>
+		<emulators>
+			<emulator name="sh">
+				<core default="true">sh</core>
+			</emulator>
+		</emulators>
+	</system>
+	<system>
+		<name>ps2</name>
+		<path>%ROMS%/ps2</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PlayStation 2</fullname>
+		<manufacturer>Sony</manufacturer>
+		<release>2000</release>
+		<hardware>console</hardware>
+		<extension>.iso .mdf .nrg .bin .img .dump .gz .cso .chd .m3u .elf .ps2x</extension>
+		<platform>ps2</platform>
+		<theme>ps2</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>pcsx2</core>
+				<core incompatible_extensions=".m3u .ps2x">play</core>
+			</emulator>
+			<emulator name="pcsx2">
+				<core default="true" incompatible_extensions=".m3u">pcsx2</core>
+			</emulator>
+		</emulators>
+		<android>pcsx2 armsx2 pcsx2_libretro armsx2_libretro pcee2_libretro play_libretro</android>
+		<android_extension>.iso .mdf .nrg .bin .img .dump .gz .cso .chd .m3u .elf</android_extension>
+	</system>
+	<system>
+		<name>ps3</name>
+		<path>%ROMS%/ps3</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PlayStation 3</fullname>
+		<manufacturer>Sony</manufacturer>
+		<release>2006</release>
+		<hardware>console</hardware>
+		<extension>.ps3 .psn .iso .squashfs .pkg</extension>
+		<platform>ps3</platform>
+		<theme>ps3</theme>
+		<emulators>
+			<emulator name="rpcs3">
+				<core default="true">rpcs3</core>
+			</emulator>
+		</emulators>
+		<android>rpcs3 rpcs3-premium rpcs3_libretro</android>
+	</system>
+	<system>
+		<name>ps4</name>
+		<path>%ROMS%/ps4</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PlayStation 4</fullname>
+		<manufacturer>Sony</manufacturer>
+		<release>2013</release>
+		<hardware>console</hardware>
+		<extension>.ps4</extension>
+		<platform>ps4</platform>
+		<theme>ps4</theme>
+		<emulators>
+			<emulator name="shadps4">
+				<core default="true">shadps4</core>
+			</emulator>
+		</emulators>
+	</system>
+	<system>
+		<name>psp</name>
+		<path>%ROMS%/psp</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PlayStation Portable</fullname>
+		<manufacturer>Sony</manufacturer>
+		<release>2004</release>
+		<hardware>portable</hardware>
+		<extension>.iso .cso .pbp .chd</extension>
+		<platform>psp</platform>
+		<theme>psp</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>ppsspp</core>
+			</emulator>
+			<emulator name="ppsspp">
+				<core default="true">ppsspp</core>
+			</emulator>
+		</emulators>
+		<android>ppsspp ppsspp-gold ppsspp_libretro</android>
+	</system>
+	<system>
+		<name>psvita</name>
+		<path>%ROMS%/psvita</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PlayStation Vita</fullname>
+		<manufacturer>Sony</manufacturer>
+		<release>2012</release>
+		<hardware>portable</hardware>
+		<extension>.zip .psvita</extension>
+		<platform>psvita</platform>
+		<theme>psvita</theme>
+		<emulators>
+			<emulator name="vita3k">
+				<core default="true">vita3k</core>
+			</emulator>
+		</emulators>
+		<android>vita3k vita3k-zx</android>
+	</system>
+	<system>
+		<name>psx</name>
+		<path>%ROMS%/psx</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PlayStation</fullname>
+		<manufacturer>Sony</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.cue .img .mdf .pbp .toc .cbn .m3u .ccd .chd .iso</extension>
+		<platform>psx</platform>
+		<theme>psx</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mednafen_psx</core>
+				<core default="true">pcsx_rearmed</core>
+				<core>swanstation</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".img .mdf .pbp .toc .cbn .m3u .ccd .iso">psx</core>
+			</emulator>
+		</emulators>
+		<android>pcsx_rearmed_libretro mednafen_psx_libretro swanstation_libretro mednafen_psx_hw_libretro riverhorse_libretro</android>
+	</system>
+	<system>
+		<name>pv1000</name>
+		<path>%ROMS%/pv1000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PV-1000</fullname>
+		<manufacturer>Casio</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>pv1000</platform>
+		<theme>pv1000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>pv2000</name>
+		<path>%ROMS%/pv2000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>PV-2000</fullname>
+		<manufacturer>Casio</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.bin .cas .zip .7z</extension>
+		<platform>pv2000</platform>
+		<theme>pv2000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>rx78</name>
+		<path>%ROMS%/rx78</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>RX-78</fullname>
+		<manufacturer>Bandai</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>rx78</platform>
+		<theme>rx78</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>samcoupe</name>
+		<path>%ROMS%/samcoupe</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>SAM Coupé</fullname>
+		<manufacturer>Miles Gordon Technology</manufacturer>
+		<release>1989</release>
+		<hardware>computer</hardware>
+		<extension>.cpm .dsk .sad .mgt .sdf .td0 .sbt .zip</extension>
+		<platform>samcoupe</platform>
+		<theme>samcoupe</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>satellaview</name>
+		<path>%ROMS%/satellaview</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Satellaview</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1995</release>
+		<hardware>console</hardware>
+		<extension>.bs .smc .sfc .zip .7z .squashfs</extension>
+		<platform>satellaview</platform>
+		<theme>satellaview</theme>
+		<group>snes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core>mesen-s</core>
+				<core default="true">snes9x</core>
+			</emulator>
+		</emulators>
+		<android>snes9x_libretro mesen-s_libretro bsnes_libretro bsnes-jg_libretro bsnes2014_accuracy_libretro bsnes2014_balanced_libretro bsnes2014_performance_libretro bsnes_hd_beta_libretro bsnes_mercury_accuracy_libretro bsnes_mercury_balanced_libretro bsnes_mercury_performance_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>saturn</name>
+		<path>%ROMS%/saturn</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Saturn</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.cue .ccd .m3u .chd .iso .zip .mds</extension>
+		<platform>saturn</platform>
+		<theme>saturn</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true" incompatible_extensions=".zip">mednafen_saturn</core>
+				<core>kronos</core>
+				<core incompatible_extensions=".m3u">yabasanshiro</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".ccd .m3u .iso .zip .mds">saturn</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_saturn_libretro yabasanshiro_libretro yabause_libretro</android>
+	</system>
+	<system>
+		<name>sc3000</name>
+		<path>%ROMS%/sc3000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>SC-3000</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.bin .sg .wav .cas .bit .zip .7z</extension>
+		<platform>sc-3000</platform>
+		<theme>sc-3000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".bin .wav .cas .bit .7z">sg1000</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>scummvm</name>
+		<path>%ROMS%/scummvm</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>ScummVM</fullname>
+		<manufacturer>LucasArts</manufacturer>
+		<release>1987</release>
+		<hardware>computer</hardware>
+		<extension>.scummvm .squashfs</extension>
+		<platform>scummvm</platform>
+		<theme>scummvm</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>scummvm</core>
+			</emulator>
+			<emulator name="scummvm">
+				<core default="true">scummvm</core>
+			</emulator>
+		</emulators>
+		<android>scummvm_libretro scummvm</android>
+		<android_extension>.scummvm .svm .squashfs</android_extension>
+	</system>
+	<system>
+		<name>scv</name>
+		<path>%ROMS%/scv</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super Cassette Vision</fullname>
+		<manufacturer>Epoch</manufacturer>
+		<release>1984</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .0</extension>
+		<platform>scv</platform>
+		<theme>scv</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">emuscv</core>
+			</emulator>
+		</emulators>
+		<android>emuscv_libretro</android>
+	</system>
+	<system>
+		<name>sega32x</name>
+		<path>%ROMS%/sega32x</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>32x</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.32x .chd .smd .bin .md .zip .7z</extension>
+		<platform>sega32x</platform>
+		<theme>sega32x</theme>
+		<group>megadrive</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">picodrive</core>
+			</emulator>
+			<emulator name="ares">
+				<core>megadrive</core>
+			</emulator>
+		</emulators>
+		<android>picodrive_libretro blastem_libretro</android>
+	</system>
+	<system>
+		<name>segaai</name>
+		<path>%ROMS%/segaai</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sega AI Computer</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1986</release>
+		<hardware>computer</hardware>
+		<extension>.bin .wav .flac .cas .zip .7z</extension>
+		<platform>segaai</platform>
+		<theme>segaai</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>sg1000</name>
+		<path>%ROMS%/sg1000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>SG-1000</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.bin .sg .zip .7z</extension>
+		<platform>sg-1000</platform>
+		<theme>sg-1000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>gearsystem</core>
+				<core default="true">genesis_plus_gx</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".bin .7z">sg1000</core>
+			</emulator>
+		</emulators>
+		<android>genesis_plus_gx_libretro gearsystem_libretro blastem_libretro bluemsx_libretro genesis_plus_gx_wide_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>sgb</name>
+		<path>%ROMS%/sgb</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super Game Boy</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.gb .gbc .zip .7z</extension>
+		<platform>sgb</platform>
+		<theme>sgb</theme>
+		<group>snes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mesen-s</core>
+				<core>mgba</core>
+			</emulator>
+		</emulators>
+		<android>mesen-s_libretro mgba_libretro gearboy_libretro mesen2_libretro sameboy_libretro vbam_libretro</android>
+	</system>
+	<system>
+		<name>sgb-msu1</name>
+		<path>%ROMS%/sgb-msu1</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super Game Boy MSU1</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1994</release>
+		<hardware>console</hardware>
+		<extension>.gb .gbc .zip .7z .squashfs</extension>
+		<platform>sgb-msu1</platform>
+		<theme>sgb-msu1</theme>
+		<group>snes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">bsnes</core>
+				<core>bsnes_hd_beta</core>
+			</emulator>
+		</emulators>
+		<android>bsnes_libretro bsnes_hd_beta_libretro</android>
+	</system>
+	<system>
+		<name>snes</name>
+		<path>%ROMS%/snes</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super Nintendo Entertainment System</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1990</release>
+		<hardware>console</hardware>
+		<extension>.smc .fig .sfc .gd3 .gd7 .dx2 .bsx .swc .zip .7z</extension>
+		<platform>snes</platform>
+		<theme>snes</theme>
+		<group>snes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core>bsnes2014_accuracy</core>
+				<core>bsnes2014_balanced</core>
+				<core>bsnes2014_performance</core>
+				<core>bsnes_cplusplus98</core>
+				<core>bsnes_hd_beta</core>
+				<core>bsnes-jg</core>
+				<core>bsnes</core>
+				<core>bsnes_mercury_accuracy</core>
+				<core>bsnes_mercury_balanced</core>
+				<core>bsnes_mercury_performance</core>
+				<core>mesen-s</core>
+				<core>snes9x</core>
+				<core>snes9x2002</core>
+				<core>snes9x2005</core>
+				<core>snes9x2005_plus</core>
+				<core>snes9x2010</core>
+			</emulator>
+			<emulator name="ares">
+				<core default="true">snes</core>
+			</emulator>
+		</emulators>
+		<android>snes9x_libretro bsnes_libretro mesen-s_libretro snes9x2005_libretro snes9x2010_libretro bsnes-jg_libretro bsnes2014_accuracy_libretro bsnes2014_balanced_libretro bsnes2014_performance_libretro bsnes_cplusplus98_libretro bsnes_hd_beta_libretro bsnes_mercury_accuracy_libretro bsnes_mercury_balanced_libretro bsnes_mercury_performance_libretro mednafen_snes_libretro mednafen_supafaust_libretro mesen2_libretro snes9x2002_libretro snes9x2005_plus_libretro</android>
+	</system>
+	<system>
+		<name>snes-msu1</name>
+		<path>%ROMS%/snes-msu1</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super Disc System (MSU1)</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1991</release>
+		<hardware>console</hardware>
+		<extension>.smc .sfc .squashfs</extension>
+		<platform>snes-msu1</platform>
+		<theme>snes-msu1</theme>
+		<group>snes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core>bsnes</core>
+				<core>bsnes_hd_beta</core>
+				<core default="true">snes9x</core>
+			</emulator>
+		</emulators>
+		<android>snes9x_libretro bsnes_libretro bsnes_hd_beta_libretro</android>
+	</system>
+	<system>
+		<name>socrates</name>
+		<path>%ROMS%/socrates</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Socrates</fullname>
+		<manufacturer>VTech</manufacturer>
+		<release>1988</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>socrates</platform>
+		<theme>socrates</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>spectravideo</name>
+		<path>%ROMS%/spectravideo</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Spectravideo SV-328</fullname>
+		<manufacturer>Spectravideo</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.zip .7z .cas</extension>
+		<platform>spectravideo</platform>
+		<theme>spectravideo</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">bluemsx</core>
+			</emulator>
+		</emulators>
+		<android>bluemsx_libretro</android>
+	</system>
+	<system>
+		<name>sufami</name>
+		<path>%ROMS%/sufami</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>SuFami Turbo</fullname>
+		<manufacturer>Bandai</manufacturer>
+		<release>1996</release>
+		<hardware>console</hardware>
+		<extension>.st .fig .bs .smc .sfc .zip .7z</extension>
+		<platform>sufami</platform>
+		<theme>sufami</theme>
+		<group>snes</group>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">snes9x</core>
+			</emulator>
+		</emulators>
+		<android>snes9x_libretro bsnes-jg_libretro bsnes2014_accuracy_libretro bsnes2014_balanced_libretro bsnes2014_performance_libretro bsnes_mercury_accuracy_libretro bsnes_mercury_balanced_libretro bsnes_mercury_performance_libretro mednafen_snes_libretro</android>
+	</system>
+	<system>
+		<name>supergrafx</name>
+		<path>%ROMS%/supergrafx</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Supergrafx</fullname>
+		<manufacturer>NEC</manufacturer>
+		<release>1989</release>
+		<hardware>console</hardware>
+		<extension>.pce .sgx .cue .ccd .chd .zip .7z</extension>
+		<platform>supergrafx</platform>
+		<theme>supergrafx</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_supergrafx</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".pce .cue .ccd .chd .7z">pcengine</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_supergrafx_libretro geargrafx_libretro mednafen_pce_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>supervision</name>
+		<path>%ROMS%/supervision</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Supervision</fullname>
+		<manufacturer>Watara</manufacturer>
+		<release>1992</release>
+		<hardware>portable</hardware>
+		<extension>.sv .zip .7z</extension>
+		<platform>supervision</platform>
+		<theme>supervision</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">potator</core>
+			</emulator>
+		</emulators>
+		<android>potator_libretro</android>
+	</system>
+	<system>
+		<name>supracan</name>
+		<path>%ROMS%/supracan</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super ACan</fullname>
+		<manufacturer>Funtech Entertainment</manufacturer>
+		<release>1995</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>supracan</platform>
+		<theme>supracan</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro funacan_libretro</android>
+	</system>
+	<system>
+		<name>sv8000</name>
+		<path>%ROMS%/sv8000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Super Vision 8000</fullname>
+		<manufacturer>Bandai</manufacturer>
+		<release>1979</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>sv8000</platform>
+		<theme>sv8000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>switch</name>
+		<path>%ROMS%/switch</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Nintendo Switch</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2017</release>
+		<hardware>console</hardware>
+		<extension>.nro .NRO .xci .XCI .xcz .XCZ .nsp .NSP .nsz .NSZ</extension>
+		<platform>switch</platform>
+		<theme>switch</theme>
+		<emulators>
+			<emulator name="eden-emu">
+				<core default="true">eden-emu</core>
+			</emulator>
+			<emulator name="ryujinx-emu">
+				<core>ryujinx-emu</core>
+			</emulator>
+		</emulators>
+		<android>eden-emu eden-legacy</android>
+	</system>
+	<system>
+		<name>symbian</name>
+		<path>%ROMS%/symbian</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Symbian</fullname>
+		<manufacturer>Symbian Ltd.</manufacturer>
+		<release>1997</release>
+		<hardware>portable</hardware>
+		<extension>.json</extension>
+		<platform>ngage</platform>
+		<theme>symbian</theme>
+		<android>eka2l1</android>
+	</system>
+	<system>
+		<name>systemsp</name>
+		<path>%ROMS%/systemsp</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sega System SP</fullname>
+		<manufacturer>Sega</manufacturer>
+		<release>2004</release>
+		<hardware>arcade</hardware>
+		<extension>.lst .bin .dat .zip .7z</extension>
+		<platform>systemsp arcade</platform>
+		<theme>systemsp</theme>
+		<emulators>
+			<emulator name="flycast">
+				<core>flycast</core>
+			</emulator>
+			<emulator name="libretro">
+				<core default="true">flycast</core>
+			</emulator>
+		</emulators>
+		<android>flycast_libretro flycast</android>
+	</system>
+	<system>
+		<name>thomson</name>
+		<path>%ROMS%/thomson</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Thomson - MO/TO (Theodore)</fullname>
+		<manufacturer>Thomson</manufacturer>
+		<release>1984</release>
+		<hardware>computer</hardware>
+		<extension>.fd .sap .k7 .m7 .m5 .rom .zip</extension>
+		<platform>thomson</platform>
+		<theme>thomson</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">theodore</core>
+			</emulator>
+		</emulators>
+		<android>theodore_libretro</android>
+	</system>
+	<system>
+		<name>ti99</name>
+		<path>%ROMS%/ti99</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>TI-99</fullname>
+		<manufacturer>Texas Instruments</manufacturer>
+		<release>1981</release>
+		<hardware>computer</hardware>
+		<extension>.rpk .wav .zip .7z</extension>
+		<platform>ti99</platform>
+		<theme>ti99</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>triforce</name>
+		<path>%ROMS%/triforce</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Triforce</fullname>
+		<manufacturer>Namco, Sega, Nintendo</manufacturer>
+		<release>2003</release>
+		<hardware>arcade</hardware>
+		<extension>.gcm .iso .gcz .ciso .wbfs .elf .dol .m3u</extension>
+		<platform>triforce arcade</platform>
+		<theme>triforce</theme>
+		<emulators>
+			<emulator name="dolphin">
+				<core default="true">dolphin</core>
+			</emulator>
+		</emulators>
+		<android>dolphin</android>
+	</system>
+	<system>
+		<name>trs80</name>
+		<path>%ROMS%/trs80</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>TRS-80</fullname>
+		<manufacturer>Tandy Radio Shack</manufacturer>
+		<release>1977</release>
+		<hardware>computer</hardware>
+		<extension>.cmd .cas .dsk .dmk .bas .wav .zip .7z</extension>
+		<platform>trs80</platform>
+		<theme>trs80</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>tutor</name>
+		<path>%ROMS%/tutor</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Tutor</fullname>
+		<manufacturer>Tomy</manufacturer>
+		<release>1983</release>
+		<hardware>computer</hardware>
+		<extension>.bin .wav .zip .7z</extension>
+		<platform>tutor</platform>
+		<theme>tutor</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>uzebox</name>
+		<path>%ROMS%/uzebox</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Uzebox</fullname>
+		<manufacturer>Atmel</manufacturer>
+		<release>2008</release>
+		<hardware>console</hardware>
+		<extension>.uze .bin .zip</extension>
+		<platform>uzebox</platform>
+		<theme>uzebox</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+				<core default="true" incompatible_extensions=".bin .zip">uzem</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>uzem_libretro mamemess_libretro</android>
+	</system>
+	<system>
+		<name>vc4000</name>
+		<path>%ROMS%/vc4000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>VC 4000</fullname>
+		<manufacturer>Interton</manufacturer>
+		<release>1978</release>
+		<hardware>console</hardware>
+		<extension>.bin .rom .pgm .tvc .zip .7z</extension>
+		<platform>vc4000</platform>
+		<theme>vc4000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro amiarcadia_libretro</android>
+	</system>
+	<system>
+		<name>vectrex</name>
+		<path>%ROMS%/vectrex</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Vectrex</fullname>
+		<manufacturer>MB</manufacturer>
+		<release>1982</release>
+		<hardware>console</hardware>
+		<extension>.bin .gam .vec .zip .7z</extension>
+		<platform>vectrex</platform>
+		<theme>vectrex</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">vecx</core>
+			</emulator>
+			<emulator name="mame">
+				<core>mame</core>
+			</emulator>
+		</emulators>
+		<android>vecx_libretro mamemess_libretro</android>
+	</system>
+	<system>
+		<name>videopacplus</name>
+		<path>%ROMS%/videopacplus</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Videopac+ G7400</fullname>
+		<manufacturer>Philips</manufacturer>
+		<release>1983</release>
+		<hardware>console</hardware>
+		<extension>.bin .zip .7z</extension>
+		<platform>videopac</platform>
+		<theme>videopacplus</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">o2em</core>
+			</emulator>
+		</emulators>
+		<android>o2em_libretro</android>
+	</system>
+	<system>
+		<name>virtualboy</name>
+		<path>%ROMS%/virtualboy</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Virtual Boy</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>1995</release>
+		<hardware>console</hardware>
+		<extension>.vb .zip .7z</extension>
+		<platform>virtualboy</platform>
+		<theme>virtualboy</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_vb</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_vb_libretro</android>
+	</system>
+	<system>
+		<name>vis</name>
+		<path>%ROMS%/vis</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Tandy Video Information System</fullname>
+		<manufacturer>Tandy / Memorex</manufacturer>
+		<release>1992</release>
+		<hardware>computer</hardware>
+		<extension>.chd .cue .toc .nrg .gdi .iso .cdr</extension>
+		<platform>vis</platform>
+		<theme>vis</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>vsmile</name>
+		<path>%ROMS%/vsmile</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>V.Smile</fullname>
+		<manufacturer>VTech</manufacturer>
+		<release>2005</release>
+		<hardware>console</hardware>
+		<extension>.u1 .u3 .bin .zip .7z</extension>
+		<platform>vsmile</platform>
+		<theme>vsmile</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>wii</name>
+		<path>%ROMS%/wii</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Wii</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2006</release>
+		<hardware>console</hardware>
+		<extension>.gcm .iso .gcz .ciso .wbfs .wad .rvz .elf .dol .m3u .json .wiix</extension>
+		<platform>wii</platform>
+		<theme>wii</theme>
+		<emulators>
+			<emulator name="dolphin">
+				<core default="true">dolphin</core>
+			</emulator>
+			<emulator name="libretro">
+				<core>dolphin</core>
+			</emulator>
+		</emulators>
+		<android>dolphin dolphin_libretro</android>
+		<android_extension>.gcm .iso .gcz .ciso .wbfs .wad .rvz .elf .dol .m3u .json</android_extension>
+	</system>
+	<system>
+		<name>wiiu</name>
+		<path>%ROMS%/wiiu</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Wii U</fullname>
+		<manufacturer>Nintendo</manufacturer>
+		<release>2012</release>
+		<hardware>console</hardware>
+		<extension>.wua .wup .wud .wux .rpx .squashfs .wuhb</extension>
+		<platform>wiiu</platform>
+		<theme>wiiu</theme>
+		<emulators>
+			<emulator name="cemu">
+				<core default="true">cemu</core>
+			</emulator>
+		</emulators>
+		<android>cemu cemu-alt cemu_libretro</android>
+	</system>
+	<system>
+		<name>windows</name>
+		<path>%ROMS%/windows</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Windows</fullname>
+		<group>pcgames</group>
+		<manufacturer>Microsoft</manufacturer>
+		<release>1992</release>
+		<hardware>computer</hardware>
+		<extension>.pc .wine .exe .wsquashfs .wtgz</extension>
+		<platform>windows</platform>
+		<theme>windows</theme>
+		<emulators>
+			<emulator name="umu">
+				<core default="true">umu</core>
+			</emulator>
+		</emulators>
+		<android>winlator winlator-ludashi winlator-vanilla winnative</android>
+		<android_extension>.desktop</android_extension>
+	</system>
+	<system>
+		<name>windows_installers</name>
+		<path>%ROMS%/windows_installers</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Windows installers</fullname>
+		<group>pcgames</group>
+		<manufacturer>Microsoft</manufacturer>
+		<release>1992</release>
+		<hardware>computer</hardware>
+		<extension>.exe .msi .iso</extension>
+		<platform>windows</platform>
+		<theme>windows_installers</theme>
+		<emulators>
+			<emulator name="umu">
+				<core default="true">umu</core>
+			</emulator>
+		</emulators>
+	</system>
+	<system>
+		<name>wswan</name>
+		<path>%ROMS%/wswan</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>WonderSwan</fullname>
+		<manufacturer>Bandai</manufacturer>
+		<release>1999</release>
+		<hardware>portable</hardware>
+		<extension>.ws .zip .7z</extension>
+		<platform>wonderswan</platform>
+		<theme>wonderswan</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_wswan</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">wonderswan</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_wswan_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>wswanc</name>
+		<path>%ROMS%/wswanc</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>WonderSwan Color</fullname>
+		<manufacturer>Bandai</manufacturer>
+		<release>2000</release>
+		<hardware>portable</hardware>
+		<extension>.wsc .zip .7z</extension>
+		<platform>wonderswancolor</platform>
+		<theme>wonderswancolor</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">mednafen_wswan</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".7z">wonderswan</core>
+			</emulator>
+		</emulators>
+		<android>mednafen_wswan_libretro mesen2_libretro</android>
+	</system>
+	<system>
+		<name>x1</name>
+		<path>%ROMS%/x1</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp X1</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.dx1 .zip .2d .2hd .tfd .d88 .88d .hdm .xdf .dup .cmd .7z</extension>
+		<platform>x1</platform>
+		<theme>x1</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">x1</core>
+			</emulator>
+		</emulators>
+		<android>x1_libretro</android>
+	</system>
+	<system>
+		<name>x68000</name>
+		<path>%ROMS%/x68000</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Sharp X68000</fullname>
+		<manufacturer>Sharp</manufacturer>
+		<release>1987</release>
+		<hardware>computer</hardware>
+		<extension>.dim .img .d88 .88d .hdm .dup .2hd .xdf .hdf .cmd .m3u .zip .7z</extension>
+		<platform>x68000</platform>
+		<theme>x68000</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">px68k</core>
+			</emulator>
+		</emulators>
+		<android>px68k_libretro</android>
+	</system>
+	<system>
+		<name>xegs</name>
+		<path>%ROMS%/xegs</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>Atari XE Game System</fullname>
+		<manufacturer>Atari</manufacturer>
+		<release>1987</release>
+		<hardware>computer</hardware>
+		<extension>.atr .dsk .xfd .bin .rom .car .zip .7z</extension>
+		<platform>xegs</platform>
+		<theme>xegs</theme>
+		<group>atari8bit</group>
+		<emulators>
+			<emulator name="libretro">
+				<core>mame</core>
+			</emulator>
+			<emulator name="mame">
+				<core default="true">mame</core>
+			</emulator>
+		</emulators>
+		<android>mamemess_libretro</android>
+	</system>
+	<system>
+		<name>zx81</name>
+		<path>%ROMS%/zx81</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>ZX81</fullname>
+		<manufacturer>Sinclair</manufacturer>
+		<release>1981</release>
+		<hardware>computer</hardware>
+		<extension>.tzx .p .zip .7z</extension>
+		<platform>zx81</platform>
+		<theme>zx81</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">81</core>
+			</emulator>
+		</emulators>
+		<android>81_libretro</android>
+	</system>
+	<system>
+		<name>zxspectrum</name>
+		<path>%ROMS%/zxspectrum</path>
+		<command>retrobox-launch %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -gameinfoxml %GAMEINFOXML% -systemname %SYSTEMNAME% -emulator %EMULATOR% -core %CORE%</command>
+		<fullname>ZX Spectrum</fullname>
+		<manufacturer>Sinclair</manufacturer>
+		<release>1982</release>
+		<hardware>computer</hardware>
+		<extension>.tzx .tap .z80 .rzx .scl .trd .dsk .zip .7z</extension>
+		<platform>zxspectrum</platform>
+		<theme>zxspectrum</theme>
+		<emulators>
+			<emulator name="libretro">
+				<core default="true">fuse</core>
+			</emulator>
+			<emulator name="ares">
+				<core incompatible_extensions=".z80 .rzx .scl .trd .dsk .7z">zxspectrum</core>
+			</emulator>
+		</emulators>
+		<android>fuse_libretro ep128emu_core_libretro</android>
+	</system>
+	<types>console portable computer arcade</types>
+	<emulator>
+		<name>armsx2</name>
+		<label>ARMSX2</label>
+		<command>android-am start -n com.armsx2/.MainActivity -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>azahar</name>
+		<label>Azahar</label>
+		<command>android-am start -n org.azahar_emu.azahar/org.citra.citra_emu.activities.EmulationActivity -d %ROMURI% --activity-clear-task --activity-clear-top</command>
+	</emulator>
+	<emulator>
+		<name>cemu-alt</name>
+		<label>Cemu (info.cemu.Cemu)</label>
+		<command>android-am start -n info.cemu.Cemu/info.cemu.Cemu.emulation.EmulationActivity -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>cemu</name>
+		<label>Cemu</label>
+		<command>android-am start -n info.cemu.cemu/info.cemu.cemu.emulation.EmulationActivity -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>dolphin</name>
+		<label>Dolphin</label>
+		<command>android-am start -n org.dolphinemu.dolphinemu/.ui.main.TvMainActivity --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -e AutoStartFile %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>drastic</name>
+		<label>DraStic</label>
+		<command>android-am start -n com.dsemu.drastic/.DraSticActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>eden-emu</name>
+		<label>Eden</label>
+		<command>android-am start -n dev.eden.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity -a android.nfc.action.TECH_DISCOVERED -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>eden-legacy</name>
+		<label>Eden Legacy</label>
+		<command>android-am start -n dev.legacy.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity -a android.nfc.action.TECH_DISCOVERED -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>eka2l1</name>
+		<label>EKA2L1</label>
+		<command>android-am start -n com.github.eka2l1/.emu.EmulatorActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>flycast</name>
+		<label>Flycast</label>
+		<command>android-am start -n com.flycast.emulator/com.flycast.emulator.MainActivity -a android.intent.action.VIEW -d %ROMDOCUMENT% ;; android-am start -n com.flycast.emulator/com.reicast.emulator.MainActivity -a android.intent.action.VIEW -d %ROMDOCUMENT%</command>
+	</emulator>
+	<emulator>
+		<name>j2me-loader</name>
+		<label>J2ME Loader</label>
+		<command>android-am start -n ru.playsoftware.j2meloader/.MainActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>jl-mod</name>
+		<label>JL-Mod</label>
+		<command>android-am start -n ru.woesss.j2meloader/ru.playsoftware.j2meloader.MainActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>joey64</name>
+		<label>Joey64</label>
+		<command>android-am start -n com.joeysretro.joey64/.MainActivity -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<libretro>
+		<command>android-am start --min-version 1767744000 -n com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture -e ROM %ROM% -e LIBRETRO /data/data/com.retroarch.aarch64/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.aarch64/files/retroarch.cfg ;; android-am start -n com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture --activity-clear-task --activity-clear-top -e ROM %ROM% -e QUITFOCUS true -e LIBRETRO /data/data/com.retroarch.aarch64/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.aarch64/files/retroarch.cfg ;; android-am start --min-version 1767744000 -n com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture -e ROM %ROM% -e LIBRETRO /data/data/com.retroarch.ra32/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.ra32/files/retroarch.cfg ;; android-am start -n com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture --activity-clear-task --activity-clear-top -e ROM %ROM% -e QUITFOCUS true -e LIBRETRO /data/data/com.retroarch.ra32/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch.ra32/files/retroarch.cfg ;; android-am start -n com.retroarch/com.retroarch.browser.retroactivity.RetroActivityFuture --activity-clear-task --activity-clear-top -e ROM %ROM% -e QUITFOCUS true -e LIBRETRO /data/data/com.retroarch/cores/%CORE%_libretro_android.so -e CONFIGFILE /storage/emulated/0/Android/data/com.retroarch/files/retroarch.cfg</command>
+	</libretro>
+	<apk package="com.retroarch.aarch64" name="RetroArch" abi="arm64-v8a">https://buildbot.libretro.com/nightly/android/RetroArch_aarch64.apk</apk>
+	<apk package="com.retroarch.ra32" name="RetroArch" abi="armeabi-v7a">https://buildbot.libretro.com/nightly/android/RetroArch_ra32.apk</apk>
+	<apk package="com.retroarch" name="RetroArch">https://buildbot.libretro.com/nightly/android/RetroArch.apk</apk>
+	<emulator>
+		<name>lime3ds</name>
+		<label>Lime3DS</label>
+		<command>android-am start -n io.github.lime3ds.android/org.citra.citra_emu.activities.EmulationActivity -d %ROMURI% --activity-clear-task --activity-clear-top</command>
+	</emulator>
+	<emulator>
+		<name>melonds</name>
+		<label>melonDS</label>
+		<command>android-am start -n me.magnum.melonds/.ui.emulator.EmulatorActivity -a me.magnum.melonds.LAUNCH_ROM -e uri %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>melondualds</name>
+		<label>melonDualDS</label>
+		<command>android-am start -n me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity -a me.magnum.melonds.LAUNCH_ROM -e uri %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>mupen64plus-amazon</name>
+		<label>M64Plus FZ Amazon</label>
+		<command>android-am start -n org.mupen64plusae.v3.fzurita.amazon/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>mupen64plus-pro</name>
+		<label>M64Plus FZ Pro</label>
+		<command>android-am start -n org.mupen64plusae.v3.fzurita.pro/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>mupen64plus</name>
+		<label>M64Plus FZ</label>
+		<command>android-am start -n org.mupen64plusae.v3.fzurita/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>pcsx2</name>
+		<label>NetherSX2</label>
+		<command>android-am start -n xyz.aethersx2.android/.EmulationActivity -a android.intent.action.MAIN --activity-clear-task --activity-clear-top -e bootPath %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>ppsspp-gold</name>
+		<label>PPSSPP Gold</label>
+		<command>android-am start -n org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>ppsspp</name>
+		<label>PPSSPP</label>
+		<command>android-am start -n org.ppsspp.ppsspp/.PpssppActivity -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>redream</name>
+		<label>Redream</label>
+		<command>android-am start -n io.recompiled.redream/.MainActivity -a android.intent.action.VIEW -d %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>rpcs3-premium</name>
+		<label>aPS3e Premium</label>
+		<command>android-am start -n aenu.aps3e.premium/aenu.aps3e.EmulatorActivity -a aenu.intent.action.APS3E -e iso_uri %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>rpcs3</name>
+		<label>aPS3e</label>
+		<command>android-am start -n aenu.aps3e/aenu.aps3e.EmulatorActivity -a aenu.intent.action.APS3E -e iso_uri %ROMURI%</command>
+	</emulator>
+	<emulator>
+		<name>scummvm</name>
+		<label>ScummVM</label>
+		<command>android-am start -n org.scummvm.scummvm/.SplashActivity -a android.intent.action.MAIN -d scummvm:%ROMTARGET% --activity-clear-task --activity-clear-top</command>
+	</emulator>
+	<emulator>
+		<name>vita3k-zx</name>
+		<label>Vita3K ZX</label>
+		<command>android-am start -n org.vita3k.emulator.ikhoeyZX/org.vita3k.emulator.Emulator --esa AppStartParameters -r,%TITLEID%</command>
+	</emulator>
+	<emulator>
+		<name>vita3k</name>
+		<label>Vita3K</label>
+		<command>android-am start -n org.vita3k.emulator/.Emulator --esa AppStartParameters -r,%TITLEID%</command>
+	</emulator>
+	<emulator>
+		<name>winlator-ludashi</name>
+		<label>Winlator Ludashi</label>
+		<command>android-am start -n com.ludashi.benchmark/com.winlator.cmod.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%</command>
+	</emulator>
+	<emulator>
+		<name>winlator-vanilla</name>
+		<label>Winlator Vanilla</label>
+		<command>android-am start -n com.winlator.vanilla/com.winlator.cmod.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%</command>
+	</emulator>
+	<emulator>
+		<name>winlator</name>
+		<label>Winlator Cmod</label>
+		<command>android-am start -n com.winlator.cmod/.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%</command>
+	</emulator>
+	<emulator>
+		<name>winnative</name>
+		<label>WinNative</label>
+		<command>android-am start -n com.winnative.cmod/com.winlator.cmod.runtime.display.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%</command>
+	</emulator>
+</systemList>
