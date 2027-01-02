@@ -9,15 +9,13 @@ file whose first line is ``command = argument``. Two commands exist there:
   package would run arbitrary code as the user, and the packages that need it
   (settings of batocera's own services) have no use on a desktop.
 
-The entries are sent to EmulationStation's web service, or, if it is not
-running, edited in the ``gamelist.xml`` of the system.
+The entries are edited in the ``gamelist.xml`` of the system. If RetroStation is
+running it asks to read the lists again when the store is done.
 """
 
 from __future__ import annotations
 
 import logging
-import urllib.error
-import urllib.request
 import xml.etree.ElementTree as ET
 from typing import TYPE_CHECKING, Final, Literal
 
@@ -31,8 +29,6 @@ if TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 
-ES_SERVICE: Final = "http://127.0.0.1:1234"
-_SERVICE_TIMEOUT: Final = 5
 _ROOT_TAGS: Final = ("gameList", "gamelist", "game")
 
 Mode = Literal["install", "uninstall"]
@@ -51,28 +47,6 @@ def _games(rest: str) -> list[ET.Element]:
     if root.tag not in _ROOT_TAGS:
         raise ValueError(f"unexpected root element <{root.tag}>")
     return [root] if root.tag == "game" else list(root.iter("game"))
-
-
-def _call_service(system: str, games: list[ET.Element], mode: Mode) -> bool:
-    """Ask EmulationStation to add or remove the games; False if it is not there."""
-    endpoint = "addgames" if mode == "install" else "removegames"
-    container = ET.Element("gameList")
-    container.extend(games)
-    request = urllib.request.Request(  # noqa: S310
-        f"{ES_SERVICE}/{endpoint}/{system}",
-        data=ET.tostring(container),
-        headers={"Content-type": "application/x-www-form-urlencoded"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=_SERVICE_TIMEOUT):  # noqa: S310
-            return True
-    except urllib.error.HTTPError as error:
-        # it answered, so it is running: do not edit the file under its feet
-        _logger.warning("EmulationStation did not take the games of %s: %s", system, error)
-        return True
-    except OSError:
-        return False
 
 
 def _edit_file(path: Path, games: list[ET.Element], mode: Mode) -> None:
@@ -99,7 +73,9 @@ def _edit_file(path: Path, games: list[ET.Element], mode: Mode) -> None:
                 root.remove(present[game_path])
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(path, encoding="utf-8", xml_declaration=True)
+    temporary = path.with_name(f"{path.name}.tmp")  # RetroStation may be reading it
+    tree.write(temporary, encoding="utf-8", xml_declaration=True)
+    temporary.replace(path)
 
 
 def apply(text: str, mode: Mode, roms_dir: Path = ROMS) -> bool:
@@ -108,7 +84,7 @@ def apply(text: str, mode: Mode, roms_dir: Path = ROMS) -> bool:
     Args:
         text: The content of the batoexec file.
         mode: Whether the package is being installed or removed.
-        roms_dir: The ROMs directory, for the fallback of editing the file.
+        roms_dir: The ROMs directory.
 
     Returns:
         Whether the file was understood and applied.
@@ -130,6 +106,5 @@ def apply(text: str, mode: Mode, roms_dir: Path = ROMS) -> bool:
         _logger.warning("ignoring a malformed gamelist for %s: %s", argument, error)
         return False
 
-    if not _call_service(argument, games, mode):
-        _edit_file(gamelist_path(roms_dir / argument), games, mode)
+    _edit_file(gamelist_path(roms_dir / argument), games, mode)
     return True
