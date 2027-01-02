@@ -1,9 +1,7 @@
 """The systems: what ``systems/<maker>/<system>.yaml`` says of each one.
 
-This is the only reader of those files. A system is known by the name of its
-file, wherever it is in the folder, and the file of a higher layer
-(``/etc/retrobox``, then ``~/.config/retrobox``) is merged over the shipped one:
-it only needs the keys that change, and ``null`` takes a key out::
+They are read by ``definitions.py``: the file of a higher layer only needs the
+keys that change, and ``null`` takes a key out::
 
     snes:
       default: libretro/snes9x   # what runs its games: emulator/core
@@ -20,58 +18,23 @@ it only needs the keys that change, and ``null`` takes a key out::
       deleted: true            # the system is not there (without the file it is again as it came)
 
 What is of Android is for RetroStation (see ``dev/make_catalog.py``), and its
-emulators are in ``share/android/emulators.yaml``. Retrobox does not use it, but
+emulators are in ``emulator_defs``, as the others. Retrobox does not use it, but
 the files of the user are the same there (in ``systems`` of its data folder).
 """
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any, Final
 
-import yaml
-
+from retrobox.definitions import Definition as System
+from retrobox.definitions import load, load_all, merge, read_file
+from retrobox.emulators import deleted_emulators
 from retrobox.paths import IGNORED_SYSTEMS, layered_dirs
 
-try:
-    _Loader = yaml.CSafeLoader
-except AttributeError:  # PyYAML built without libyaml
-    _Loader = yaml.SafeLoader  # type: ignore[misc]
-
-_logger = logging.getLogger(__name__)
-
-System = dict[str, Any]
-
+_KIND: Final = "systems"
 _DEFAULT_OPTIONS: Final = "defaults.yml"
-
-
-def _merge(base: System, over: Mapping[str, Any]) -> System:
-    """``base`` with ``over`` on it: the mappings are joined and None takes a key out."""
-    merged = dict(base)
-    for key, value in over.items():
-        if value is None:
-            merged.pop(key, None)
-        elif isinstance(value, Mapping):
-            inner = merged.get(key)
-            merged[key] = _merge(inner if isinstance(inner, dict) else {}, value)
-        else:
-            merged[key] = value
-    return merged
-
-
-def _read(path: Path, key: str) -> System:
-    """What a file says under ``key``, its only one (empty, with an error, if it is wrong)."""
-    try:
-        data = yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)
-    except (OSError, yaml.YAMLError) as error:
-        _logger.error("Could not read %s: %s", path, error)
-        return {}
-    if not isinstance(data, dict) or not isinstance(data.get(key), dict):
-        _logger.error("Ignoring %s: it has to be a mapping under '%s'", path, key)
-        return {}
-    return data[key]
 
 
 def load_system(name: str, folders: Iterable[Path] | None = None) -> System:
@@ -81,32 +44,38 @@ def load_system(name: str, folders: Iterable[Path] | None = None) -> System:
         name: The system's name.
         folders: Where to look, lowest priority first (None: ``systems`` of every layer).
     """
-    system: System = {}
-    for folder in layered_dirs("systems") if folders is None else folders:
-        for path in sorted(folder.rglob(f"{name}.yaml")):
-            system = _merge(system, _read(path, name))
-    return system
+    return load(_KIND, name, folders)
 
 
 def load_systems(
     folders: Iterable[Path] | None = None, *, ignored: bool = False
 ) -> dict[str, System]:
-    """Every system by name, in the order of the shipped folders, without the deleted ones.
+    """Every system by name, without the deleted ones, nor the deleted emulators in them.
 
     Args:
         folders: Where to look, lowest priority first (None: ``systems`` of every layer).
         ignored: Whether to include the ones of ``[core] ignore_systems``.
     """
-    systems: dict[str, System] = {}
-    for folder in layered_dirs("systems") if folders is None else folders:
-        for path in sorted(folder.rglob("*.yaml")):
-            name = path.stem
-            if ignored or name.lower() not in IGNORED_SYSTEMS:
-                systems[name] = _merge(systems.get(name, {}), _read(path, name))
-    return {
-        name: system for name, system in systems.items()
-        if system and not system.get("deleted")
+    gone = deleted_emulators()
+    systems = {
+        name: _without(system, gone) for name, system in load_all(_KIND, folders).items()
+        if not system.get("deleted") and (ignored or name.lower() not in IGNORED_SYSTEMS)
     }
+    return {name: system for name, system in systems.items() if system}
+
+
+def _without(system: System, gone: set[str]) -> System:
+    """A system without the emulators and the cores (``<emulator>_<core>``) that are in ``gone``:
+    empty if nothing else plays it."""
+    emulators = system.get("emulators")
+    if not gone or not emulators:
+        return system
+    left = {
+        emulator: {core: value for core, value in cores.items() if f"{emulator}_{core}" not in gone}
+        for emulator, cores in emulators.items() if emulator not in gone
+    }
+    offered = {emulator: cores for emulator, cores in left.items() if cores}
+    return {**system, "emulators": offered} if offered else {}
 
 
 def on_desktop(system: Mapping[str, Any]) -> bool:
@@ -119,7 +88,7 @@ def default_options() -> System:
     options: System = {}
     for folder in layered_dirs("systems"):
         if (path := folder / _DEFAULT_OPTIONS).is_file():
-            options = _merge(options, _read(path, "options"))
+            options = merge(options, read_file(path, "options"))
     return options
 
 

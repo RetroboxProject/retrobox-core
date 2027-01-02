@@ -1,0 +1,20 @@
+pcsx2:
+  # EmulationStation offers RetroAchievements for its games (and hashes them)
+  features:
+    - cheevos
+  sharedFeatures:
+    - power_profile
+    - bezel
+    - bezel_priority
+    - bezel_stretch
+    - hud
+    - hud_corner
+    - hud_custom
+    - bezel.tattoo
+    - bezel.tattoo_corner
+    - bezel.tattoo_file
+    - bezel.resize_tattoo
+    - discordrpc
+  android:
+    label: NetherSX2
+    command: android-am start -n xyz.aethersx2.android/.EmulationActivity -a android.intent.action.MAIN --activity-clear-task --activity-clear-top -e bootPath %ROMURI%

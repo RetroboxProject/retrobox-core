@@ -4,9 +4,6 @@ from __future__ import annotations
 
 import importlib.util
 import xml.etree.ElementTree as ET
-from pathlib import Path
-
-import yaml
 
 from conftest import REPO_ROOT
 
@@ -17,7 +14,7 @@ _SPEC.loader.exec_module(make_catalog)
 
 ROOT = ET.fromstring(make_catalog.build("7"))
 SYSTEMS = {system.findtext("name"): system for system in ROOT.iter("system")}
-EMULATORS = yaml.safe_load(Path(make_catalog.ANDROID).read_text(encoding="utf-8"))["emulators"]
+EMULATORS = set(make_catalog.android_emulators()) - {"libretro"}
 
 
 def test_header() -> None:
@@ -39,7 +36,7 @@ def test_systems() -> None:
 def test_every_emulator_of_android_can_be_started() -> None:
     """Each one is a core of RetroArch or has an entry, and every entry is used."""
     named = set(" ".join(android.text or "" for android in ROOT.iter("android")).split())
-    assert {name for name in named if not name.endswith("_libretro")} == set(EMULATORS)
+    assert {name for name in named if not name.endswith("_libretro")} == EMULATORS
     commands = [element.text or "" for element in ROOT.iter("command")
                 if "android-am" in (element.text or "")]
     assert len(commands) == len(EMULATORS) + 1

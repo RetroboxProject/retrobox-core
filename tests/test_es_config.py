@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from conftest import SHARE_DIR
+from retrobox.definitions import read_file
 from retrobox.configgen.generators import get_generator
 from retrobox.paths import DATA_DIR, ES_FEATURES_CFG, ES_SYSTEMS_CFG, RECORDINGS, SCREENSHOTS
 from retrobox.paths import SHARE_DIR as INSTALLED_SHARE_DIR
@@ -21,10 +22,9 @@ from retrobox.startup.frontend_conf.system_list_generator import (
     generate_es_systems,
 )
 from retrobox.systems import default_emulator, on_desktop
-from retrobox.utils.features_yaml import load_feature_yaml
 
 SYSTEM_FILES = sorted((SHARE_DIR / "systems").rglob("*.yaml"))
-OPTION_FILES = sorted((SHARE_DIR / "emulator_options").glob("*.yaml"))
+EMULATOR_FILES = sorted((SHARE_DIR / "emulator_defs").glob("*.yaml"))
 
 def _load(path: Path) -> tuple[str, dict[str, Any]]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -78,12 +78,10 @@ def test_every_emulator_has_a_generator(emulator: str) -> None:
     assert get_generator(emulator) is not None
 
 
-@pytest.mark.parametrize("path", OPTION_FILES, ids=lambda path: path.stem)
-def test_option_files_load(path: Path) -> None:
-    """Every emulator options file is valid YAML with an emulator name."""
-    data = load_feature_yaml(path.read_text(encoding="utf-8"))
-    assert isinstance(data, dict)
-    assert data.get("emulator_name"), "emulator_name is required"
+@pytest.mark.parametrize("path", EMULATOR_FILES, ids=lambda path: path.stem)
+def test_emulator_files_load(path: Path) -> None:
+    """Every file of emulator_defs says something under its name."""
+    assert read_file(path)
 
 
 @pytest.fixture(name="es_home")
@@ -153,17 +151,17 @@ def test_es_features_warns_about_undefined_shared_features(
 ) -> None:
     """The warning the previous test relies on is really raised (and captured)."""
     del es_home
-    options = tmp_path / "emulator_options"
+    options = tmp_path / "emulator_defs"
     options.mkdir()
     (options / "_global_config.yaml").write_text(
-        (SHARE_DIR / "emulator_options" / "_global_config.yaml").read_text(encoding="utf-8"),
+        (SHARE_DIR / "emulator_defs" / "_global_config.yaml").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
     (options / "fake.yaml").write_text(
-        "emulator_name: fake\nsharedFeatures:\n  - no_such_feature\n", encoding="utf-8"
+        "fake:\n  sharedFeatures:\n  - no_such_feature\n", encoding="utf-8"
     )
     with caplog.at_level(logging.WARNING):
-        generate_es_features(options, output_path=tmp_path / "es_features.cfg")
+        generate_es_features([options], output_path=tmp_path / "es_features.cfg")
     assert any("no_such_feature" in record.getMessage() for record in caplog.records)
 
 

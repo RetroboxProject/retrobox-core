@@ -1,0 +1,4 @@
+eden-legacy:
+  android:
+    label: Eden Legacy
+    command: android-am start -n dev.legacy.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity -a android.nfc.action.TECH_DISCOVERED -d %ROMURI%

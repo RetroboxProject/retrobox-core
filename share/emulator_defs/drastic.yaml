@@ -1,0 +1,4 @@
+drastic:
+  android:
+    label: DraStic
+    command: android-am start -n com.dsemu.drastic/.DraSticActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%

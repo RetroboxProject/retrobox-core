@@ -2,21 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
-import yaml
 
 from retrobox.configgen.generators.libretro.libretro_core_options import (
     fit_screen,
+    load_core_features,
     parse_core_features,
 )
 
 _SIZES_43 = ((320, 240), (640, 480), (960, 720), (1280, 960), (1440, 1080))
-_MUPEN_YAML = (
-    Path(__file__).resolve().parents[1]
-    / "share" / "emulator_options" / "libretro_mupen64plus-next.yaml"
-)
 
 
 @pytest.mark.parametrize(
@@ -53,8 +47,7 @@ def test_auto_follows_the_screen_only_when_asked() -> None:
 
 def test_mupen64plus_next_sizes_stop_at_1080p() -> None:
     """Every render size of mupen64plus_next fits in 1080 lines."""
-    with _MUPEN_YAML.open(encoding="utf-8") as file:
-        features = parse_core_features(yaml.safe_load(file))
+    features = load_core_features("mupen64plus_next")
     sized = [feature for feature in features if feature.screen_sizes]
     assert {feature.option for feature in sized} == {
         "mupen64plus-43screensize", "mupen64plus-169screensize"}

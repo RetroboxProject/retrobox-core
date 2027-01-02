@@ -1,0 +1,4 @@
+ppsspp-gold:
+  android:
+    label: PPSSPP Gold
+    command: android-am start -n org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d %ROMURI%

@@ -1,0 +1,6 @@
+firefox:
+  features:
+    - padtokeyboard
+    - osk
+  sharedFeatures:
+    - web_scale

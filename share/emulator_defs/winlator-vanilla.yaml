@@ -1,0 +1,4 @@
+winlator-vanilla:
+  android:
+    label: Winlator Vanilla
+    command: android-am start -n com.winlator.vanilla/com.winlator.cmod.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%

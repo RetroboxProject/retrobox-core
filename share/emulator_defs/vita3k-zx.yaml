@@ -1,0 +1,4 @@
+vita3k-zx:
+  android:
+    label: Vita3K ZX
+    command: android-am start -n org.vita3k.emulator.ikhoeyZX/org.vita3k.emulator.Emulator --esa AppStartParameters -r,%TITLEID%

@@ -1,0 +1,4 @@
+winlator-ludashi:
+  android:
+    label: Winlator Ludashi
+    command: android-am start -n com.ludashi.benchmark/com.winlator.cmod.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%

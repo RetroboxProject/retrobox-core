@@ -1,8 +1,8 @@
 """Write the catalog of RetroStation: what it reads where there is no Retrobox.
 
 RetroStation does not read YAML, and on Android there is no Python. So what
-``share/systems`` and ``share/android/emulators.yaml`` say is put in one XML
-file, which CI publishes in the branch ``catalog`` each time that it changes::
+``share/systems`` and ``share/emulator_defs`` say is put in one XML file, which
+CI publishes in the branch ``catalog`` each time that it changes::
 
     python3 dev/make_catalog.py catalog.xml
 
@@ -24,21 +24,23 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Final
 
-import yaml
-
 REPO_ROOT: Final = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "lib"))
 
 # pylint: disable=wrong-import-position  # the ones of this checkout
+from retrobox.emulators import load_emulators
 from retrobox.startup.frontend_conf.system_list_generator import append_system, to_pretty_xml
 from retrobox.systems import System, load_systems
 
 FORMAT: Final = 1
 SYSTEMS: Final = REPO_ROOT / "share" / "systems"
-ANDROID: Final = REPO_ROOT / "share" / "android" / "emulators.yaml"
+EMULATORS: Final = REPO_ROOT / "share" / "emulator_defs"
+# What a console can be, as RetroStation offers it
+TYPES: Final = ("console", "portable", "computer", "arcade")
 # What the catalog is made from, for its version
 SOURCES: Final = (
-    "share/systems", "share/android", "dev/make_catalog.py", "lib/retrobox/systems.py",
+    "share/systems", "share/emulator_defs", "dev/make_catalog.py",
+    "lib/retrobox/definitions.py", "lib/retrobox/systems.py", "lib/retrobox/emulators.py",
     "lib/retrobox/startup/frontend_conf/system_list_generator.py",
 )
 RETROBOX_ONLY: Final = frozenset({"steam", "lutris", "heroic"})
@@ -71,18 +73,24 @@ def _command(value: str | list[str]) -> str:
     return value if isinstance(value, str) else " ;; ".join(value)
 
 
-def _append_android(root: ET.Element, android: dict[str, Any]) -> None:
-    """Append the emulators of Android."""
-    ET.SubElement(root, "types").text = " ".join(android["types"])
-    ET.SubElement(ET.SubElement(root, "libretro"), "command").text = _command(android["libretro"])
-    for package, apk in android["apks"].items():
-        attributes = {key: value for key, value in apk.items() if key != "url"}
-        ET.SubElement(root, "apk", package=package, **attributes).text = apk["url"]
-    for name, emulator in android["emulators"].items():
-        node = ET.SubElement(root, "emulator")
-        ET.SubElement(node, "name").text = name
-        ET.SubElement(node, "label").text = emulator["label"]
+def android_emulators() -> dict[str, dict[str, Any]]:
+    """What the emulators of Android say of it, by name."""
+    emulators = load_emulators([EMULATORS])
+    return {name: emulators[name]["android"] for name in emulators if "android" in emulators[name]}
+
+
+def _append_android(root: ET.Element, emulators: dict[str, dict[str, Any]]) -> None:
+    """Append the emulators of Android: the one of libretro is for all its cores."""
+    ET.SubElement(root, "types").text = " ".join(TYPES)
+    for name, emulator in emulators.items():
+        node = ET.SubElement(root, name if name == "libretro" else "emulator")
+        if name != "libretro":
+            ET.SubElement(node, "name").text = name
+            ET.SubElement(node, "label").text = emulator["label"]
         ET.SubElement(node, "command").text = _command(emulator["command"])
+        for package, apk in emulator.get("apks", {}).items():
+            attributes = {key: value for key, value in apk.items() if key != "url"}
+            ET.SubElement(root, "apk", package=package, **attributes).text = apk["url"]
 
 
 def build(version: str) -> str:
@@ -93,7 +101,7 @@ def build(version: str) -> str:
         for key in ("android", "android_extension"):
             if key in system:
                 ET.SubElement(node, key).text = " ".join(system[key])
-    _append_android(root, yaml.safe_load(ANDROID.read_text(encoding="utf-8")))
+    _append_android(root, android_emulators())
     return to_pretty_xml(root) + "\n"
 
 

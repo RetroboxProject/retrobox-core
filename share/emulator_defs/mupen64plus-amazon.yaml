@@ -1,0 +1,4 @@
+mupen64plus-amazon:
+  android:
+    label: M64Plus FZ Amazon
+    command: android-am start -n org.mupen64plusae.v3.fzurita.amazon/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%

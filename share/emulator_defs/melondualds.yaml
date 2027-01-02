@@ -1,0 +1,4 @@
+melondualds:
+  android:
+    label: melonDualDS
+    command: android-am start -n me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity -a me.magnum.melonds.LAUNCH_ROM -e uri %ROMURI%

@@ -1,0 +1,390 @@
+_global_config:
+  vocabulary:
+    groups: [GENERAL, CONTROLS, ADVANCED OPTIONS]
+    submenus:
+      GENERAL: [SCREEN, DECORATIONS, SHADERS, AUDIO, EMULATION, AI GAME TRANSLATION]
+      CONTROLS: [CONTROLLERS, PORT 1, PORT 2, PORT 3, PORT 4, PORT 5, PORT 6, PORT 7, PORT 8, WHEELS]
+      ADVANCED OPTIONS: [PERFORMANCE]
+    # every emulator is checked, but the exempt ones (a name outside the vocabulary logs a warning)
+    enforce: all
+    exempt: []
+  groups:
+    GENERAL:
+      submenus:
+        SHADERS:
+          - name: SHADER SET
+            value: shaderset
+            description: ""
+            preset: shaderset
+          - name: SMOOTH GAMES (BILINEAR FILTERING)
+            value: smooth
+            description: Disabled if using a shader set or the output display matches the game's resolution.
+            choices:
+              - name: On
+                value: 1
+              - name: Off
+                value: 0
+        SCREEN:
+          - name: INTEGER SCALING (PIXEL PERFECT)
+            value: integerscale
+            description: Only increase the image size in integer multiples.
+            choices:
+              - name: On
+                value: 1
+              - name: Off
+                value: 0
+        DECORATIONS:
+          - name: DECORATION SET
+            value: bezel
+            description: ""
+            preset: bezel
+          - name: BEZEL PRIORITY
+            value: bezel_priority
+            description: Which bezel goes first in the games that have one downloaded by the scraper. It needs a decoration set.
+            choices:
+              - name: Downloaded for the game (Default)
+                value: scraped
+              - name: Decoration set
+                value: set
+          - name: "STRETCH BEZELS (4K & ULTRAWIDE)"
+            value: bezel_stretch
+            description: >-
+              On by default: a bezel made for another aspect ratio is stretched or narrowed to the screen. Off: it is padded with black, or not shown. A bezel made for the screen's ratio (e.g. megadrive_16_10.png) is always preferred.
+            choices:
+              - name: On
+                value: 1
+              - name: Off
+                value: 0
+          - name: HEADS-UP DISPLAY
+            value: hud
+            description: Show context-sensitive info over the game.
+            choices:
+              - name: None
+                value: none
+              - name: Game info/art
+                value: game
+              - name: Performance
+                value: perf
+              - name: Custom
+                value: custom
+          - name: HEADS-UP DISPLAY CORNER
+            value: hud_corner
+            description: ""
+            choices:
+              - name: TOP LEFT (NW)
+                value: NW
+              - name: TOP RIGHT (NE)
+                value: NE
+              - name: BOTTOM RIGHT (SE)
+                value: SE
+              - name: BOTTOM LEFT (SW)
+                value: SW
+          - name: CUSTOM HUD TEXT
+            value: hud_custom
+            description: 'MangoHud config string used when HEADS-UP DISPLAY is set to Custom. Use \n for newlines.'
+            preset: input
+          - name: SHOW TATTOO OVER BEZEL
+            value: bezel.tattoo
+            description: Show an image overlaid on top of the bezel.
+            choices:
+              - name: "NO"
+                value: "0"
+              - name: SYSTEM CONTROLLERS
+                value: system
+              - name: CUSTOM IMAGE
+                value: custom
+          - name: TATTOO CORNER
+            value: bezel.tattoo_corner
+            description: ""
+            choices:
+              - name: TOP LEFT (NW)
+                value: NW
+              - name: TOP RIGHT (NE)
+                value: NE
+              - name: BOTTOM RIGHT (SE)
+                value: SE
+              - name: BOTTOM LEFT (SW)
+                value: SW
+          - name: CUSTOM .PNG IMAGE PATH
+            value: bezel.tattoo_file
+            description: ""
+            preset: image
+          - name: RESIZE TATTOO
+            value: bezel.resize_tattoo
+            description: Shrink/expand tattoo to fit within the bezel's border.
+            preset: switchauto
+        AUDIO:
+          - name: AUDIO VOLUME GAIN
+            value: audio_volume
+            description: Set game audio level gain in dB.
+            choices:
+              - name: "-12"
+                value: "-12.0"
+              - name: "-10"
+                value: "-10.0"
+              - name: "-8"
+                value: "-8.0"
+              - name: "-6"
+                value: "-6.0"
+              - name: "-4"
+                value: "-4.0"
+              - name: "-2"
+                value: "-2.0"
+              - name: 0 (No gain)
+                value: 0
+              - name: +2
+                value: 2.0
+              - name: +4
+                value: 4.0
+              - name: +6
+                value: 6.0
+              - name: +8
+                value: 8.0
+              - name: +10
+                value: 10.0
+              - name: +12
+                value: 12.0
+        AI GAME TRANSLATION:
+          - name: ENABLE AI TRANSLATION SERVICE
+            value: ai_service_enabled
+            description: "During gameplay, press Hotkey + R1 to translate on-screen text. Only on libretro cores."
+            preset: switchauto
+          - name: TARGET LANGUAGE
+            value: ai_target_lang
+            description: The language to translate into.
+            choices:
+              - name: ENGLISH
+                value: En
+              - name: FRANÇAIS
+                value: Fr
+              - name: PORTUGUÊS
+                value: Pt
+              - name: DEUTSCH
+                value: De
+              - name: GREEK
+                value: El
+              - name: ESPAÑOL
+                value: Es
+              - name: CZECH
+                value: Cs
+              - name: DANISH
+                value: Da
+              - name: CROATIAN
+                value: Hr
+              - name: HUNGARIAN
+                value: Hu
+              - name: ITALIANO
+                value: It
+              - name: JAPANESE
+                value: Ja
+              - name: KOREAN
+                value: Ko
+              - name: DUTCH
+                value: Nl
+              - name: NORWEGIAN
+                value: Nn
+              - name: POLISH
+                value: Po
+              - name: ROMANIAN
+                value: Ro
+              - name: РУССКИЙ
+                value: Ru
+              - name: SVENSKA
+                value: Sv
+              - name: TÜRKÇE
+                value: Tr
+              - name: 简体中文
+                value: Zh
+          - name: AI TRANSLATION SERVICE URL
+            value: ai_service_url
+            description: "If nothing is specified, will use ZTranslate by default."
+            preset: input
+          - name: PAUSE ON TRANSLATED SCREEN
+            value: ai_service_pause
+            description: ""
+            preset: switchauto
+      items:
+        - name: DISCORD RPC
+          value: discordrpc
+          description: Enable Discord Rich Presence on emulators that support it.
+          choices:
+            - name: On
+              value: 1
+            - name: Off
+              value: 0
+        - name: REWIND
+          value: rewind
+          description: "Store past states to rewind to in realtime, if the core supports it."
+          choices:
+            - name: On
+              value: 1
+            - name: Off
+              value: 0
+        - name: AUTO SAVE/LOAD ON GAME LAUNCH
+          value: autosave
+          description: Load latest save state on game launch and save state when exiting game.
+          choices:
+            - name: On
+              value: 1
+            - name: Off
+              value: 0
+        - name: POWER PROFILE
+          value: power_profile
+          description: Power profile while the game runs. Performance also turns on GameMode in the emulators that support it. May not work properly on battery.
+          choices:
+            - name: balanced
+              value: balanced
+            - name: power-saver
+              value: power-saver
+            - name: performance
+              value: performance
+        - name: IN-GAME MENU (OVERLAY)
+          value: overlay
+          description: Retrobox's in-game menu (hold the hotkey for a moment, or Select+A on controllers without one; or Shift+F7) with the game's info, save states, discs and manual. Off, it does not open over the game.
+          choices:
+            - name: On
+              value: 1
+            - name: Off
+              value: 0
+        - name: SIZE OF THE PAGES
+          value: web_scale
+          description: "The larger, the less fits in the screen. AUTO: by the resolution of the screen."
+          choices:
+            - name: 75%
+              value: 0.75
+            - name: 100%
+              value: 1
+            - name: 125%
+              value: 1.25
+            - name: 150%
+              value: 1.5
+            - name: 175%
+              value: 1.75
+            - name: 200%
+              value: 2
+            - name: 250%
+              value: 2.5
+            - name: 300%
+              value: 3
+
+    CONTROLS:
+      submenus:
+        WHEELS:
+          - name: USE WHEELS
+            order: 100
+            value: use_wheels
+            description: Use wheels instead of pads if wheels are connected.
+            choices:
+              - name: On
+                value: 1
+              - name: Off
+                value: 0
+          - name: WHEEL ROTATION
+            order: 100
+            value: wheel_rotation
+            description: Maximum wheel rotation from left to right (in degrees)
+            choices:
+              - name: 150
+                value: 150
+              - name: 180
+                value: 180
+              - name: 200
+                value: 200
+              - name: 240
+                value: 240
+              - name: 270
+                value: 270
+              - name: 360
+                value: 360
+              - name: 720
+                value: 720
+              - name: 900
+                value: 900
+              - name: 1080
+                value: 1080
+          - name: WHEEL DEADZONE
+            order: 100
+            value: wheel_deadzone
+            description: Zone for which the game doesn't react to the wheel (in degrees)
+            choices:
+              - name: 5
+                value: 5
+              - name: 10
+                value: 10
+              - name: 15
+                value: 15
+              - name: 20
+                value: 20
+              - name: 25
+                value: 25
+              - name: 30
+                value: 30
+              - name: 35
+                value: 35
+              - name: 40
+                value: 40
+              - name: 45
+                value: 45
+              - name: 50
+                value: 50
+          - name: WHEEL MIDZONE
+            order: 100
+            value: wheel_midzone
+            description: Reserve a non dead zone at the center of the wheel to go straight ahead (in degrees)
+            choices:
+              - name: 1
+                value: 1
+              - name: 2
+                value: 2
+              - name: 3
+                value: 3
+              - name: 4
+                value: 4
+              - name: 5
+                value: 5
+              - name: 6
+                value: 6
+              - name: 7
+                value: 7
+              - name: 8
+                value: 8
+              - name: 9
+                value: 9
+              - name: 10
+                value: 10
+  # shared features every emulator has, without listing them in its own file
+  everyEmulator:
+    - overlay
+  sharedFeatures:
+    - overlay
+    - use_vsync
+    - display_fps
+    - discordrpc
+    - power_profile
+    - videomode
+    - shaderset
+    - smooth
+    - integerscale
+    - bezel
+    - bezel_priority
+    - bezel_stretch
+    - hud
+    - hud_corner
+    - hud_custom
+    - bezel.tattoo
+    - bezel.tattoo_corner
+    - bezel.tattoo_file
+    - bezel.resize_tattoo
+    - ai_service_enabled
+    - ai_target_lang
+    - ai_service_url
+    - ai_service_pause
+    - rewind
+    - runahead
+    - preemptiveframes
+    - secondinstance
+    - video_frame_delay_auto
+    - vrr_runloop_enable
+    - video_threaded
+    - rumble_gain
+    - power_profile

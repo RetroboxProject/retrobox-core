@@ -1,0 +1,20 @@
+dolphin:
+  # EmulationStation offers RetroAchievements for its games (and hashes them)
+  features:
+    - cheevos
+  sharedFeatures:
+    - power_profile
+    - bezel
+    - bezel_priority
+    - bezel_stretch
+    - hud
+    - hud_corner
+    - hud_custom
+    - bezel.tattoo
+    - bezel.tattoo_corner
+    - bezel.tattoo_file
+    - bezel.resize_tattoo
+    - discordrpc
+  android:
+    label: Dolphin
+    command: android-am start -n org.dolphinemu.dolphinemu/.ui.main.TvMainActivity --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -e AutoStartFile %ROMURI%

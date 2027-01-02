@@ -5,13 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-import yaml
 
 from retrobox.configgen.config import SystemConfig
 from retrobox.configgen.generators.mupen64plus import mupen64plus_config
 from retrobox.configgen.utils.configparser import CaseSensitiveConfigParser
+from retrobox.emulators import load_emulator
 
-OPTIONS = Path(__file__).resolve().parents[1] / "share" / "emulator_options" / "mupen64plus.yaml"
 HORIZONTAL = "mupen64plus_OverscanHorizontal"
 VERTICAL = "mupen64plus_OverscanVertical"
 SIDES = ("Left", "Right", "Top", "Bottom")
@@ -98,7 +97,7 @@ def test_rice_is_left_alone() -> None:
 
 def test_menu_offers_zero_to_the_maximum() -> None:
     """Both options of the menu go from 0 (the default, first) to the most the plugins take."""
-    data = yaml.safe_load(OPTIONS.read_text(encoding="utf-8"))
+    data = load_emulator("mupen64plus")
     screen = {item["value"]: item for item in data["groups"]["GENERAL"]["submenus"]["SCREEN"]}
     for key in (HORIZONTAL, VERTICAL):
         values = [choice["value"] for choice in screen[key]["choices"]]

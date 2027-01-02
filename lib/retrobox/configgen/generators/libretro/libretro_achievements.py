@@ -27,7 +27,7 @@ Every key is written on every launch, enabled or not, so what one game turned
 on never leaks into the next one. The account and the switches are read by
 ``utils/achievements.py``, shared with PCSX2, Dolphin and
 Flycast. Whether a core can earn achievements at all
-is up to RetroArch; ``cheevos_cores`` of ``share/emulator_options/libretro.yaml``
+is up to RetroArch; ``cheevos_cores`` of ``share/emulator_defs/libretro.yaml``
 only tells EmulationStation which ones to offer them for.
 """
 

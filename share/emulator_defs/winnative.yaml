@@ -1,0 +1,4 @@
+winnative:
+  android:
+    label: WinNative
+    command: android-am start -n com.winnative.cmod/com.winlator.cmod.runtime.display.XServerDisplayActivity --activity-clear-task --activity-clear-top -e shortcut_path %ROM%

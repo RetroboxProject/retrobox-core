@@ -1,0 +1,5 @@
+jl-mod:
+  # a fork of J2ME Loader, that starts a game that it has already without asking
+  android:
+    label: JL-Mod
+    command: android-am start -n ru.woesss.j2meloader/ru.playsoftware.j2meloader.MainActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%

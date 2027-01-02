@@ -279,8 +279,9 @@ def get_ini_value(section: str, key: str, default: str = "") -> str:
 # read-only: nothing is ever written there.
 #
 # The configuration is layered. Each layer mirrors the directory structure of
-# share/ (systems/, emulator_options/, hooks/...) and a file in a later
-# layer replaces the same file of an earlier one:
+# share/ (systems/, emulator_defs/, hooks/...) and a file in a later
+# layer replaces the same file of an earlier one (systems/ and emulator_defs/
+# are joined, see definitions.py):
 #
 #   1. $RETROBOX_ROOTDIR/share     shipped defaults (read-only)
 #   2. /etc/retrobox                   administrator's overrides (optional)
@@ -402,20 +403,6 @@ def layered_file(relpath: str) -> Path | None:
         if candidate.is_file():
             return candidate
     return None
-
-
-def layered_files(subdir: str, pattern: str = "*") -> dict[str, Path]:
-    """
-    Merge the files matching `pattern` under `subdir` (recursively) across
-    layers: {relative path -> file}, where a later layer replaces an earlier
-    one's file of the same relative path. Sorted by relative path.
-    """
-    found: dict[str, Path] = {}
-    for base in layered_dirs(subdir):
-        for path in base.rglob(pattern):
-            if path.is_file():
-                found[path.relative_to(base).as_posix()] = path
-    return dict(sorted(found.items()))
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+lime3ds:
+  android:
+    label: Lime3DS
+    command: android-am start -n io.github.lime3ds.android/org.citra.citra_emu.activities.EmulationActivity -d %ROMURI% --activity-clear-task --activity-clear-top

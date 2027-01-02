@@ -1,0 +1,4 @@
+rpcs3-premium:
+  android:
+    label: aPS3e Premium
+    command: android-am start -n aenu.aps3e.premium/aenu.aps3e.EmulatorActivity -a aenu.intent.action.APS3E -e iso_uri %ROMURI%

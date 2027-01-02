@@ -1,0 +1,4 @@
+eka2l1:
+  android:
+    label: EKA2L1
+    command: android-am start -n com.github.eka2l1/.emu.EmulatorActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%

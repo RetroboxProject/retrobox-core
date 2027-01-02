@@ -1,0 +1,4 @@
+mupen64plus-pro:
+  android:
+    label: M64Plus FZ Pro
+    command: android-am start -n org.mupen64plusae.v3.fzurita.pro/paulscode.android.mupen64plusae.SplashActivity -a android.intent.action.VIEW -d %ROMURI%

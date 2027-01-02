@@ -1,0 +1,3 @@
+linuxapp:
+  sharedFeatures:
+    - power_profile

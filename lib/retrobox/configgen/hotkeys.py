@@ -32,8 +32,8 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from retrobox.paths import BIN_DIR, HOTKEYS_TABLE, USER_HOTKEYS_TABLE, layered_file
-from retrobox.utils.features_yaml import load_feature_yaml
+from retrobox.emulators import load_emulator
+from retrobox.paths import BIN_DIR, HOTKEYS_TABLE, USER_HOTKEYS_TABLE
 
 if TYPE_CHECKING:
     from retrobox.configgen.Emulator import Emulator
@@ -49,7 +49,7 @@ class HotkeyAction(enum.StrEnum):
     everywhere in Retrobox.
 
     ``OSK`` opens retrobox-overlay's on-screen keyboard; only emulators whose
-    feature file lists ``osk`` bind it, and any game while the controller is
+    file of ``emulator_defs`` lists ``osk`` bind it, and any game while the controller is
     a mouse in it (see ``osk_enabled``).
 
     ``HOME`` brings EmulationStation back to the front, on its Home screen
@@ -204,34 +204,13 @@ OVERLAY_COMMAND = "retrobox-overlay"
 """The overlay's command, found through ``PATH``."""
 
 OSK_FEATURE = "osk"
-"""The feature that lists an emulator's feature file as one the on-screen keyboard works with."""
-
-FEATURES_DIR = "emulator_options"
-"""Where the feature files are, in each configuration layer: ``<emulator>.yaml``
-for an emulator, ``<emulator>_<core>.yaml`` for one of its cores (the files
-es_features.cfg is generated from)."""
-
-
-def _features(name: str) -> list[Any]:
-    """The ``features`` of the feature file ``name`` (empty when there is none)."""
-    path = layered_file(f"{FEATURES_DIR}/{name}")
-    if path is None:
-        return []
-    try:
-        with path.open(encoding="utf-8") as file:
-            data = load_feature_yaml(file)
-    except (OSError, yaml.YAMLError) as err:
-        # best effort: a broken feature file must never prevent the game from starting
-        _logger.warning("cannot read the features of %s: %s", path, err)
-        return []
-    features = data.get("features") if isinstance(data, dict) else None
-    return features if isinstance(features, list) else []
+"""The feature that the emulators that the on-screen keyboard works with have."""
 
 
 def _has_osk_feature(emulator: str, core: str | None) -> bool:
-    """Whether the feature file of the emulator, or of its core, lists ``osk``."""
-    names = [f"{emulator}.yaml"] + ([f"{emulator}_{core}.yaml"] if core else [])
-    return any(OSK_FEATURE in _features(name) for name in names)
+    """Whether the definition of the emulator, or of its core, lists ``osk``."""
+    definitions = [load_emulator(emulator)] + ([load_emulator(emulator, core)] if core else [])
+    return any(OSK_FEATURE in (definition.get("features") or []) for definition in definitions)
 
 
 def osk_enabled(system: Emulator, *, as_mouse: bool = False) -> bool:

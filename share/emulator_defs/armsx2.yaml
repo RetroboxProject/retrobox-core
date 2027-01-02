@@ -1,0 +1,4 @@
+armsx2:
+  android:
+    label: ARMSX2
+    command: android-am start -n com.armsx2/.MainActivity -a android.intent.action.VIEW -d %ROMURI%

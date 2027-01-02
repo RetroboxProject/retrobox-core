@@ -1,0 +1,4 @@
+cemu-alt:
+  android:
+    label: Cemu (info.cemu.Cemu)
+    command: android-am start -n info.cemu.Cemu/info.cemu.Cemu.emulation.EmulationActivity -d %ROMURI%

@@ -1,0 +1,331 @@
+dolphin_dolphin:
+  sharedFeatures:
+    - use_wheels
+    - wheel_rotation
+    - wheel_deadzone
+    - wheel_midzone
+  groups:
+    GENERAL:
+      submenus:
+        SCREEN:
+          - name: GAME ASPECT RATIO
+            value: dolphin_aspect_ratio
+            description: "The final output image, unrelated to the Wii's emulated NAND setting."
+            choices:
+              - name: Automatic ratio
+                value: 0
+              - name: "Force 16:9"
+                value: 1
+              - name: "Force 4:3"
+                value: 2
+              - name: Stretch to window
+                value: 3
+          - name: GRAPHICS API
+            value: gfxbackend
+            description: Graphics API. The default is Vulkan, or OpenGL when Vulkan is not available on this system.
+            choices:
+              - name: Vulkan (Default)
+                value: auto
+              - name: Vulkan
+                value: Vulkan
+              - name: OpenGL
+                value: OGL
+          - name: RENDERING RESOLUTION
+            value: internal_resolution
+            description: Enhancement. Increase the rendering resolution. Makes 3D objects clearer.
+            choices:
+              - name: 1x native (640x528)
+                value: 1
+              - name: 2x 720p (1280x1056)
+                value: 2
+              - name: 3x 1080p (1920x1584)
+                value: 3
+              - name: 4x 1440p (2560x2112)
+                value: 4
+              - name: 5x (3200x2640)
+                value: 5
+              - name: 6x 4K (3840x3168)
+                value: 6
+              - name: 7x (4480x3696)
+                value: 7
+              - name: 8x 5K (5120x4224)
+                value: 8
+    CONTROLS:
+      submenus:
+        CONTROLLERS:
+          - name: USE PAD PROFILES
+            value: use_pad_profiles
+            description: Search for custom configured joystick profiles.
+            preset: switchauto
+          - name: RUMBLE
+            value: rumble
+            description: Enable controller rumble capabilities if supported by the controller.
+            preset: switchauto
+        PORT 1:
+          - name: GAMECUBE PORT 1 TYPE
+            value: dolphin_port_1_type
+            description: Change what's plugged into the virtual GameCube ports.
+            choices:
+              - name: None
+                value: 0
+              - name: Standard Controller
+                value: 6a
+              - name: GameCube Controller
+                value: 6b
+              - name: GameCube Adapter for Wii U
+                value: 12
+              - name: Steering Wheel
+                value: 8
+              - name: Dance Mat
+                value: 9
+              - name: DK Bongos
+                value: 10
+              - name: Keyboard
+                value: 7
+          - name: ROTATE FACE BUTTONS
+            value: alt_mappings_1
+            description: "Moves South to West, West to North, etc. Standard controller type only."
+            preset: switchauto
+          - name: DEADZONE
+            value: deadzone_1
+            description: Set joystick deadzone.
+            choices:
+              - name: "0%"
+                value: 0.0
+              - name: "5% (Default)"
+                value: 5.0
+              - name: "10%"
+                value: 10.0
+              - name: "15%"
+                value: 15.0
+              - name: "20%"
+                value: 20.0
+              - name: "25%"
+                value: 25.0
+              - name: "30%"
+                value: 30.0
+          - name: JOYSTICK GATE SIZE
+            value: jsgate_size_1
+            description: Set virtual joysticks gate size. Smaller increases sensitivity. Larger decreases it.
+            choices:
+              - name: Smaller
+                value: smaller
+              - name: Normal (Default)
+                value: normal
+              - name: Larger
+                value: larger
+        PORT 2:
+          - name: GAMECUBE PORT 2 TYPE
+            value: dolphin_port_2_type
+            description: Change what's plugged into the virtual GameCube ports.
+            choices:
+              - name: None
+                value: 0
+              - name: Standard Controller
+                value: 6a
+              - name: GameCube Controller
+                value: 6b
+              - name: GameCube Adapter for Wii U
+                value: 12
+              - name: Steering Wheel
+                value: 8
+              - name: Dance Mat
+                value: 9
+              - name: DK Bongos
+                value: 10
+              - name: Keyboard
+                value: 7
+          - name: ROTATE FACE BUTTONS
+            value: alt_mappings_2
+            description: "Moves South to West, West to North, etc. Standard controller type only."
+            preset: switchauto
+          - name: DEADZONE
+            value: deadzone_2
+            description: Set joystick deadzone.
+            choices:
+              - name: "0%"
+                value: 0.0
+              - name: "5% (Default)"
+                value: 5.0
+              - name: "10%"
+                value: 10.0
+              - name: "15%"
+                value: 15.0
+              - name: "20%"
+                value: 20.0
+              - name: "25%"
+                value: 25.0
+              - name: "30%"
+                value: 30.0
+          - name: JOYSTICK GATE SIZE
+            value: jsgate_size_2
+            description: Set virtual joysticks gate size. Smaller increases sensitivity. Larger decreases it.
+            choices:
+              - name: Smaller
+                value: smaller
+              - name: Normal (Default)
+                value: normal
+              - name: Larger
+                value: larger
+        PORT 3:
+          - name: GAMECUBE PORT 3 TYPE
+            value: dolphin_port_3_type
+            description: Change what's plugged into the virtual GameCube ports.
+            choices:
+              - name: None
+                value: 0
+              - name: Standard Controller
+                value: 6a
+              - name: GameCube Controller
+                value: 6b
+              - name: GameCube Adapter for Wii U
+                value: 12
+              - name: Steering Wheel
+                value: 8
+              - name: Dance Mat
+                value: 9
+              - name: DK Bongos
+                value: 10
+              - name: Keyboard
+                value: 7
+          - name: ROTATE FACE BUTTONS
+            value: alt_mappings_3
+            description: "Moves South to West, West to North, etc. Standard controller type only."
+            preset: switchauto
+          - name: DEADZONE
+            value: deadzone_3
+            description: Set joystick deadzone.
+            choices:
+              - name: "0%"
+                value: 0.0
+              - name: "5% (Default)"
+                value: 5.0
+              - name: "10%"
+                value: 10.0
+              - name: "15%"
+                value: 15.0
+              - name: "20%"
+                value: 20.0
+              - name: "25%"
+                value: 25.0
+              - name: "30%"
+                value: 30.0
+          - name: JOYSTICK GATE SIZE
+            value: jsgate_size_3
+            description: Set virtual joysticks gate size. Smaller increases sensitivity. Larger decreases it.
+            choices:
+              - name: Smaller
+                value: smaller
+              - name: Normal (Default)
+                value: normal
+              - name: Larger
+                value: larger
+        PORT 4:
+          - name: GAMECUBE PORT 4 TYPE
+            value: dolphin_port_4_type
+            description: Change what's plugged into the virtual GameCube ports.
+            choices:
+              - name: None
+                value: 0
+              - name: Standard Controller
+                value: 6a
+              - name: GameCube Controller
+                value: 6b
+              - name: GameCube Adapter for Wii U
+                value: 12
+              - name: Steering Wheel
+                value: 8
+              - name: Dance Mat
+                value: 9
+              - name: DK Bongos
+                value: 10
+              - name: Keyboard
+                value: 7
+          - name: ROTATE FACE BUTTONS
+            value: alt_mappings_4
+            description: "Moves South to West, West to North, etc. Standard controller type only."
+            preset: switchauto
+          - name: DEADZONE
+            value: deadzone_4
+            description: Set joystick deadzone.
+            choices:
+              - name: "0%"
+                value: 0.0
+              - name: "5% (Default)"
+                value: 5.0
+              - name: "10%"
+                value: 10.0
+              - name: "15%"
+                value: 15.0
+              - name: "20%"
+                value: 20.0
+              - name: "25%"
+                value: 25.0
+              - name: "30%"
+                value: 30.0
+          - name: JOYSTICK GATE SIZE
+            value: jsgate_size_4
+            description: Set virtual joysticks gate size. Smaller increases sensitivity. Larger decreases it.
+            choices:
+              - name: Smaller
+                value: smaller
+              - name: Normal (Default)
+                value: normal
+              - name: Larger
+                value: larger
+  systems:
+    - name: gamecube
+      groups:
+        GENERAL:
+          submenus:
+            SCREEN:
+              - name: WIDESCREEN HACK (GLITCHY)
+                value: widescreen_hack
+                description: Enhancement. Only works with a 16/9 ratio, and no bezel is drawn with it.
+                preset: switchauto
+    - name: wii
+      groups:
+        GENERAL:
+          submenus:
+            SCREEN:
+              - name: WII TV MODE
+                value: tv_mode
+                description: Wii NAND's aspect ratio setting. Most games support both ratios natively.
+                choices:
+                  - name: "4:3"
+                    value: 0
+                  - name: "16:9"
+                    value: 1
+        CONTROLS:
+          submenus:
+            CONTROLLERS:
+              - name: EMULATE WIIMOTE
+                value: emulatedwiimotes
+                description: Map your controller to an emulated Wiimote.
+                preset: switchauto
+              - name: "CUSTOMIZE EMULATED WIIMOTE & GAMEPAD"
+                value: controller_mode
+                description: "Emulate a Wiimote Sideway with L2 for Shake and Nunchuk on R-stick."
+                choices:
+                  - name: Off
+                    value: disabled
+                  - name: Classic Controller
+                    value: cc
+                  - name: Classic Controller Pro
+                    value: pro
+                  - name: Wiimote Sideway
+                    value: side
+                  - name: Wiimote Sideway + Swing
+                    value: is
+                  - name: Wiimote Sideway + Tilt
+                    value: it
+                  - name: Wiimote Sideway + Nunchuk
+                    value: in
+              - name: DUALSHOCK MOTION CONTROL
+                value: dsmotion
+                description: Emulate the Wiimote pointer with a DS4's gyroscope.
+                preset: switchauto
+              - name: MOUSE AS WIIMOTE POINTER
+                value: mouseir
+                description: Emulate the Wiimote pointer with a mouse.
+                preset: switchauto

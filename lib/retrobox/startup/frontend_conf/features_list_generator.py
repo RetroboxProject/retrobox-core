@@ -1,8 +1,8 @@
-"""Regenerate es_features.cfg from the YAML feature files.
+"""Regenerate es_features.cfg from ``emulator_defs``.
 
-Each YAML file describes the features of one emulator (``emulator_name``), of
-one of its cores (``emulator_name`` + ``core_name``) or the features every
-emulator can share (``emulator_name: _global_config``).
+Each file describes one emulator (``<emulator>.yaml``), one of its cores
+(``<emulator>_<core>.yaml``) or the features that every emulator can share
+(``_global_config.yaml``).
 
 Shared features listed in ``everyEmulator`` (in ``_global_config.yaml``) are
 added to every emulator, so they show in every system's and game's options
@@ -32,12 +32,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from xml.dom import minidom
 
-from yaml.parser import ParserError
-from yaml.scanner import ScannerError
-
 from retrobox.configgen.utils.logger import OK
-from retrobox.paths import ES_FEATURES_CFG, ES_FEATURES_TMP, layered_files
-from retrobox.utils.features_yaml import load_feature_yaml
+from retrobox.emulators import load_emulators, on_desktop
+from retrobox.paths import ES_FEATURES_CFG, ES_FEATURES_TMP
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Mapping
@@ -51,8 +48,8 @@ _NO_SUBMENU = "NONE"
 # read by the launcher only
 _LAUNCHER_KEYS = ("core_option", "core_options", "retroarch_option", "screen_auto")
 _STRUCTURE_KEYS = (
-    "emulator_name",
-    "core_name",
+    "android",
+    "deleted",
     "features",
     "sharedFeatures",
     "systems",
@@ -117,11 +114,11 @@ class Vocabulary:
 
 @dataclass
 class _Sources:
-    """The parsed YAML files, by role."""
+    """What the files say, by role: the cores are under their emulator."""
 
     global_config: dict[str, Any] | None = None
     emulators: dict[str, dict[str, Any]] = field(default_factory=dict)
-    cores: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    cores: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
 
 
 @dataclass
@@ -248,8 +245,8 @@ def _feature_names(features: Any) -> list[str]:
 
 
 def _cores_with_features(
-    data: Mapping[str, Any], cores: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
+    data: Mapping[str, Any], cores: Mapping[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
     """The cores of an emulator, with the features its ``core_features`` give them.
 
     Args:
@@ -259,21 +256,21 @@ def _cores_with_features(
     Returns:
         The cores in their order, then the ones only ``core_features`` names.
     """
-    by_name = {str(core.get("core_name")): dict(core) for core in cores}
+    found = {name: dict(core) for name, core in cores.items()}
     for feature, names in (data.get("core_features") or {}).items():
         for name in map(str, names or []):
-            core = by_name.setdefault(name, {"core_name": name})
+            core = found.setdefault(name, {})
             features = _feature_names(core.get("features"))
             if str(feature) not in features:
                 core["features"] = [*features, str(feature)]
-    return list(by_name.values())
+    return found
 
 
 def _append_emulator(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     root: ET.Element,
     name: str,
     data: Mapping[str, Any],
-    cores: list[dict[str, Any]],
+    cores: Mapping[str, dict[str, Any]],
     context: _Context,
     every: Iterable[Any] = (),
 ) -> None:
@@ -296,9 +293,9 @@ def _append_emulator(  # pylint: disable=too-many-arguments,too-many-positional-
     if not cores:
         return
     container = ET.SubElement(emulator, "cores")
-    for core_data in cores:
+    for core_name, core_data in cores.items():
         core = ET.SubElement(container, "core")
-        core.set("name", str(core_data.get("core_name")))
+        core.set("name", core_name)
         _set_attributes(core, core_data, skip=_STRUCTURE_KEYS)
         _append_features(core, core_data, context)
         _append_systems(core, core_data.get("systems"), context)
@@ -319,26 +316,18 @@ def _append_global_features(
             _append_shared_feature(container, entry, context)
 
 
-def _load_sources(yaml_files: Iterable[Path]) -> _Sources:
-    """Parse every YAML file given and sort it by role."""
+def _load_sources(folders: Iterable[Path] | None) -> _Sources:
+    """Read the definitions and sort them by role."""
     sources = _Sources()
-    for yaml_file in yaml_files:
-        try:
-            with yaml_file.open(encoding="utf-8") as file:
-                data = load_feature_yaml(file)
-        except (ScannerError, ParserError) as err:
-            _logger.error("Error parsing YAML file %s: %s", yaml_file.name, err)
-            continue
-        if not data or not isinstance(data, dict):
-            continue
-
-        emulator_name = data.get("emulator_name")
-        if emulator_name == _GLOBAL_CONFIG_NAME:
+    for name, data in load_emulators(folders).items():
+        if name == _GLOBAL_CONFIG_NAME:
             sources.global_config = data
-        elif data.get("core_name"):
-            sources.cores.setdefault(emulator_name, []).append(data)
-        else:
-            sources.emulators[emulator_name] = data
+        elif on_desktop(data):
+            emulator, _, core = name.partition("_")
+            if core:
+                sources.cores.setdefault(emulator, {})[core] = data
+            else:
+                sources.emulators[emulator] = data
     return sources
 
 
@@ -386,7 +375,7 @@ def _build_tree(sources: _Sources) -> ET.Element:
 
     every = (sources.global_config or {}).get("everyEmulator") or []
     for name, data in sources.emulators.items():
-        _append_emulator(root, name, data, sources.cores.get(name, []), context, every)
+        _append_emulator(root, name, data, sources.cores.get(name, {}), context, every)
 
     for warning in sorted(context.warnings):
         _logger.warning("features vocabulary: %s", warning)
@@ -419,42 +408,21 @@ def _link_features_file(output_path: Path) -> None:
         raise
 
 
-def _feature_yaml_files(yaml_dir: Path | None) -> list[Path]:
-    """The feature YAML files to use, sorted by name.
-
-    Without `yaml_dir` the layers (shipped resources, /etc/retrobox, the user's
-    config) are merged: a file of a later layer replaces the one with the same
-    name and extra files add features.
-    """
-    if yaml_dir is None:
-        found = {
-            rel: path
-            for rel, path in layered_files("emulator_options", "*.yaml").items()
-            if "/" not in rel
-        }
-        if not found:
-            raise FileNotFoundError("No emulator_options found in any configuration layer")
-        return list(found.values())
-    if not yaml_dir.exists():
-        raise FileNotFoundError(f"Features dir not found: {yaml_dir}")
-    if not yaml_dir.is_dir():
-        raise NotADirectoryError(f"Features dir isn't a directory: {yaml_dir}")
-    return sorted(yaml_dir.glob("*.yaml"))
-
-
-def generate_es_features(yaml_dir: Path | None = None, output_path: Path = ES_FEATURES_TMP) -> None:
+def generate_es_features(
+    folders: Iterable[Path] | None = None, output_path: Path = ES_FEATURES_TMP
+) -> None:
     """Entry point for the es_features.cfg generator.
 
     Args:
-        yaml_dir: Directory holding the per-emulator/core feature YAML files.
-            None (default) merges emulator_options/ across the configuration layers.
+        folders: Where the definitions are (None: ``emulator_defs`` of every layer).
         output_path: Where to write the generated es_features.cfg.
 
     Raises:
-        FileNotFoundError: If there are no feature files (or `yaml_dir` doesn't exist).
-        NotADirectoryError: If `yaml_dir` exists but isn't a directory.
+        FileNotFoundError: If there are no definitions.
     """
-    yaml_files = _feature_yaml_files(yaml_dir)
+    sources = _load_sources(folders)
+    if not sources.emulators:
+        raise FileNotFoundError("No emulator_defs found in any configuration layer")
 
     if output_path.exists() or output_path.is_symlink():
         output_path.unlink()
@@ -465,7 +433,7 @@ def generate_es_features(yaml_dir: Path | None = None, output_path: Path = ES_FE
         ES_FEATURES_CFG.unlink()
 
     _logger.debug("Generating %s", output_path)
-    final_xml = _pretty_xml(_build_tree(_load_sources(yaml_files)))
+    final_xml = _pretty_xml(_build_tree(sources))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(final_xml, encoding="utf-8")

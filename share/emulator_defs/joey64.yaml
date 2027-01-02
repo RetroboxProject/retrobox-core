@@ -1,0 +1,4 @@
+joey64:
+  android:
+    label: Joey64
+    command: android-am start -n com.joeysretro.joey64/.MainActivity -a android.intent.action.VIEW -d %ROMURI%

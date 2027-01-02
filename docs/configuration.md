@@ -100,7 +100,7 @@ its own defaults for them in `/etc/retrobox/retrostation.cfg` and `/etc/retrobox
 
 What Retrobox knows is in files of `/opt/retrobox/share`. Do not change them there: a file with the same name
 in `~/.config/retrobox` (or `/etc/retrobox`) replaces it, and one with a new name adds to them. The ones of the
-systems are not replaced, but joined: yours only needs what changes.
+systems and of the emulators are not replaced, but joined: yours only needs what changes.
 
 **A system** is `systems/<maker>/<system>.yaml`: its name, the extensions of its games, its emulators and its
 BIOS files. The name of the file has to be the one of the system. Copy
@@ -132,8 +132,22 @@ snes:
 
 The `bios` of a system are explained at the beginning of [`bios.py`](../lib/retrobox/bios.py).
 
-**The options of an emulator**, the ones that the menu shows, are
-`emulator_options/<emulator>.yaml`, or `<emulator>_<core>.yaml` for the ones of a core.
+**An emulator** is `emulator_defs/<emulator>.yaml`, and `<emulator>_<core>.yaml` a core with options of its own. They follow
+the rules of the systems. They say which options the menu has for its games (what you choose there is in
+[`games.ini`](#gamesini), not here), and under `android` how RetroStation starts it on Android:
+
+```yaml
+pcsx2:
+  features: [cheevos]
+  sharedFeatures: [power_profile, hud]
+  android:
+    label: NetherSX2
+    command: android-am start -n xyz.aethersx2.android/.EmulationActivity -e bootPath %ROMURI%
+```
+
+`deleted: true` takes an emulator, or a core, out of all the systems. What a command can use is at the beginning of
+[`emulators.py`](../lib/retrobox/emulators.py). `~/.config/retrobox/emulators` is another thing: the settings of the
+emulators themselves.
 
 **Shortcuts** are in `pad2key/hotkeys.yaml` ([the list](games.md#shortcuts)).
 

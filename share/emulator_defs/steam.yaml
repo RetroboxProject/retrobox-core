@@ -1,0 +1,4 @@
+steam:
+  sharedFeatures:
+    - power_profile
+    - videomode

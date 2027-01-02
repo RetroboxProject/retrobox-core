@@ -1,6 +1,0 @@
-emulator_name: chrome
-features:
-  - padtokeyboard
-  - osk
-sharedFeatures:
-  - web_scale

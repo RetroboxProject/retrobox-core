@@ -1,0 +1,6 @@
+chrome:
+  features:
+    - padtokeyboard
+    - osk
+  sharedFeatures:
+    - web_scale

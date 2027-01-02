@@ -1,0 +1,9 @@
+sh:
+  features:
+    - padtokeyboard
+  sharedFeatures:
+    - power_profile
+    - videomode
+    - bezel
+    - bezel_priority
+    - bezel_stretch

@@ -1,0 +1,4 @@
+j2me-loader:
+  android:
+    label: J2ME Loader
+    command: android-am start -n ru.playsoftware.j2meloader/.MainActivity --activity-clear-task --activity-clear-top -a android.intent.action.VIEW -d %ROMURI%

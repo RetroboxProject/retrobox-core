@@ -62,7 +62,6 @@ from ._base import (
     get_ini_value,
     layered_dirs,
     layered_file,
-    layered_files,
     mkdir_if_not_exists,
 )
 from ._configgen import (
@@ -163,7 +162,6 @@ __all__ = [
     "get_ini_value",
     "layered_dirs",
     "layered_file",
-    "layered_files",
     "RETROBOX_INI",
     "HOME_INIT",
     "HOOKS",

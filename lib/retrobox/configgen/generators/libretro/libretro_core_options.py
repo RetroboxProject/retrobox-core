@@ -1,4 +1,4 @@
-"""Core options of the libretro cores, driven by the feature YAML files.
+"""Core options of the libretro cores, driven by their files of ``emulator_defs``.
 
 Every feature of a ``libretro_<core>.yaml`` file sets a core option, and the
 choice picked in EmulationStation is written as it is, so the choice values must
@@ -37,12 +37,9 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import yaml
-from retrobox.paths import layered_file
-from retrobox.utils.features_yaml import load_feature_yaml
+from retrobox.emulators import load_emulator
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
@@ -183,34 +180,13 @@ def parse_core_features(data: Mapping[str, Any]) -> list[CoreFeature]:
     return [feature for feature in features if feature is not None]
 
 
-def _core_yaml_path(core: str, features_dir: Path | None = None) -> Path | None:
-    """Find the YAML file of a core: the file name may use "-" where the core uses "_".
-
-    Without `features_dir`, the highest-priority configuration layer wins.
-    """
-    for stem in (core, core.replace("_", "-")):
-        name = f"libretro_{stem}.yaml"
-        if features_dir is None:
-            candidate = layered_file(f"emulator_options/{name}")
-            if candidate is not None:
-                return candidate
-        elif (features_dir / name).is_file():
-            return features_dir / name
-    return None
-
-
-def load_core_features(core: str, features_dir: Path | None = None) -> list[CoreFeature]:
+def load_core_features(core: str) -> list[CoreFeature]:
     """Load the core option features of a core, or an empty list if it has none."""
-    path = _core_yaml_path(core, features_dir)
-    if path is None:
-        return []
     try:
-        with path.open(encoding="utf-8") as file:
-            data = load_feature_yaml(file) or {}
-        return parse_core_features(data)
-    except (OSError, yaml.YAMLError, KeyError, AttributeError, TypeError) as err:
-        # best effort: a broken feature file must never prevent the game from starting
-        _logger.error("Unable to read the core options of %s: %s", path, err)
+        return parse_core_features(load_emulator("libretro", core))
+    except (KeyError, AttributeError, TypeError) as err:
+        # best effort: a broken definition must never prevent the game from starting
+        _logger.error("Unable to read the core options of %s: %s", core, err)
         return []
 
 

@@ -16,7 +16,7 @@ bin/retrobox                          reads the settings, writes the list of sys
 
 | In `lib/retrobox` | |
 |---|---|
-| `startup` | Starts Retrobox. It turns `share/systems` and `share/emulator_options` into the `es_systems.cfg` and `es_features.cfg` of EmulationStation |
+| `startup` | Starts Retrobox. It turns `share/systems` and `share/emulator_defs` into the `es_systems.cfg` and `es_features.cfg` of EmulationStation |
 | `launcher` | Starts a game: its BIOS, configgen, the shortcuts, the bezel, the power profile, and leaves everything as it was at the end |
 | `configgen` | batocera-configgen: a generator for each emulator, which writes its files from the options and the controllers |
 | `paths` | Where everything is. It is the only place that decides it; the scripts ask it too (`python3 -m retrobox.paths`) |
